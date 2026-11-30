@@ -948,21 +948,34 @@
     }
     .care-block .chip-list { min-height: 28px; }
     .card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    /* 经验 / 技能未命中底色不同；命中统一品牌绿，便于辨认 */
     .card-tags .ctag {
       font-size: 11px; padding: 3px 8px; border-radius: 6px;
-      background: #f4f7f6; color: #5a6b66; border: 1px solid #e8eeec;
+      background: #f3f4f6; color: #6b7280; border: 1px solid #e5e7eb;
     }
     .card-tags .ctag.hit {
-      background: #eef8f5; color: var(--brand-dark); border-color: #d4efe8; font-weight: 600;
+      background: #e0f5f0; color: var(--brand-dark); border-color: #b8e8df; font-weight: 700;
+    }
+    .card-tags .ctag.skill {
+      background: #f7f5f2; color: #6b6358; border: 1px dashed #ddd4c8;
+    }
+    .card-tags .ctag.skill.hit {
+      background: #e0f5f0; color: var(--brand-dark); border: 1px dashed #7dceb8; font-weight: 700;
     }
     .hb-rec .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
     .hb-rec .htag {
-      font-size: 11px; padding: 3px 8px; border-radius: 6px; font-weight: 600;
-      background: #f3f4f6; color: var(--text-2); border: 1px solid transparent;
+      font-size: 11px; padding: 3px 8px; border-radius: 6px; font-weight: 500;
+      background: #f3f4f6; color: #6b7280; border: 1px solid #e5e7eb;
     }
-    .hb-rec .htag.adopted { background: #fff4e8; color: #d97706; border-color: #fde2c0; }
+    .hb-rec .htag.adopted { background: #fff4e8; color: #d97706; border-color: #fde2c0; font-weight: 600; }
     .hb-rec .htag.match {
       background: #e0f5f0; color: var(--brand-dark); border-color: #b8e8df; font-weight: 700;
+    }
+    .hb-rec .htag.skill {
+      background: #f7f5f2; color: #6b6358; border: 1px dashed #ddd4c8; font-weight: 500;
+    }
+    .hb-rec .htag.skill.match {
+      background: #e0f5f0; color: var(--brand-dark); border: 1px dashed #7dceb8; font-weight: 700;
     }
     .hb-rec .htag.last { background: #eef2ff; color: #4f46e5; }
 
@@ -2381,31 +2394,43 @@
     const CARE_BY_NEED = {
       "行动不便/中风/帕金森": {
         exp: ["脑卒中照护", "帕金森照护", "行动不便老人照护"],
-        skills: ["日常起居协助", "穿衣洗漱协助", "如厕协助", "起身协助", "床椅转移", "行走陪护", "患侧肢体保护", "防跌倒看护", "情绪安抚", "日常陪伴", "简单肢体活动协助"]
+        skills: [
+          "预防跌倒坠床", "协助床上移动", "床椅转移", "协助进食水", "协助更衣",
+          "压疮预防护理", "肢体被动活动", "情绪安抚与耐心沟通", "协助翻身叩背排痰",
+          "呼吸功能锻炼", "异常情况观察与报告", "照护情况记录"
+        ]
       },
       "老年痴呆": {
-        exp: ["认知症老人照护"],
-        skills: ["耐心沟通", "情绪安抚", "认知引导", "生活规律维护", "防走失看护", "夜间安全看护", "日常起居协助", "行为变化观察"]
+        exp: ["认知症照护", "阿尔茨海默症照护"],
+        skills: [
+          "认知引导与定向提醒", "抗拒照护引导", "情绪安抚与耐心沟通", "防走失看护",
+          "居家安全看护", "协助进食水", "日常陪伴", "晚间护理", "行为变化观察",
+          "异常情况观察与报告"
+        ]
       },
       "骨科/骨折术后": {
         exp: ["骨折术后照护", "关节置换术后照护"],
-        skills: ["术后起居协助", "起身协助", "床椅转移", "行走陪护", "穿衣洗漱协助", "如厕协助", "防跌倒看护", "情绪安抚", "日常陪伴"]
+        skills: ["床椅转移", "协助进食水", "协助更衣", "肢体被动活动", "预防跌倒坠床", "情绪安抚与耐心沟通", "异常情况观察与报告", "照护情况记录"]
       },
       "长期卧床": {
         exp: ["长期卧床照护"],
-        skills: ["翻身协助", "体位调整", "穿衣协助", "尿裤更换", "排泄后清洁", "皮肤清洁", "受压部位观察", "安全经口进食协助", "情绪安抚", "日常陪伴"]
+        skills: [
+          "压疮预防护理", "温水擦浴", "协助翻身叩背排痰", "整理床单位", "失禁护理",
+          "协助进食水", "踝泵运动", "床上使用便器", "皮肤与受压部位观察", "人工取便术",
+          "肢体被动活动", "照护情况记录"
+        ]
       },
       "使用轮椅": {
         exp: ["轮椅使用者照护"],
-        skills: ["轮椅使用协助", "轮椅转移协助", "坐姿调整", "轮椅出行陪同", "日常起居协助", "如厕协助", "安全看护"]
+        skills: ["床椅转移", "协助床上移动", "协助进食水", "协助更衣", "预防跌倒坠床", "日常陪伴", "异常情况观察与报告", "照护情况记录"]
       },
       "大小便失禁": {
         exp: ["大小便失禁照护"],
-        skills: ["如厕协助", "尿裤更换", "排泄后清洁", "会阴清洁", "臀部清洁", "衣物更换", "床单位整理", "皮肤状态观察"]
+        skills: ["失禁护理", "床上使用便器", "温水擦浴", "整理床单位", "皮肤与受压部位观察", "协助进食水", "照护情况记录"]
       },
       "癌症／肿瘤": {
         exp: ["肿瘤照护"],
-        skills: ["日常起居协助", "穿衣洗漱协助", "个人清洁", "安全经口进食协助", "舒适照护", "情绪安抚", "陪伴沟通", "日常状态观察"]
+        skills: ["协助进食水", "协助更衣", "情绪安抚与耐心沟通", "日常陪伴", "晚间护理", "异常情况观察与报告", "照护情况记录"]
       }
     };
 
@@ -2453,6 +2478,15 @@
       // 列表/首页标签完整展示，仅去掉「患者」
       return (name || "").replace(/患者/g, "");
     }
+    function skillsFromDiseases(diseases) {
+      const out = [], seen = new Set();
+      (diseases || []).forEach((d) => {
+        (CARE_BY_NEED[d]?.skills || []).forEach((s) => {
+          if (!seen.has(s)) { seen.add(s); out.push(s); }
+        });
+      });
+      return out;
+    }
     function cardExpTags(p, limit = 2) {
       const exps = careProfile(p).exp;
       const prefer = expsFromDiseases(skillList());
@@ -2467,6 +2501,26 @@
         return `<span class="ctag${hit ? " hit" : ""}">${expShort(s)}</span>`;
       }).join("");
     }
+    function cardSkillTags(p, limit = 2) {
+      const skills = careProfile(p).skills;
+      const prefer = skillsFromDiseases(skillList());
+      const preferSet = new Set(prefer);
+      const rank = (s) => {
+        const i = prefer.indexOf(s);
+        return i === -1 ? 99 : i;
+      };
+      const ordered = [...skills].sort((a, b) => rank(a) - rank(b));
+      return ordered.slice(0, limit).map((s) => {
+        const hit = preferSet.has(s);
+        return `<span class="ctag skill${hit ? " hit" : ""}">${s}</span>`;
+      }).join("");
+    }
+    function cardCareTagsHTML(p, expLimit = 2, skillLimit = 2) {
+      const exp = cardExpTags(p, expLimit);
+      const sk = cardSkillTags(p, skillLimit);
+      if (!exp && !sk) return `<span class="ctag">暂无标注</span>`;
+      return `${exp}${sk}`;
+    }
     function isFirstPersona() { return persona === "first"; }
     function isExpandPersona() { return persona === "expand"; }
     function isNoStaffPersona() { return persona === "no-staff"; }
@@ -2478,18 +2532,25 @@
       return recentSkills;
     }
     function homeRecTags(p) {
-      const prefer = expsFromDiseases(homePreferSkills());
-      const preferSet = new Set(prefer);
-      const rank = (s) => {
-        const i = prefer.indexOf(s);
+      const preferDiseases = homePreferSkills();
+      const preferExp = expsFromDiseases(preferDiseases);
+      const preferSkill = skillsFromDiseases(preferDiseases);
+      const preferExpSet = new Set(preferExp);
+      const preferSkillSet = new Set(preferSkill);
+      const rank = (list, s) => {
+        const i = list.indexOf(s);
         return i === -1 ? 99 : i;
       };
-      const exps = careProfile(p).exp;
-      const ordered = [...exps].sort((a, b) => rank(a) - rank(b));
-      return ordered.slice(0, 2).map((s) => {
-        const hit = preferSet.has(s);
-        return `<span class="htag${hit ? " match" : ""}">${expShort(s)}</span>`;
-      }).join("");
+      const profile = careProfile(p);
+      const expHtml = [...profile.exp].sort((a, b) => rank(preferExp, a) - rank(preferExp, b))
+        .slice(0, 2)
+        .map((s) => `<span class="htag${preferExpSet.has(s) ? " match" : ""}">${expShort(s)}</span>`)
+        .join("");
+      const skillHtml = [...profile.skills].sort((a, b) => rank(preferSkill, a) - rank(preferSkill, b))
+        .slice(0, 2)
+        .map((s) => `<span class="htag skill${preferSkillSet.has(s) ? " match" : ""}">${s}</span>`)
+        .join("");
+      return expHtml + skillHtml;
     }
     function homeReturningTip() {
       if (recentSkills.length) {
@@ -2502,9 +2563,14 @@
       return "附近口碑较好的认证护理员，可先了解再沟通";
     }
     function homeFirstExpTags(p) {
-      return careProfile(p).exp.slice(0, 2).map((s) =>
+      const profile = careProfile(p);
+      const expHtml = profile.exp.slice(0, 2).map((s) =>
         `<span class="htag">${expShort(s)}</span>`
       ).join("");
+      const skillHtml = profile.skills.slice(0, 2).map((s) =>
+        `<span class="htag skill">${s}</span>`
+      ).join("");
+      return expHtml + skillHtml;
     }
     function homeFirstSignalTags(p) {
       const tags = [];
@@ -2550,8 +2616,6 @@
         let s = 0;
         const skills = p.skills || [];
         if (first) {
-          // 初次首页不做对症；按优选/认证/年限
-          if (p.vip === 3999) s += 40;
           if ((p.verify || []).length >= 2) s += 12;
           s += (p.favCount || 0) * 2;
           s += (p.years || 0) * 2;
@@ -2568,12 +2632,11 @@
             s += hits * 15;
           }
         }
-        if (p.vip === 3999) s += 10;
         s += (p.years || 0);
         return s;
       };
-      // 无限列表：同城池全量按推荐分排序展示（滚动浏览）
-      return [...pool].sort((a, b) => score(b) - score(a) || a.id - b.id);
+      // 先按会员套餐价格由高到低分组，组内再用推荐分
+      return [...pool].sort((a, b) => (b.vip || 0) - (a.vip || 0) || score(b) - score(a) || a.id - b.id);
     }
     function careProfile(p) {
       const exp = [], skills = [], seenE = new Set(), seenS = new Set();
@@ -2912,11 +2975,14 @@
     let callpackDetailId = null;
     let callpackCountdownTimer = null;
     let pendingPayOrderId = null; // 待支付点「去支付」后确认支付用
-    let revealed = {}; // id -> timestamp(ms); 90 天内视为已拨打有效
+    let revealed = {
+      1: Date.now(),
+      2: Date.now() - 60 * 1000,
+    }; // 演示：张敏、李芳已拨打；张敏同时失效，已联系里可见置灰
     let shortlist = [1]; // 演示：张敏在备选且失效，可看置灰
     let pendingReplaceId = null;
     let adoptedIds = {}; // 默认无人已采用，便于演示拨打后「沟通得如何？」；已采用过的人再拨不弹（见 startCall）
-    let unavailableIds = { 1: true }; // 演示：张敏下架/失效，已联系里可见置灰+垃圾桶
+    let unavailableIds = { 1: true }; // 演示：张敏下架/失效，备选和已联系都置灰，已联系可删
     let dismissedContactIds = {}; // 已联系里手动清掉的失效记录（不取消采用）
     let pendingCallId = null;
     const TRASH_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4l1-2zm1 6h2v9h-2V9zm4 0h2v9h-2V9zM7 9h2v9H7V9zm-1 12h12a1 1 0 0 0 1-1V7H5v13a1 1 0 0 0 1 1z"/></svg>`;
@@ -3772,7 +3838,7 @@
       if (sortMode === "price") {
         arr.sort((a, b) => priceDir === "asc" ? a.monthly - b.monthly : b.monthly - a.monthly);
       } else {
-        arr.sort((a, b) => (b.vip - a.vip) || b.years - a.years || a.id - b.id);
+        arr.sort((a, b) => ((b.vip || 0) - (a.vip || 0)) || b.years - a.years || a.id - b.id);
       }
       return arr;
     }
@@ -4066,7 +4132,7 @@
                 <span class="nm">${displayName(p)}</span>
                 ${certMarkHTML(p)}
               </div>
-              <div class="card-tags">${cardExpTags(p, 2)}</div>
+              <div class="card-tags">${cardCareTagsHTML(p)}</div>
               <div class="card-sub">${p.gender} · ${p.age}岁 · 从业${p.years}年${city ? ` · ${city}` : ""}</div>
             </div>
             <div class="price-col">
@@ -4272,7 +4338,7 @@
                   <span class="nm">${displayName(p)}</span>
                   ${stHtml}
                 </div>
-                <div class="card-tags">${cardExpTags(p, 2) || `<span class="ctag">经验未标注</span>`}</div>
+                <div class="card-tags">${cardCareTagsHTML(p)}</div>
               </div>
               ${priceColHTML(p)}
             </div>
@@ -4447,7 +4513,7 @@
           ${avatarHTML(p, "sm")}
           <div class="info">
             <div class="nm">${displayName(p)}${bad ? ` <span class="tag st-unavailable">暂不可联系</span>` : ""}</div>
-            <div class="card-tags">${cardExpTags(p, 2) || `<span class="ctag">经验未标注</span>`}</div>
+            <div class="card-tags">${cardCareTagsHTML(p)}</div>
           </div>
           ${priceColHTML(p)}
         </button>`;
