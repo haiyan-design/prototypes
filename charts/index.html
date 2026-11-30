@@ -867,7 +867,7 @@
               <div class="ico purple" style="width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;background:linear-gradient(145deg,#a78bfa,#7c5cfc);box-shadow:0 4px 10px rgba(124,92,252,.3);flex-shrink:0">榜</div>
               <div class="entry-copy">
                 <div class="name">合伙人排行榜</div>
-                <div class="sub">全国 / 城市 · 邀请达人 · 金币奖励</div>
+                <div class="sub">邀请达人 · 金币奖励</div>
               </div>
               <span class="entry-go">去看看 ›</span>
             </div>
@@ -932,11 +932,6 @@
             <button class="back" type="button" id="rank-back">‹</button>
             <div class="title" id="rank-nav-title">达人排行榜</div>
             <div class="capsule">··· ○</div>
-          </div>
-
-          <div class="scope-tabs" role="tablist">
-            <button class="scope-tab" type="button" data-scope="nation">全国</button>
-            <button class="scope-tab on" type="button" data-scope="city">城市</button>
           </div>
 
           <div class="rank-head">
@@ -1032,7 +1027,7 @@
           <div class="auth-sheet">
             <div class="auth-app"><div class="ai">护</div><span>e护通 申请</span></div>
             <div class="auth-title">获取你的位置信息</div>
-            <div class="auth-desc" id="auth-desc">将获取你的具体位置信息，用于展示所在城市的达人排行榜并推荐最近服务。</div>
+            <div class="auth-desc" id="auth-desc">将获取你的具体位置信息，用于展示所在城市的排行榜并推荐最近服务。</div>
             <div class="auth-btns">
               <button class="btn-deny" type="button" id="auth-deny">拒绝</button>
               <button class="btn-allow" type="button" id="auth-allow">允许</button>
@@ -1041,6 +1036,15 @@
               <input type="checkbox" id="privacy-check" />
               <span>已阅读并接受《e护通小程序隐私保护指引》</span>
             </label>
+          </div>
+        </div>
+        <div class="mask" id="sysloc-mask">
+          <div class="auth-sheet" onclick="event.stopPropagation()">
+            <div class="auth-title">如何开启定位</div>
+            <div class="auth-desc">请到手机系统设置打开定位服务，并允许微信使用位置信息，然后返回小程序重试。</div>
+            <div class="auth-btns">
+              <button class="btn-allow" type="button" id="sysloc-ok" style="flex:1">知道了</button>
+            </div>
           </div>
         </div>
       </section>
@@ -1214,13 +1218,6 @@
         { name: "沈*心", orders: 5, coins: 980.5 },
         { name: "韩*好", orders: 4, coins: 760.0 }
       ];
-      const NATION_LIST = CITY_LIST.concat([
-        { name: "北*京达", orders: 55, coins: 8200.0 },
-        { name: "广*深王", orders: 48, coins: 7100.5 },
-        { name: "成*都鱼", orders: 44, coins: 6800.0 },
-        { name: "武*汉强", orders: 39, coins: 6100.0 },
-        { name: "西*安丽", orders: 35, coins: 5600.0 }
-      ]).sort((a, b) => b.coins - a.coins).slice(0, 30);
       const PARTNER_CITY = [
         { name: "周*", team: 186, coins: 12880.5 },
         { name: "李*", team: 152, coins: 11200.0 },
@@ -1243,11 +1240,6 @@
         { name: "罗*", team: 12, coins: 980.0 },
         { name: "郑*", team: 8, coins: 720.0 }
       ];
-      const PARTNER_NATION = PARTNER_CITY.concat([
-        { name: "北*合伙", team: 220, coins: 15600.0 },
-        { name: "深*团长", team: 198, coins: 14200.0 },
-        { name: "杭*合伙", team: 175, coins: 13100.0 }
-      ]).sort((a, b) => b.coins - a.coins).slice(0, 30);
       const COLORS = ["#7eb8da","#f0a07a","#8fd1a5","#c9a0dc","#f2c14e","#8aa0c8","#e88b8b","#6fc3b2"];
       const HOT_CITIES = ["北京市","上海市","广州市","深圳市","杭州市","成都市","重庆市","武汉市","西安市","南京市"];
       const CITY_DATA = [
@@ -1331,15 +1323,28 @@
 
       function updateAuthCopy() {
         const partner = isPartnerRank();
-        $("auth-desc").textContent = partner
-          ? "将获取你的具体位置信息，用于展示所在城市的合伙人排行榜并推荐最近服务。"
-          : "将获取你的具体位置信息，用于展示所在城市的达人排行榜并推荐最近服务。";
+        $("auth-desc").textContent = "将获取你的具体位置信息，用于展示所在城市的排行榜并推荐最近服务。";
         const fail = state.locateFail && !state.rankCity;
-        $("denied-title").textContent = fail ? "定位失败" : "被拒绝";
-        $("btn-open-loc").textContent = fail ? "重试" : "开启定位";
-        $("denied-hint").textContent = fail
-          ? "没能获取位置，请重试"
-          : (partner ? "开启定位，参与城市合伙人排名" : "开启定位，参与城市达人排名");
+        const sysBlocked = state.mpPerm === "allow" && !state.systemOn;
+        if (fail) {
+          $("denied-title").textContent = "定位失败";
+          $("btn-open-loc").textContent = "重试";
+          $("denied-hint").textContent = "没能获取位置，请重试";
+        } else if (sysBlocked) {
+          $("denied-title").textContent = "无法获取位置";
+          $("btn-open-loc").textContent = "查看开启方法";
+          $("denied-hint").textContent = "需在系统设置中打开定位";
+        } else {
+          $("denied-title").textContent = "被拒绝";
+          $("btn-open-loc").textContent = "开启定位";
+          $("denied-hint").textContent = partner
+            ? "开启定位，参与城市合伙人排名"
+            : "开启定位，参与城市达人排名";
+        }
+      }
+
+      function showSysLocGuide(show) {
+        $("sysloc-mask").classList.toggle("show", !!show);
       }
 
       function updateSimStatus() {
@@ -1426,10 +1431,6 @@
         rf.hidden = true;
         note.classList.remove("show");
         note.textContent = "";
-        if (state.scope === "nation") {
-          if (actions) actions.classList.add("is-hidden");
-          return;
-        }
         if (actions) actions.classList.remove("is-hidden");
         if (locationOpen() && state.viewCity && state.rankCity) {
           $("loc-label").textContent = state.viewCity;
@@ -1496,14 +1497,13 @@
       }
 
       function renderRankContent() {
-        const isCity = state.scope === "city";
         const partner = isPartnerRank();
         const city = state.viewCity || state.rankCity || GPS_CITY;
-        let list;
-        if (partner) list = isCity ? varyList(PARTNER_CITY, city).slice(0, 20) : PARTNER_NATION;
-        else list = isCity ? varyList(CITY_LIST, city).slice(0, 20) : NATION_LIST;
+        const list = partner
+          ? varyList(PARTNER_CITY, city).slice(0, 20)
+          : varyList(CITY_LIST, city).slice(0, 20);
         $("rank-nav-title").textContent = partner ? "合伙人排行榜" : "达人排行榜";
-        $("rank-title").textContent = isCity ? city.replace("市", "") + " · 前 20 名" : "全国 · 前 100 名";
+        $("rank-title").textContent = city.replace("市", "") + " · 前 20 名";
         $("btn-perf").textContent = partner ? "团队业绩 >" : "业绩中心 >";
         renderPodium(list);
         renderList(list);
@@ -1512,7 +1512,7 @@
       }
 
       function showDeniedPanel() {
-        if (state.proto === "empty" || state.scope !== "city") return false;
+        if (state.proto === "empty") return false;
         if (state.mpPerm === "deny") return true;
         if (state.mpPerm === "allow" && !state.systemOn) return true;
         if (state.locateFail && !state.rankCity) return true;
@@ -1520,16 +1520,14 @@
       }
 
       function applyScopeUI() {
-        document.querySelectorAll(".scope-tab").forEach((btn) => {
-          btn.classList.toggle("on", btn.dataset.scope === state.scope);
-        });
+        state.scope = "city";
         updateLocPill();
         updateAuthCopy();
         updateSimStatus();
 
         const denied = showDeniedPanel();
-        const waiting = state.proto !== "empty" && state.scope === "city" && state.mpPerm === "unknown";
-        const cityEmpty = state.proto === "empty" && state.scope === "city";
+        const waiting = state.proto !== "empty" && state.mpPerm === "unknown";
+        const cityEmpty = state.proto === "empty";
         $("page-rank").classList.toggle("is-denied", denied);
         $("page-rank").classList.toggle("is-empty", cityEmpty);
         $("rank-denied").classList.toggle("show", denied);
@@ -1537,9 +1535,7 @@
         $("rank-board").classList.toggle("hidden", denied || waiting);
 
         $("rank-nav-title").textContent = isPartnerRank() ? "合伙人排行榜" : "达人排行榜";
-        if (state.scope !== "city" || !state.viewCity) {
-          $("rank-title").textContent = state.scope === "city" ? "排行榜前 20 名" : "全国 · 前 100 名";
-        }
+        if (!state.viewCity) $("rank-title").textContent = "排行榜前 20 名";
 
         if (cityEmpty) {
           const city = "拉萨市";
@@ -1675,18 +1671,6 @@
         });
       });
 
-      document.querySelectorAll(".scope-tab").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          state.scope = btn.dataset.scope;
-          if (state.scope === "nation") {
-            showAuth(false);
-            applyScopeUI();
-            return;
-          }
-          openCityTab();
-        });
-      });
-
       $("btn-enter-rank").addEventListener("click", () => enterRank("mine", "daren"));
       $("btn-newbie-rank").addEventListener("click", () => enterRank("newbie", "daren"));
       $("btn-partner-center").addEventListener("click", () => showPage("partner"));
@@ -1712,6 +1696,7 @@
         if (!state.systemOn) {
           state.needRelocate = true;
           applyScopeUI();
+          showSysLocGuide(true);
           return;
         }
         takeLocation(false);
@@ -1749,16 +1734,28 @@
           return;
         }
         if (state.mpPerm === "allow" && !state.systemOn) {
-          toast("请到手机系统设置打开定位");
+          showSysLocGuide(true);
           return;
         }
         syncPermUI();
         showPage("setting");
       });
+      $("sysloc-ok").addEventListener("click", () => showSysLocGuide(false));
+      $("sysloc-mask").addEventListener("click", (e) => {
+        if (e.target === $("sysloc-mask")) showSysLocGuide(false);
+      });
       $("setting-back").addEventListener("click", () => {
         showPage("rank");
-        if (state.scope === "city" && state.needRelocate && state.mpPerm === "allow") takeLocation(false);
-        else applyScopeUI();
+        if (state.scope !== "city") {
+          applyScopeUI();
+          return;
+        }
+        if (state.mpPerm === "allow" && state.systemOn) {
+          takeLocation(false);
+          return;
+        }
+        applyScopeUI();
+        if (state.mpPerm === "allow" && !state.systemOn) showSysLocGuide(true);
       });
       $("btn-loc-info").addEventListener("click", () => {
         syncPermUI();
@@ -1856,7 +1853,10 @@
           updateSimStatus();
           if (state.proto === "empty") return;
           const onCity = pages.rank.classList.contains("active") && state.scope === "city";
-          if (!on && onCity) applyScopeUI();
+          if (!on && onCity) {
+            applyScopeUI();
+            if (state.mpPerm === "allow") showSysLocGuide(true);
+          }
           if (on && !was && state.mpPerm === "allow" && onCity) takeLocation(false);
         });
       });
