@@ -1,16 +1,16 @@
 分区,列1,列2,列3,列4
 说明,热度口径=事件次数；禁止按用户去重,,,
 
-C.硬性口径,曝光/备选/拨打/采用/浏览详情,COUNT(*) 事件条数,不对 user_id/anonymous_id 去重,同一用户多次行为次次计入
+C.硬性口径,曝光/备选/拨打/采用/被访问,COUNT(*) 事件条数,不对 user_id/anonymous_id 去重,同一用户多次行为次次计入
 
-C0.名词,曝光,monthly_home_recommend_expose + monthly_list_card_expose + monthly_expand_card_expose,进入可视即报,1条=1次
-C0.名词,浏览详情,monthly_detail_view,详情加载成功,1条=1次
+C0.名词,曝光,home_recommend + list_card + expand_card + empty_city_card expose,进入可视即报,1条=1次
+C0.名词,被访问,home/list/expand/empty_city_card/shortlist_detail/mine_contact_detail 进详情 click,点击即计不要求详情加载成功,1条=1次；不用 detail_view
 C0.名词,备选,monthly_shortlist_add + monthly_shortlist_replace(new_caregiver_id),加入/替换成功,每次=1次；移出不减
 C0.名词,拨打,monthly_call_result 且 result=1,点呼叫已发起拨打,每次=1次；click/消耗确认/电话弹窗未呼叫/购买不计
 C0.名词,采用,monthly_adopt_confirm,标记采用成功,每次=1次；cancel不回扣次数
 
-C1.次数,E,三路 expose 条数之和,,
-C1.次数,D,detail_view 条数,,
+C1.次数,E,四路 expose 条数之和（含 empty_city_card）,,
+C1.次数,D,六路进详情 click 条数之和（含 empty_city_card）,,
 C1.次数,S,shortlist_add + replace(新人),,
 C1.次数,C,call_result result=1,,
 C1.次数,A,adopt_confirm,,
@@ -18,13 +18,14 @@ C1.次数,A,adopt_confirm,,
 C2.率,备选率,S/E,,
 C2.率,拨打率,C/E,,
 C2.率,采用率,A/E,,
-C2.率,详情率(可选),D/E,,
+C2.率,被访问率(可选),D/E,,
 C2.率,曝光达成(可选),"min(1, log(E+1)/log(2000))",E为次数,
 
 C3.热度,示例,"4.0*r'E + 2.0*r'S + 1.6*r'C + 0.4*r'A",收缩 n=E m=30,以合篇权重为准
 
-F.速查,monthly_*_expose,曝光次数E（不去重）
-F.速查,monthly_detail_view,浏览详情次数D（不去重）
+F.速查,home/list/expand/empty_city_card expose,曝光次数E（不去重）
+F.速查,home/list/expand/empty_city_card click + shortlist/mine_contact detail,被访问次数D（不去重）
+F.速查,monthly_detail_view,漏斗/有过行为；不进热度D
 F.速查,monthly_shortlist_add/replace,备选次数S（不去重）
 F.速查,monthly_call_result(已发起),拨打次数C（不去重）
 F.速查,monthly_adopt_confirm,采用次数A（不去重）

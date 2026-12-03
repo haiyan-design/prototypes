@@ -1593,7 +1593,7 @@
     .tag.st-called { background: #e8f4ff; color: #3b7ddd; }
     .tag.st-adopted { background: #fff3e8; color: var(--orange); }
     .replace-pick {
-      width: 100%; display: flex; gap: 10px; align-items: center; text-align: left;
+      width: 100%; display: flex; gap: 10px; align-items: flex-start; text-align: left;
       padding: 12px 28px 12px 12px; margin-bottom: 8px; border: 1px solid #e8e8e8; border-radius: 8px;
       background: #fff; cursor: pointer; font: inherit;
       position: relative; overflow: hidden;
@@ -2526,9 +2526,30 @@
     function isNoStaffPersona() { return persona === "no-staff"; }
     /** 找人池：全平台无人入驻时为空（模拟无服务人员购套餐） */
     function poolPeople() { return isNoStaffPersona() ? [] : people; }
-    function homePreferSkills() {
-      // 非初次首页推荐不跟上方筛选：绿标只跟历史关注
+    function relatedCareHits(p, diseases) {
+      if (!diseases || !diseases.length) return { exp: 0, skill: 0 };
+      const profile = careProfile(p);
+      const wantExp = new Set(expsFromDiseases(diseases));
+      const wantSkill = new Set(skillsFromDiseases(diseases));
+      return {
+        exp: profile.exp.filter((e) => wantExp.has(e)).length,
+        skill: profile.skills.filter((s) => wantSkill.has(s)).length,
+      };
+    }
+    function poolHasRelatedHit(pool, diseases) {
+      if (!diseases || !diseases.length) return false;
+      return pool.some((p) => {
+        const h = relatedCareHits(p, diseases);
+        return h.exp + h.skill > 0;
+      });
+    }
+    function homePreferSkills(city) {
+      // 非初次首页推荐不跟上方筛选：绿标只跟历史筛过的病症；当前池无人对症时不高亮
       if (isFirstPersona()) return [];
+      if (!recentSkills.length) return [];
+      const region = city || quick.city;
+      const pool = poolPeople().filter((p) => matchRegion(p, region));
+      if (!poolHasRelatedHit(pool, recentSkills)) return [];
       return recentSkills;
     }
     function homeRecTags(p) {
@@ -2552,12 +2573,14 @@
         .join("");
       return expHtml + skillHtml;
     }
-    function homeReturningTip() {
-      if (recentSkills.length) {
-        const names = recentSkills.slice(0, 3).map(skillShort).join("、");
-        return `根据你关注的${names}优先推荐`;
-      }
-      return "根据你的历史关注优先推荐";
+    function homeReturningTip(city) {
+      // 有历史但对不上 ≈ 无历史：同一句文案
+      if (!recentSkills.length) return "根据你的历史关注优先推荐";
+      const region = city || quick.city;
+      const pool = poolPeople().filter((p) => matchRegion(p, region));
+      if (!poolHasRelatedHit(pool, recentSkills)) return "根据你的历史关注优先推荐";
+      const names = recentSkills.slice(0, 3).map(skillShort).join("、");
+      return `根据你关注的${names}优先推荐`;
     }
     function homeFirstTip() {
       return "附近口碑较好的认证护理员，可先了解再沟通";
@@ -2572,12 +2595,28 @@
       ).join("");
       return expHtml + skillHtml;
     }
-    function homeFirstSignalTags(p) {
-      const tags = [];
-      if (p.years) tags.push(`<span class="sig years">从业${p.years}年</span>`);
+    function cardMetaLine(p) {
       const city = cityShort(p.city || "");
-      if (city) tags.push(`<span class="sig">${city}</span>`);
-      return tags.join("");
+      return `${p.gender} · ${p.age}岁 · 从业${p.years}年${city ? ` · ${city}` : ""}`;
+    }
+    /** 备选 / 已联系 / 替换：联系状态；暂不可联系优先；已采用优先于已拨打 */
+    function mineStatusHTML(id) {
+      if (isUnavailable(id)) return `<span class="tag st-unavailable">暂不可联系</span>`;
+      const st = contactStatus(id);
+      return st ? `<span class="tag ${st.cls}">${st.text}</span>` : "";
+    }
+    /** 备选 / 已联系 / 替换抽屉卡片主信息（无健康证、无性别年龄城市） */
+    function mineCardMainHTML(p, id) {
+      return `
+        ${avatarHTML(p, "sm")}
+        <div style="flex:1;min-width:0">
+          <div class="name-row">
+            <span class="nm">${displayName(p)}</span>
+            ${mineStatusHTML(id)}
+          </div>
+          <div class="card-tags">${cardCareTagsHTML(p)}</div>
+        </div>
+        ${priceColHTML(p)}`;
     }
     function homeFirstCardHTML(p) {
       return `
@@ -2586,7 +2625,7 @@
           <div style="flex:1;min-width:0">
             <div class="nm-row"><span class="nm">${displayName(p)}</span>${certMarkHTML(p)}</div>
             <div class="tags">${homeFirstExpTags(p)}</div>
-            <div class="signals">${homeFirstSignalTags(p)}</div>
+            <div class="meta">${cardMetaLine(p)}</div>
           </div>
           <div class="prc"><div class="n">¥${p.monthly}</div><div class="u">/月 参考价</div></div>
         </button>`;
@@ -2601,7 +2640,7 @@
               ${certMarkHTML(p)}
             </div>
             <div class="tags">${homeRecTags(p)}</div>
-            <div class="meta">${p.gender} · ${p.age}岁 · 从业${p.years}年${cityShort(p.city || "") ? ` · ${cityShort(p.city)}` : ""}</div>
+            <div class="meta">${cardMetaLine(p)}</div>
           </div>
           <div class="prc"><div class="n">¥${p.monthly}</div><div class="u">/月 参考价</div></div>
         </button>`;
@@ -2612,31 +2651,42 @@
       const region = city || quick.city;
       // 首页推荐只限指定城市；病症/预算留给「查看人选」
       const pool = poolPeople().filter((p) => matchRegion(p, region));
+      const useRelated = hist.length > 0 && poolHasRelatedHit(pool, hist);
+      const relatedHit = (p) => {
+        const h = relatedCareHits(p, hist);
+        return h.exp + h.skill > 0 ? 1 : 0;
+      };
       const score = (p) => {
         let s = 0;
-        const skills = p.skills || [];
-        if (first) {
-          if ((p.verify || []).length >= 2) s += 12;
-          s += (p.favCount || 0) * 2;
-          s += (p.years || 0) * 2;
-        } else {
-          if (isAdopted(p.id) || p.id === PREV_ADOPTED_ID) s += 100;
-          if (hist.length) {
-            let hits = 0;
-            hist.forEach((h, i) => {
-              if (skills.includes(h)) {
-                hits += 1;
-                s += Math.max(10, 40 - i * 10);
-              }
-            });
-            s += hits * 15;
+        const profile = careProfile(p);
+        if (useRelated) {
+          // 对症组：第 2、3 按相关命中；未对症组：按本人条数
+          if (relatedHit(p)) {
+            const h = relatedCareHits(p, hist);
+            s += h.exp * 20;
+            s += h.skill * 12;
+          } else {
+            s += (profile.exp.length || 0) * 8;
+            s += (profile.skills.length || 0) * 5;
           }
+          s += (p.years || 0);
+        } else {
+          // 初次 / 无历史 / 有历史但对不上：第 2、3 项按本人条数
+          if (first && (p.verify || []).length >= 2) s += 12;
+          s += (profile.exp.length || 0) * 8;
+          s += (profile.skills.length || 0) * 5;
+          s += (p.years || 0);
         }
-        s += (p.years || 0);
         return s;
       };
-      // 先按会员套餐价格由高到低分组，组内再用推荐分
-      return [...pool].sort((a, b) => (b.vip || 0) - (a.vip || 0) || score(b) - score(a) || a.id - b.id);
+      // 有人对症：先对症/未对症，再套餐价，再组内分；否则直接套餐价 + 组内分
+      return [...pool].sort((a, b) => {
+        if (useRelated) {
+          const d = relatedHit(b) - relatedHit(a);
+          if (d) return d;
+        }
+        return (b.vip || 0) - (a.vip || 0) || score(b) - score(a) || a.id - b.id;
+      });
     }
     function careProfile(p) {
       const exp = [], skills = [], seenE = new Set(), seenS = new Set();
@@ -4122,7 +4172,6 @@
     }
 
     function personCardHTML(p, { expanded = false } = {}) {
-      const city = cityShort(p.city || "");
       return `
         <article class="card${isVip(p) ? " is-vip" : ""}${expanded ? " is-expand" : ""}" data-id="${p.id}">
           <div class="card-top">
@@ -4133,7 +4182,7 @@
                 ${certMarkHTML(p)}
               </div>
               <div class="card-tags">${cardCareTagsHTML(p)}</div>
-              <div class="card-sub">${p.gender} · ${p.age}岁 · 从业${p.years}年${city ? ` · ${city}` : ""}</div>
+              <div class="card-sub">${cardMetaLine(p)}</div>
             </div>
             <div class="price-col">
               <div class="num">¥${p.monthly}</div>
@@ -4324,24 +4373,10 @@
         const p = person(id);
         if (!p) return "";
         const bad = isUnavailable(id);
-        const st = bad
-          ? { text: "暂不可联系", cls: "st-unavailable" }
-          : contactStatus(id);
-        const stHtml = st ? `<span class="tag ${st.cls}">${st.text}</span>` : "";
         return `
           <div class="short-item${isVip(p) ? " is-vip" : ""}${bad ? " is-unavailable" : ""}">
             ${bad ? `<button type="button" class="contact-trash" data-remove-unavailable="${p.id}" aria-label="移出失效备选">${TRASH_ICON}</button>` : ""}
-            <div class="row">
-              ${avatarHTML(p, "sm")}
-              <div style="flex:1;min-width:0">
-                <div class="name-row">
-                  <span class="nm">${displayName(p)}</span>
-                  ${stHtml}
-                </div>
-                <div class="card-tags">${cardCareTagsHTML(p)}</div>
-              </div>
-              ${priceColHTML(p)}
-            </div>
+            <div class="row">${mineCardMainHTML(p, id)}</div>
             <div class="acts">
               <button type="button" class="btn ghost" data-remove="${p.id}" ${bad ? "disabled" : ""}>移出备选</button>
               <button type="button" class="btn soft" data-open="${p.id}" ${bad ? "disabled" : ""}>详情</button>
@@ -4401,29 +4436,16 @@
         if (!p) return "";
         const bad = isUnavailable(id);
         const adopted = isAdopted(id);
-        const st = bad
-          ? { text: "暂不可联系", cls: "st-unavailable" }
-          : contactStatus(id);
-        const stHtml = st ? `<span class="tag ${st.cls}">${st.text}</span>` : "";
         return `
           <div class="short-item${isVip(p) ? " is-vip" : ""}${bad ? " is-unavailable" : ""}">
             ${bad ? `<button type="button" class="contact-trash" data-dismiss-contact="${p.id}" aria-label="删除失效记录">${TRASH_ICON}</button>` : ""}
-            <div class="row">
-              ${avatarHTML(p, "sm")}
-              <div style="flex:1">
-                <div class="name-row">
-                  <span class="nm">${displayName(p)}</span>
-                  ${stHtml}
-                </div>
-                <div class="meta">${p.district || p.area} · 参考价 ¥${p.monthly}</div>
-              </div>
-            </div>
+            <div class="row">${mineCardMainHTML(p, id)}</div>
             <div class="acts">
-              <button type="button" class="btn soft" data-open="${p.id}">详情</button>
+              <button type="button" class="btn soft" data-open="${p.id}" ${bad ? "disabled" : ""}>详情</button>
               ${adopted
-                ? `<button type="button" class="btn ghost" data-unadopt="${p.id}">取消采用</button>`
-                : `<button type="button" class="btn soft" data-adopt="${p.id}">采用</button>`}
-              <button type="button" class="btn primary" data-dial="${p.id}">再拨打</button>
+                ? `<button type="button" class="btn ghost" data-unadopt="${p.id}" ${bad ? "disabled" : ""}>取消采用</button>`
+                : `<button type="button" class="btn soft" data-adopt="${p.id}" ${bad ? "disabled" : ""}>采用</button>`}
+              <button type="button" class="btn primary" data-dial="${p.id}" ${bad ? "disabled" : ""}>再拨打</button>
             </div>
           </div>`;
       }).join("");
@@ -4510,12 +4532,7 @@
         const p = person(sid);
         const bad = isUnavailable(sid);
         return `<button type="button" class="replace-pick${isVip(p) ? " is-vip" : ""}${bad ? " is-unavailable" : ""}" data-replace="${sid}">
-          ${avatarHTML(p, "sm")}
-          <div class="info">
-            <div class="nm">${displayName(p)}${bad ? ` <span class="tag st-unavailable">暂不可联系</span>` : ""}</div>
-            <div class="card-tags">${cardCareTagsHTML(p)}</div>
-          </div>
-          ${priceColHTML(p)}
+          ${mineCardMainHTML(p, sid)}
         </button>`;
       }).join("") + `<p style="font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5">将加入「${displayName(incoming)}」· ¥${incoming.monthly}/月 参考价</p>`;
       document.querySelectorAll("#replace-body [data-replace]").forEach((b) => {
