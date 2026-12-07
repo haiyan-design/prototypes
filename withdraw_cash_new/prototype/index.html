@@ -1,0 +1,1947 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>e护通 · 合伙人提现原型</title>
+  <style>
+    :root {
+      --teal: #1aa37a;
+      --teal-deep: #0f8f6a;
+      --teal-soft: #e8f7f1;
+      --teal-mid: #b8e6d4;
+      --text: #1a1a1a;
+      --muted: #8a8a8a;
+      --line: #ececec;
+      --bg: #f5f6f8;
+      --danger: #e54d42;
+      --phone-w: 360px;
+      --phone-h: 740px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+      background: #dfe7e3;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .stage {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+      transform: scale(var(--fit-scale, 1));
+      transform-origin: center center;
+    }
+    .demo-bar {
+      display: flex; flex-wrap: wrap; gap: 6px; background: #fff; padding: 6px; border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,.06); max-width: 420px; justify-content: center;
+    }
+    .demo-bar button {
+      border: none; background: transparent; color: #666; font-size: 11px;
+      padding: 6px 10px; border-radius: 8px; cursor: pointer; white-space: nowrap;
+    }
+    .demo-bar button.on { background: var(--danger); color: #fff; font-weight: 600; }
+    .demo-bar button.on.safe { background: var(--teal); }
+    .demo-bar .sep { width: 100%; height: 0; }
+    .phone {
+      width: var(--phone-w);
+      height: var(--phone-h);
+      background: #fff;
+      border-radius: 32px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 12px 36px rgba(20, 40, 30, 0.16);
+      border: 6px solid #111;
+    }
+
+    .screen { position: absolute; inset: 0; display: none; flex-direction: column; background: var(--bg); }
+    .screen.active { display: flex; }
+
+    .status {
+      height: 44px;
+      padding: 12px 20px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      background: transparent;
+      flex-shrink: 0;
+    }
+    .status.dark { color: #fff; }
+    .status.light { color: #111; background: #fff; }
+
+    .nav {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+      font-size: 17px;
+      font-weight: 600;
+    }
+    .nav.dark { background: linear-gradient(180deg, #12936d, #1aa37a); color: #fff; }
+    .nav.light { background: #fff; color: #111; border-bottom: 1px solid var(--line); }
+    .nav .back {
+      position: absolute; left: 12px; top: 0; bottom: 0;
+      width: 40px; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 22px; font-weight: 400;
+    }
+    .nav .right {
+      position: absolute; right: 14px; top: 0; bottom: 0;
+      display: flex; align-items: center; gap: 8px; font-size: 18px;
+    }
+
+    .scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+
+    /* —— 我的 —— */
+    #mine { background: #fff; }
+    .mine-head {
+      background: linear-gradient(180deg, #dff5ec 0%, #fff 70%);
+      padding: 8px 16px 12px;
+    }
+    .user-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .avatar {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: #cfe9df center/cover no-repeat;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle fill='%23b9d9cb' cx='32' cy='32' r='32'/%3E%3Ccircle fill='%23fff' cx='32' cy='24' r='12'/%3E%3Cellipse fill='%23fff' cx='32' cy='52' rx='18' ry='14'/%3E%3C/svg%3E");
+    }
+    .user-meta h2 { font-size: 18px; font-weight: 600; }
+    .tag {
+      display: inline-block; margin-top: 4px; padding: 1px 8px;
+      border-radius: 999px; background: var(--teal); color: #fff; font-size: 11px;
+    }
+    .quick {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center;
+      font-size: 12px; color: #444; margin-bottom: 14px;
+    }
+    .quick .ico {
+      width: 40px; height: 40px; margin: 0 auto 6px; border-radius: 50%;
+      background: var(--teal-soft); display: flex; align-items: center; justify-content: center;
+      color: var(--teal); font-size: 16px;
+    }
+    .twin {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px;
+    }
+    .twin .card {
+      background: #fff; border: 1px solid #eef2f0; border-radius: 12px; padding: 12px;
+      box-shadow: 0 1px 2px rgba(0,0,0,.03);
+    }
+    .twin .card .t { font-size: 14px; font-weight: 600; }
+    .twin .card .s { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    .section { padding: 14px 16px; }
+    .section h3 { font-size: 15px; margin-bottom: 12px; }
+    .icons4 {
+      display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; font-size: 12px; color: #444;
+    }
+    .icons4 .dot {
+      width: 36px; height: 36px; margin: 0 auto 6px; border-radius: 10px;
+      background: #f3f6f5; display: flex; align-items: center; justify-content: center; color: var(--teal);
+    }
+
+    .assets {
+      display: grid; grid-template-columns: repeat(5, 1fr); text-align: center;
+      padding: 8px 8px 4px; border-top: 8px solid var(--bg); border-bottom: 8px solid var(--bg);
+    }
+    .assets .cell { padding: 10px 2px; cursor: default; position: relative; }
+    .assets .cell.clickable { cursor: pointer; }
+    .assets .num { font-size: 15px; font-weight: 700; color: #222; line-height: 1.2; }
+    .assets .lab { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .assets .cell.clickable:active { opacity: .7; }
+    .assets .badge-tip {
+      position: absolute; top: 2px; right: 0; left: 50%;
+      transform: translateX(10px);
+      background: var(--danger); color: #fff;
+      font-size: 9px; line-height: 1; padding: 2px 4px; border-radius: 8px 8px 8px 2px;
+      white-space: nowrap; font-weight: 600;
+    }
+
+    .promo {
+      margin: 12px 16px; border-radius: 14px; overflow: hidden;
+      background: linear-gradient(135deg, #1aa37a, #0f8f6a);
+      color: #fff; padding: 14px;
+    }
+    .promo .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .promo .qr {
+      width: 48px; height: 48px; background: #fff; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center; color: #333; font-size: 10px; text-align: center;
+    }
+    .promo .acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; font-size: 12px; }
+    .promo .acts span { opacity: .95; }
+
+    .list-row {
+      margin: 0 16px 12px; background: #fff; border-radius: 12px;
+      padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
+      font-size: 15px; cursor: pointer;
+    }
+    .list-row .chev { color: #bbb; }
+
+    /* —— 合伙人中心 —— */
+    #partner {
+      background:
+        radial-gradient(ellipse 90% 36% at 50% -8%, #c8f3e4 0%, transparent 58%),
+        linear-gradient(180deg, #e7f8f2 0%, #f4f7f6 220px);
+    }
+    #partner .nav.light { background: transparent; border-bottom: none; }
+    #partner .status.light { background: transparent; }
+    #partner .scroll { padding: 4px 12px 20px; }
+    .invite-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .invite-card { border-radius: 14px; padding: 12px 6px 10px; text-align: center; }
+    .invite-card.c1 { background: linear-gradient(160deg, #ffe4ec, #fff6f8); }
+    .invite-card.c2 { background: linear-gradient(160deg, #fff3d6, #fffaf0); }
+    .invite-card.c3 { background: linear-gradient(160deg, #e4f1ff, #f5f9ff); }
+    .invite-card .ic {
+      width: 40px; height: 40px; margin: 0 auto 8px; border-radius: 50%;
+      display: grid; place-items: center; color: #fff; font-size: 16px; font-weight: 700;
+    }
+    .invite-card.c1 .ic { background: linear-gradient(145deg, #ff8eae, #ff5d86); }
+    .invite-card.c2 .ic { background: linear-gradient(145deg, #ffd56a, #f0a41a); }
+    .invite-card.c3 .ic { background: linear-gradient(145deg, #7eb6ff, #4d8ef7); }
+    .invite-card .t { font-size: 12px; font-weight: 700; }
+    .invite-card .s { font-size: 10px; color: #999; margin-top: 3px; line-height: 1.3; min-height: 26px; }
+    .p-card {
+      background: #fff; border-radius: 14px; padding: 12px; margin-bottom: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.04);
+    }
+    .p-hd { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .p-hd .ico {
+      width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
+      color: #fff; font-size: 13px; font-weight: 700; flex-shrink: 0;
+    }
+    .p-hd .name { flex: 1; font-size: 14px; font-weight: 650; }
+    .p-hd .chev { color: #ddd; font-size: 16px; }
+    .p-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; padding-left: 40px; font-size: 12px; color: #777; }
+    .p-grid b { color: #222; font-weight: 650; }
+    .rank-entry {
+      width: 100%; border: none; text-align: left; font: inherit; cursor: pointer;
+      display: flex; align-items: center; gap: 10px; padding: 12px;
+      border-radius: 14px; margin-bottom: 8px;
+      background: linear-gradient(120deg, #f3eeff, #e8faf4);
+    }
+    .rank-entry .name { font-size: 14px; font-weight: 700; }
+    .rank-entry .sub { font-size: 11px; color: #888; margin-top: 2px; }
+    .rank-entry .go {
+      margin-left: auto; font-size: 12px; color: #1aa37a; background: #fff;
+      border-radius: 12px; padding: 4px 8px; font-weight: 650; flex-shrink: 0;
+    }
+    .remind-card {
+      width: 100%; border: none; text-align: left; font: inherit; cursor: default;
+      background: #fff; border-radius: 14px; padding: 12px; margin-bottom: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.04);
+    }
+    .remind-card:active { opacity: .92; }
+    .remind-card.warn { box-shadow: inset 0 0 0 1px #ffd7a8; background: #fffaf4; }
+    .remind-card.danger { box-shadow: inset 0 0 0 1px #ffc9c4; background: #fff7f6; }
+    .remind-top { display: flex; align-items: center; gap: 8px; }
+    .remind-top .t { font-size: 14px; font-weight: 700; }
+    .remind-top .count {
+      margin-left: auto; font-size: 11px; font-weight: 650; color: var(--teal-deep);
+      background: var(--teal-soft); border-radius: 10px; padding: 2px 8px;
+    }
+    .remind-card.warn .count { color: #c87800; background: #fff1df; }
+    .remind-card.danger .count { color: var(--danger); background: #ffe8e6; }
+    .remind-top .chev { color: #ccc; font-size: 16px; }
+    .triple { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .triple button {
+      width: 100%; border: none; background: #f6f8f7; border-radius: 10px;
+      padding: 9px 10px; display: flex; align-items: center; gap: 8px;
+      font: inherit; cursor: pointer; text-align: left;
+    }
+    .triple button.ok { background: #eefaf4; }
+    .triple button.warn { background: #fff6ec; }
+    .triple button.danger { background: #fff3f2; }
+    .triple button.ok .v { color: var(--teal-deep); }
+    .triple button.warn .v { color: #c87800; }
+    .triple button.danger .v { color: var(--danger); }
+    .remind-card.ok { box-shadow: inset 0 0 0 1px #b8e6d4; background: #f4fbf7; }
+    .triple .k { font-size: 12px; color: #888; width: 64px; flex-shrink: 0; }
+    .triple .v { font-size: 13px; font-weight: 650; color: #222; flex: 1; }
+    .triple .go { color: #ccc; font-size: 16px; }
+
+    .sheet.tall { max-height: 88%; }
+    .duty-body { padding: 8px 16px 8px; font-size: 14px; color: #444; }
+    .d-hero { text-align: center; padding: 6px 4px 2px; }
+    .d-hero .k { font-size: 12px; color: #888; }
+    .d-hero .n { font-size: 40px; font-weight: 760; line-height: 1.15; color: #111; letter-spacing: -.4px; }
+    .d-hero .n span { font-size: 14px; font-weight: 600; color: #888; margin-left: 4px; }
+    .d-hero .n.ok { color: var(--teal-deep); }
+    .d-hero .n.warn { color: #c87800; }
+    .d-hero .n.bad { color: var(--danger); }
+    .d-chip {
+      display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 650;
+      padding: 3px 10px; border-radius: 99px; background: var(--teal-soft); color: var(--teal-deep);
+    }
+    .d-chip.warn { background: #fff1df; color: #c87800; }
+    .d-chip.bad { background: #ffe8e6; color: var(--danger); }
+    .day-rail { display: flex; gap: 3px; margin: 18px 2px 6px; }
+    .day-rail i { flex: 1; height: 10px; border-radius: 3px; background: #d5ddd9; }
+    .day-rail i.ok { background: var(--teal); }
+    .day-rail i.warn { background: #f0a202; }
+    .day-rail i.late { background: var(--danger); }
+    .d-hero .n.ok-soft { color: var(--teal-deep); }
+    .cap { display: flex; justify-content: space-between; font-size: 11px; color: #999; margin: 0 2px 4px; }
+    .slots { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 16px 0 4px; }
+    .slots b { width: 28px; height: 28px; border-radius: 50%; background: #f1f3f2; box-shadow: inset 0 0 0 1.5px #e1e5e3; }
+    .slots b.on { background: var(--teal); box-shadow: none; }
+    .slots b.warn { background: #f0a202; box-shadow: none; }
+    .slots b.off { background: #f0b2ad; box-shadow: none; }
+    .slots .more { font-size: 13px; font-weight: 700; color: var(--teal-deep); background: var(--teal-soft); border-radius: 14px; padding: 4px 8px; }
+    .bar { height: 8px; background: #eef1f0; border-radius: 99px; margin: 10px 2px 6px; overflow: hidden; }
+    .bar i { display: block; height: 100%; border-radius: 99px; background: var(--teal); }
+    .bar i.warn { background: #f0a202; }
+    .bar i.bad { background: var(--danger); }
+    .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 6px; }
+    .duo .box { background: #f4faf7; border-radius: 12px; padding: 10px 12px 12px; }
+    .duo .box.ghost { background: #f7f7f7; }
+    .duo .lab { font-size: 11px; color: #888; }
+    .duo .num { font-size: 28px; font-weight: 760; line-height: 1.2; margin: 2px 0 8px; }
+    .duo .box.ghost .num { color: #b0b0b0; }
+    .mini { height: 6px; background: #e4ebe7; border-radius: 99px; overflow: hidden; }
+    .mini i { display: block; height: 100%; background: var(--teal); }
+    .mini.dash { background: #ececec; }
+    .mini.dash i { background: repeating-linear-gradient(90deg, #c5c5c5 0 4px, transparent 4px 7px); }
+    .lock { background: #fff6ec; color: #c87800; border-radius: 10px; padding: 8px 10px; font-size: 12px; font-weight: 650; margin-bottom: 4px; }
+    .tier { padding: 11px 0; border-top: 1px solid #f2f2f2; }
+    .tier .row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .tier .name { font-size: 13px; font-weight: 650; color: #222; }
+    .tier .amt { font-size: 13px; font-weight: 750; }
+    .tier .sub { font-size: 11px; color: #999; margin-top: 2px; }
+    .tier .bar { margin: 8px 0 0; }
+    .tier.now .name, .tier.now .amt { color: var(--teal-deep); }
+    .tier.done { opacity: .5; }
+    .tier.stop .amt { color: #999; font-weight: 600; }
+    .mtrack { position: relative; height: 10px; margin: 16px 6px 32px; background: #eef1f0; border-radius: 99px; }
+    .mtrack .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--teal); border-radius: 99px; }
+    .mtrack .pend { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(90deg, #cfcfcf 0 3px, transparent 3px 6px); }
+    .mtrack .mk { position: absolute; top: -5px; width: 2px; height: 20px; background: #222; }
+    .mtrack .mk span { position: absolute; top: 22px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 10px; font-weight: 700; color: #666; }
+    .mtrack .mk.end span { left: auto; right: 0; transform: none; }
+    .mtrack .mk.got { background: var(--teal-deep); }
+    .mtrack .mk.got span { color: var(--teal-deep); }
+    .mtrack .mk.next span { color: #c87800; }
+    .nextline { text-align: center; margin-top: 4px; font-size: 16px; font-weight: 750; }
+    .nextline b { color: var(--teal-deep); }
+    .explain { margin: 12px 2px 2px; font-size: 13px; color: #444; line-height: 1.55; }
+    .explain b { color: #111; font-weight: 700; }
+    .legend { margin: 8px 2px 0; font-size: 12px; color: #888; line-height: 1.5; }
+    .facts {
+      margin: 12px 0 4px; background: #f6f8f7; border-radius: 12px; padding: 4px 12px;
+    }
+    .facts .row {
+      display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px solid #e8ecea;
+      font-size: 12px; align-items: flex-start;
+    }
+    .facts .row:last-child { border-bottom: none; }
+    .facts .fk { color: #888; width: 64px; flex-shrink: 0; padding-top: 1px; }
+    .facts .fv { color: #222; font-weight: 650; flex: 1; line-height: 1.45; }
+    .facts .fv .sub { display: block; margin-top: 2px; font-weight: 500; color: #888; }
+    .facts .fv .svc-head.tap { cursor: pointer; display: inline; }
+    .facts .fv .more { color: var(--teal-deep); font-weight: 650; margin-left: 4px; }
+    /* 手机侧按包含关系展示：服务类 ⊃ SKU ⊃ 档位；不照搬后台卡片 */
+    .svc-list { margin-top: 10px; display: none; }
+    .svc-list.open {
+      display: block;
+      max-height: 240px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding: 2px 0 6px;
+      margin-right: -4px;
+      padding-right: 4px;
+    }
+    .svc-group { padding: 0 0 12px; }
+    .svc-group + .svc-group {
+      border-top: 1px dashed #dde3df;
+      padding-top: 10px;
+    }
+    .svc-group .gh {
+      display: flex; align-items: center; gap: 6px;
+      margin-bottom: 6px;
+      font-size: 13px; font-weight: 750; color: #111;
+    }
+    .svc-group .gh::before {
+      content: ""; width: 3px; height: 12px; border-radius: 2px;
+      background: var(--teal); flex-shrink: 0;
+    }
+    .svc-group .gh .meta {
+      margin-left: auto; font-size: 11px; font-weight: 500; color: #9aa39e;
+    }
+    .svc-sku {
+      position: relative;
+      margin: 0 0 8px 10px;
+      padding: 8px 10px 8px 12px;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: inset 0 0 0 1px #e8ecea;
+    }
+    .svc-sku::before {
+      content: ""; position: absolute; left: -7px; top: 0; bottom: 8px;
+      width: 1px; background: #d5ddd8;
+    }
+    .svc-sku .sn {
+      font-size: 12px; font-weight: 650; color: #222; line-height: 1.35;
+    }
+    .svc-sku .tiers {
+      margin-top: 5px; font-size: 11px; color: #7a8580; line-height: 1.45;
+      letter-spacing: .2px;
+    }
+    .svc-sku .tiers b {
+      font-weight: 650; color: #4a6b5f;
+    }
+    .duty-ok {
+      display: block; width: calc(100% - 40px); margin: 8px 20px 0; height: 44px; border: none;
+      border-radius: 10px; background: var(--teal); color: #fff; font-size: 16px; font-weight: 650; cursor: pointer;
+    }
+    .duty-ok.secondary {
+      background: #fff; color: var(--teal-deep); box-shadow: inset 0 0 0 1px var(--teal-mid); margin-top: 8px;
+    }
+
+    .tabbar {
+      height: 64px; background: #fff; border-top: 1px solid var(--line);
+      display: grid; grid-template-columns: repeat(5, 1fr); align-items: end;
+      padding-bottom: 8px; flex-shrink: 0; font-size: 10px; color: #888;
+    }
+    .tabbar .item { text-align: center; padding-bottom: 4px; position: relative; }
+    .tabbar .item.active { color: var(--teal); }
+    .tabbar .item .ic { font-size: 20px; display: block; margin-bottom: 2px; }
+    .tabbar .ai {
+      width: 52px; height: 52px; border-radius: 50%; margin: -18px auto 2px;
+      background: linear-gradient(180deg, #2ecf9a, #12936d); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 22px;
+      box-shadow: 0 4px 12px rgba(26,163,122,.35);
+    }
+    .badge {
+      position: absolute; top: -2px; right: 18px; background: var(--danger); color: #fff;
+      font-size: 10px; min-width: 16px; height: 16px; border-radius: 8px; line-height: 16px; padding: 0 4px;
+    }
+
+    /* —— 我的账户 —— */
+    #account { background: #f3f5f4; }
+    #account .account-fixed { flex-shrink: 0; }
+    #account .head-block {
+      background: linear-gradient(180deg, #12936d 0%, #1aa37a 55%, #dff3eb 100%);
+      padding-bottom: 8px;
+    }
+    .balance-card {
+      margin: 6px 14px 0; background: rgba(255,255,255,.18); border-radius: 12px;
+      padding: 12px 14px 14px; color: #fff;
+    }
+    .balance-card .label { font-size: 12px; opacity: .9; }
+    .balance-card .total { font-size: 28px; font-weight: 700; margin: 4px 0 10px; letter-spacing: .3px; }
+    .balance-card .sub {
+      display: flex; gap: 22px; font-size: 12px; opacity: .95;
+    }
+    .balance-card .sub b { font-size: 13px; font-weight: 600; display: block; margin-top: 2px; }
+
+    .biz-card {
+      margin: -2px 14px 0; background: #fff; border-radius: 12px; padding: 12px 12px 14px;
+      box-shadow: 0 2px 10px rgba(0,0,0,.04); position: relative; z-index: 1;
+    }
+    .tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px;
+    }
+    .tabs button {
+      border: none; background: #f3f6f5; color: #666; border-radius: 8px;
+      padding: 8px 6px; font-size: 12px; cursor: pointer;
+    }
+    .tabs button.on {
+      background: var(--teal-soft); color: var(--teal-deep); font-weight: 600;
+      box-shadow: inset 0 0 0 1px var(--teal-mid);
+    }
+    .biz-stats {
+      display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 6px; text-align: center;
+      margin-bottom: 12px;
+    }
+    .biz-stats .v { font-size: 15px; font-weight: 700; color: #222; }
+    .biz-stats .l { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .biz-stats .v.main { color: var(--teal-deep); font-size: 16px; }
+
+    .btn-main {
+      width: 100%; height: 42px; border: none; border-radius: 21px;
+      background: var(--teal); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer;
+    }
+    .btn-main:disabled { background: #a8d5c4; cursor: not-allowed; }
+    .btn-main:active:not(:disabled) { background: var(--teal-deep); }
+    .tax-note { text-align: center; font-size: 10px; color: var(--muted); margin-top: 8px; }
+
+    .flow-head {
+      flex-shrink: 0; margin-top: 8px; background: #fff;
+      border-radius: 12px 12px 0 0;
+    }
+    .flow-head h3 {
+      padding: 10px 14px 6px; font-size: 14px; margin: 0;
+    }
+    .filters {
+      display: flex; gap: 6px; padding: 0 14px 8px; overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .filters::-webkit-scrollbar { display: none; }
+    .filters button {
+      flex: 0 0 auto; border: none; background: #f3f6f5; color: #666;
+      border-radius: 12px; padding: 5px 10px; font-size: 11px; cursor: pointer;
+    }
+    .filters button.on { background: var(--teal); color: #fff; }
+    .flow-scroll {
+      flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      padding-bottom: 12px; background: #fff;
+    }
+    .tx { padding: 10px 14px; display: flex; justify-content: space-between; border-bottom: 1px solid #f5f5f5; }
+    .tx .title { font-size: 13px; }
+    .tx .time { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .tx .amt { text-align: right; font-size: 14px; font-weight: 600; }
+    .tx .amt .tag { display: block; margin-top: 3px; background: none; color: var(--muted); font-size: 10px; padding: 0; font-weight: 400; }
+    .tx .amt.plus { color: #222; }
+    .tx .amt.minus { color: #222; }
+    .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 36px 16px; }
+
+    /* —— 实名抽屉 —— */
+    .sheet-mask {
+      position: absolute; inset: 0; background: rgba(0,0,0,.45);
+      display: none; align-items: flex-end; z-index: 25;
+    }
+    .sheet-mask.show { display: flex; }
+    /* 期满弹层打开时仍可点到「合伙人中心」：遮罩穿透，仅半屏本体可点 */
+    #statusAlertMask.show { pointer-events: none; }
+    #statusAlertMask.show .sheet { pointer-events: auto; }
+    .sheet {
+      width: 100%; background: #fff; border-radius: 16px 16px 0 0;
+      padding: 0 0 28px; max-height: 86%; overflow-y: auto;
+      transform: translateY(24px); opacity: 0; transition: transform .25s ease, opacity .25s ease;
+    }
+    .sheet-mask.show .sheet { transform: translateY(0); opacity: 1; }
+    .sheet-head {
+      height: 52px; display: flex; align-items: center; justify-content: center;
+      position: relative; font-size: 16px; font-weight: 600; border-bottom: 1px solid #f0f0f0;
+    }
+    .sheet-head .close {
+      position: absolute; right: 14px; top: 0; bottom: 0; width: 40px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; color: #999; cursor: pointer;
+    }
+    .auth-body { padding: 16px 20px 8px; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 13px; color: #555; margin-bottom: 8px; }
+    .field input {
+      width: 100%; height: 44px; border: 1px solid #e5e5e5; border-radius: 10px;
+      padding: 0 12px; font-size: 15px; outline: none;
+    }
+    .field input:focus { border-color: var(--teal); }
+    .code-row { display: flex; gap: 10px; }
+    .code-row input { flex: 1; }
+    .code-row button {
+      flex: 0 0 110px; border: 1px solid var(--teal); background: #fff; color: var(--teal);
+      border-radius: 10px; font-size: 13px; cursor: pointer;
+    }
+    .code-row button:disabled { border-color: #ccc; color: #aaa; }
+
+    /* —— 提现 —— */
+    #withdraw { background: #f3f5f4; }
+    #withdraw .w-wrap { padding: 10px 14px 0; }
+    #withdraw .w-card {
+      position: relative; overflow: hidden;
+      border-radius: 14px 14px 0 0; padding: 16px 16px 14px;
+      background: linear-gradient(160deg, #0f9a72 0%, #18b485 100%);
+      color: #fff;
+    }
+    #withdraw .w-card::after {
+      content: "¥"; position: absolute; right: 12px; top: 4px;
+      font-size: 96px; font-weight: 700; color: rgba(255,255,255,.1); line-height: 1;
+      pointer-events: none;
+    }
+    #withdraw .w-card .lab {
+      font-size: 13px; opacity: .9; position: relative; z-index: 1;
+    }
+    #withdraw .amount-input {
+      margin-top: 10px; position: relative; z-index: 1;
+      border-bottom: 1px solid rgba(255,255,255,.35); padding-bottom: 8px;
+    }
+    #withdraw .amount-input input {
+      width: 100%; background: transparent; border: none; outline: none;
+      color: #fff; font-size: 28px; font-weight: 700; line-height: 1.2;
+      -moz-appearance: textfield; appearance: textfield;
+    }
+    #withdraw .amount-input input::-webkit-outer-spin-button,
+    #withdraw .amount-input input::-webkit-inner-spin-button {
+      -webkit-appearance: none; margin: 0;
+    }
+    #withdraw .amount-input input::placeholder {
+      color: rgba(255,255,255,.5); font-weight: 500; font-size: 22px;
+    }
+    .limit-pill {
+      display: inline-block; margin-top: 10px; background: rgba(255,255,255,.16);
+      border-radius: 999px; padding: 4px 10px; font-size: 11px; position: relative; z-index: 1;
+      letter-spacing: .2px;
+    }
+    .w-meta {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px;
+      margin-top: 14px; position: relative; z-index: 1;
+    }
+    .w-meta .item .k { font-size: 11px; opacity: .85; }
+    .w-meta .item .v {
+      display: block; margin-top: 4px; font-size: 15px; font-weight: 700; letter-spacing: .2px;
+    }
+    .arrive {
+      background: #e8f6f0; border-radius: 0 0 14px 14px; padding: 12px 16px 14px;
+      font-size: 13px; color: #3d6f5f;
+    }
+    .arrive .tax-line {
+      display: flex; justify-content: space-between; padding-bottom: 10px;
+      border-bottom: 1px solid rgba(15,154,114,.15);
+    }
+    .arrive .final {
+      margin-top: 10px; color: #0f8f6a; font-weight: 600; font-size: 14px;
+    }
+    .err {
+      margin: 8px 4px 0; color: var(--danger); font-size: 12px; min-height: 16px;
+    }
+    .w-actions { padding: 20px 0 28px; }
+
+    /* —— 结果 —— */
+    #result { background: #fff; text-align: center; }
+    .result-body { padding: 48px 24px; }
+    .result-ico {
+      width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 16px;
+      background: var(--teal-soft); color: var(--teal); display: flex;
+      align-items: center; justify-content: center; font-size: 36px;
+    }
+    .result-body h2 { font-size: 20px; margin-bottom: 8px; }
+    .result-body p { font-size: 14px; color: var(--muted); line-height: 1.6; }
+    .result-card {
+      margin: 24px 0; background: #f7faf9; border-radius: 12px; padding: 14px; text-align: left;
+      font-size: 13px; color: #444;
+    }
+    .result-card .row { display: flex; justify-content: space-between; padding: 6px 0; }
+
+    /* overlays */
+    .mask {
+      position: absolute; inset: 0; background: rgba(0,0,0,.45);
+      display: none; align-items: center; justify-content: center; z-index: 20;
+    }
+    .mask.show { display: flex; }
+    .dialog {
+      width: 280px; background: #fff; border-radius: 14px; overflow: hidden; text-align: center;
+    }
+    .dialog .body { padding: 24px 20px 16px; font-size: 15px; line-height: 1.6; color: #333; }
+    .dialog .body .sub { margin-top: 10px; font-size: 13px; color: #666; text-align: left; background: #f7faf9; border-radius: 8px; padding: 10px 12px; }
+    .dialog .body .sub div { display: flex; justify-content: space-between; padding: 3px 0; }
+    .dialog .btns { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid #eee; }
+    .dialog .btns button {
+      height: 46px; border: none; background: #fff; font-size: 16px; cursor: pointer;
+    }
+    .dialog .btns button + button { border-left: 1px solid #eee; color: #2a7cff; font-weight: 600; }
+
+    .toast {
+      position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%);
+      background: rgba(0,0,0,.72); color: #fff; padding: 10px 18px; border-radius: 8px;
+      font-size: 14px; z-index: 40; display: none; white-space: nowrap;
+    }
+    .toast.show { display: block; }
+
+    .success-toast {
+      position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%);
+      width: 120px; background: rgba(0,0,0,.78); color: #fff;
+      border-radius: 10px; padding: 18px 12px 14px; text-align: center;
+      z-index: 40; display: none;
+    }
+    .success-toast.show { display: block; }
+    .success-toast .check-wrap {
+      width: 40px; height: 40px; margin: 0 auto 10px;
+    }
+    .success-toast svg { width: 40px; height: 40px; display: block; }
+    .success-toast .check-circle {
+      fill: none; stroke: #fff; stroke-width: 2;
+      stroke-dasharray: 100; stroke-dashoffset: 100;
+      animation: drawCircle .35s ease forwards;
+    }
+    .success-toast .check-mark {
+      fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round;
+      stroke-dasharray: 36; stroke-dashoffset: 36;
+      animation: drawCheck .35s ease .28s forwards;
+    }
+    .success-toast .txt { font-size: 13px; line-height: 1.3; }
+    @keyframes drawCircle {
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes drawCheck {
+      to { stroke-dashoffset: 0; }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="demo-bar" id="demoBar">
+      <button type="button" class="on safe" data-group="team" data-demo="on" onclick="setPartnerDemo('on')">已开启</button>
+      <button type="button" data-group="team" data-demo="warn" onclick="setPartnerDemo('warn')">已开启·在绑跌破</button>
+      <button type="button" data-group="team" data-demo="off" onclick="setPartnerDemo('off')">未开启·还差人</button>
+      <button type="button" data-group="team" data-demo="full" onclick="setPartnerDemo('full')">未开启·已满人</button>
+      <button type="button" data-group="team" data-demo="none" onclick="setPartnerDemo('none')">暂无活动</button>
+      <div class="sep"></div>
+      <button type="button" class="on safe" data-group="benefit" data-demo="both" onclick="setBenefitDemo('both')">配置·分成+奖励</button>
+      <button type="button" data-group="benefit" data-demo="team" onclick="setBenefitDemo('team')">配置·仅分成</button>
+      <button type="button" data-group="benefit" data-demo="reward" onclick="setBenefitDemo('reward')">配置·仅奖励</button>
+      <div class="sep"></div>
+      <button type="button" class="on safe" data-group="reward" data-demo="fixed" onclick="setRewardDemo('fixed')">固定奖</button>
+      <button type="button" data-group="reward" data-demo="tier" onclick="setRewardDemo('tier')">阶梯奖</button>
+      <button type="button" data-group="reward" data-demo="base" onclick="setRewardDemo('base')">基础+达标</button>
+      <div class="sep"></div>
+      <button type="button" class="on safe" data-group="silence" data-demo="0" onclick="setSilenceDemo(0)">手下有支付单</button>
+      <button type="button" data-group="silence" data-demo="5" onclick="setSilenceDemo(5)">手下无单5天·绿</button>
+      <button type="button" data-group="silence" data-demo="9" onclick="setSilenceDemo(9)">手下无单9天·黄</button>
+      <button type="button" data-group="silence" data-demo="12" onclick="setSilenceDemo(12)">手下无单12天·红</button>
+      <button type="button" data-group="silence" data-demo="14" onclick="setSilenceDemo(14)">手下无单14天·届满日</button>
+      <button type="button" data-group="silence" data-demo="15" onclick="setSilenceDemo(15)">手下无单15天·期满</button>
+    </div>
+    <div class="phone" id="phone">
+      <!-- 1 我的 -->
+      <div class="screen active" id="mine">
+        <div class="status light"><span>9:41</span><span>●●● 100%</span></div>
+        <div class="scroll">
+          <div class="mine-head">
+            <div class="user-row">
+              <div class="avatar"></div>
+              <div class="user-meta">
+                <h2>e护通1328161</h2>
+                <span class="tag" id="mineRoleTag">达人·合伙人</span>
+              </div>
+            </div>
+            <div class="quick">
+              <div><div class="ico">关</div>关注公众号</div>
+              <div><div class="ico">问</div>常见问题</div>
+              <div><div class="ico">反</div>意见反馈</div>
+              <div><div class="ico">兑</div>服务兑换</div>
+            </div>
+            <div class="twin">
+              <div class="card"><div class="t">个人资料</div><div class="s">查看 / 编辑</div></div>
+              <div class="card"><div class="t">被护理人</div><div class="s">已添加 1 人</div></div>
+            </div>
+          </div>
+
+          <div class="section">
+            <h3>我的常用</h3>
+            <div class="icons4">
+              <div><div class="dot">人</div>服务人员</div>
+              <div><div class="dot">藏</div>收藏</div>
+              <div><div class="dot">注</div>关注</div>
+              <div><div class="dot">迹</div>足迹</div>
+            </div>
+          </div>
+
+          <div class="assets">
+            <div class="cell clickable" onclick="goAccount()">
+              <span class="badge-tip" id="mineBadge" hidden>可提现</span>
+              <div class="num" id="mineCoins">13,581</div>
+              <div class="lab">金币</div>
+            </div>
+            <div class="cell"><div class="num">2张</div><div class="lab">优惠券</div></div>
+            <div class="cell"><div class="num">0</div><div class="lab">积分</div></div>
+            <div class="cell"><div class="num">0</div><div class="lab">权益</div></div>
+            <div class="cell"><div class="num">0</div><div class="lab">健康卡</div></div>
+          </div>
+
+          <div class="promo">
+            <div class="row">
+              <div>
+                <div style="font-size:15px;font-weight:600">达人推广</div>
+                <div style="font-size:12px;opacity:.85;margin-top:4px">推荐服务拿分成</div>
+              </div>
+              <div class="qr">我的<br>推荐码</div>
+            </div>
+            <div class="acts">
+              <span>推荐服务</span>
+              <span>推广素材</span>
+              <span>已推荐订单</span>
+            </div>
+          </div>
+
+          <div class="list-row" id="partnerEntry" onclick="goPartner()">
+            <span>合伙人中心</span><span class="chev">›</span>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="item"><span class="ic">⌂</span>首页</div>
+          <div class="item"><span class="ic">▦</span>分类</div>
+          <div class="item"><div class="ai">智</div>智能体</div>
+          <div class="item"><span class="badge">4</span><span class="ic">🛒</span>购物车</div>
+          <div class="item active"><span class="ic">我</span>我的</div>
+        </div>
+      </div>
+
+      <!-- 协议解除后的合伙人中心（另案占位，保证可进） -->
+      <div class="screen" id="partnerEnded">
+        <div class="status light"><span>9:41</span><span>●●● 100%</span></div>
+        <div class="nav light">
+          <div class="back" onclick="show('mine')">‹</div>
+          合伙人中心
+          <div class="right">··· ○</div>
+        </div>
+        <div class="scroll" style="padding:48px 24px;text-align:center;color:#888;font-size:13px;line-height:1.7">
+          <div style="font-size:15px;font-weight:600;color:#444;margin-bottom:8px">协议已解除</div>
+          解除后中心画面另案；本原型仅保证入口可进入。
+        </div>
+      </div>
+
+      <!-- 合伙人中心（协议存续中） -->
+      <div class="screen" id="partner">
+        <div class="status light"><span>9:41</span><span>●●● 100%</span></div>
+        <div class="nav light">
+          <div class="back" onclick="show('mine')">‹</div>
+          合伙人中心
+          <div class="right">··· ○</div>
+        </div>
+        <div class="scroll">
+          <div class="remind-card" id="remindCard">
+            <div class="remind-top">
+              <span class="t">提醒</span>
+            </div>
+            <div class="triple" id="remindTriple"></div>
+          </div>
+
+          <div class="invite-row">
+            <div class="invite-card c1"><div class="ic">★</div><div class="t">邀请星级达人</div><div class="s">需构建服务体系</div></div>
+            <div class="invite-card c2"><div class="ic">奖</div><div class="t">邀请达人</div><div class="s">不需要构建服务体系</div></div>
+            <div class="invite-card c3"><div class="ic">人</div><div class="t">邀请服务人员</div><div class="s">邀请加入服务</div></div>
+          </div>
+
+          <div class="p-card">
+            <div class="p-hd"><div class="ico" style="background:linear-gradient(145deg,#3ec9a8,#1fa88a)">★</div><div class="name">星级达人统计</div><span class="chev">›</span></div>
+            <div class="p-grid"><div>今日注册数 <b>0</b></div><div>本周注册数 <b>0</b></div></div>
+          </div>
+          <div class="p-card">
+            <div class="p-hd"><div class="ico" style="background:linear-gradient(145deg,#ffb04a,#ff8a1a)">冠</div><div class="name">达人统计</div><span class="chev">›</span></div>
+            <div class="p-grid"><div>今日注册数 <b>0</b></div><div>本周注册数 <b>0</b></div></div>
+          </div>
+          <div class="p-card">
+            <div class="p-hd"><div class="ico" style="background:linear-gradient(145deg,#5ad46a,#34c759)">人</div><div class="name">服务人员统计</div><span class="chev">›</span></div>
+            <div class="p-grid"><div>今日注册数 <b>0</b></div><div>本周注册数 <b>0</b></div></div>
+          </div>
+
+          <button class="rank-entry" type="button" onclick="toast('排行榜（本原型未展开）')">
+            <div class="ico" style="width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;background:linear-gradient(145deg,#a78bfa,#7c5cfc);flex-shrink:0">榜</div>
+            <div><div class="name">合伙人排行榜</div><div class="sub">全国 / 城市 · 邀请达人 · 金币奖励</div></div>
+            <span class="go">去看看 ›</span>
+          </button>
+
+          <div class="p-card">
+            <div class="p-hd"><div class="ico" style="background:linear-gradient(145deg,#6aa8ff,#3b82f6)">绩</div><div class="name">团队业绩</div><span class="chev">›</span></div>
+            <div class="p-grid">
+              <div>今日推广订单 <b>0</b></div><div>今日推广金额 ¥ <b>0</b></div>
+              <div>本周推广订单 <b>0</b></div><div>本周推广金额 ¥ <b>0</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="sheet-mask" id="dutyMask" onclick="closeDuty(event)">
+          <div class="sheet tall" onclick="event.stopPropagation()">
+            <div class="sheet-head">
+              <span id="dutyTitle">提醒</span>
+              <div class="close" onclick="closeDuty()">×</div>
+            </div>
+            <div class="duty-body" id="dutyBody"></div>
+            <button class="duty-ok" type="button" onclick="document.getElementById('dutyMask').classList.remove('show')">知道了</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2 我的账户 -->
+      <div class="screen" id="account">
+        <div class="account-fixed">
+          <div class="head-block">
+            <div class="status dark"><span>9:41</span><span>●●● 100%</span></div>
+            <div class="nav dark">
+              <div class="back" onclick="show('mine')">‹</div>
+              我的账户
+              <div class="right">··· ○</div>
+            </div>
+            <div class="balance-card">
+              <div class="label">金币总数</div>
+              <div class="total" id="totalCoins">13,581.00</div>
+              <div class="sub">
+                <div>可提现<b id="totalWithdrawable">13,581.00</b></div>
+                <div>待结算<b id="totalPending">100.50</b></div>
+              </div>
+            </div>
+          </div>
+          <div class="biz-card">
+            <div class="tabs">
+              <button class="on" id="tabE" onclick="switchBiz('e')">e护通</button>
+              <button id="tabN" onclick="switchBiz('nurse')">e护通护士上门</button>
+            </div>
+            <div class="biz-stats" id="bizStats">
+              <div>
+                <div class="v main" id="bizWithdrawable">0.00</div>
+                <div class="l">可提现</div>
+              </div>
+              <div>
+                <div class="v" id="bizCoins">0.00</div>
+                <div class="l">金币数</div>
+              </div>
+              <div>
+                <div class="v" id="bizPending">100.50</div>
+                <div class="l">待结算</div>
+              </div>
+            </div>
+            <button class="btn-main" id="btnWithdrawEntry" onclick="onClickWithdraw()">提现</button>
+            <div class="tax-note">提现需按照国家标准缴纳个人所得税</div>
+          </div>
+          <div class="flow-head">
+            <h3>钱包流水</h3>
+            <div class="filters" id="filters"></div>
+          </div>
+        </div>
+        <div class="flow-scroll" id="txList"></div>
+      </div>
+
+      <!-- 3 提现 -->
+      <div class="screen" id="withdraw">
+        <div class="status light"><span>9:41</span><span>●●● 100%</span></div>
+        <div class="nav light">
+          <div class="back" onclick="show('account')">‹</div>
+          <span id="withdrawTitle">提现 · e护通</span>
+          <div class="right">··· ○</div>
+        </div>
+        <div class="scroll">
+          <div class="w-wrap">
+            <div class="w-card">
+              <div class="lab">
+                <span>提现金额(元)</span>
+              </div>
+              <div class="amount-input">
+                <input id="amountInput" type="text" inputmode="decimal" placeholder="请输入提现金额" oninput="onAmountInput()" />
+              </div>
+              <div class="limit-pill">单笔提现最低7，最高200，单日最高2000</div>
+              <div class="w-meta">
+                <div class="item">
+                  <div class="k">可提现金币</div>
+                  <span class="v" id="wBizCoins">8,829.00</span>
+                </div>
+                <div class="item">
+                  <div class="k">今日已提金额(元)</div>
+                  <span class="v" id="wTodayUsed">0</span>
+                </div>
+                <div class="item">
+                  <div class="k">今日还可提金额(元)</div>
+                  <span class="v" id="wTodayLeft">2000</span>
+                </div>
+                <div class="item">
+                  <div class="k">到账方式</div>
+                  <span class="v">微信零钱</span>
+                </div>
+              </div>
+            </div>
+            <div class="arrive">
+              <div class="tax-line">
+                <span>税率 <b id="taxRate" style="font-weight:600">0</b></span>
+                <span>税额 <b id="taxAmount" style="font-weight:600">0</b></span>
+              </div>
+              <div class="final">实际到账金额：<span id="actualAmount">0</span></div>
+            </div>
+            <div class="err" id="amountErr"></div>
+            <div class="w-actions">
+              <button class="btn-main" id="btnWithdrawConfirm" disabled onclick="openConfirm()">提现</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 结果 -->
+      <div class="screen" id="result">
+        <div class="status light"><span>9:41</span><span>●●● 100%</span></div>
+        <div class="nav light">
+          <div class="back" onclick="show('account')">‹</div>
+          提现结果
+        </div>
+        <div class="result-body">
+          <div class="result-ico">✓</div>
+          <h2 id="resultTitle">提现成功</h2>
+          <p id="resultDesc">预计很快到账微信零钱，可在微信零钱中查看。</p>
+          <div class="result-card">
+            <div class="row"><span>业务线</span><span id="rBiz">e护通</span></div>
+            <div class="row"><span>扣减金币</span><span id="rCoins">0</span></div>
+            <div class="row"><span>实际到账</span><span id="rMoney">0.00 元</span></div>
+            <div class="row"><span>到账方式</span><span>微信零钱</span></div>
+          </div>
+          <button class="btn-main" onclick="show('account')">返回我的账户</button>
+        </div>
+      </div>
+
+      <div class="mask" id="confirmMask">
+        <div class="dialog">
+          <div class="body">
+            <div>是否确定提现</div>
+            <div class="sub" id="confirmDetail"></div>
+          </div>
+          <div class="btns">
+            <button onclick="closeConfirm()">取消</button>
+            <button onclick="submitWithdraw()">确定</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 实名认证底部抽屉 -->
+      <div class="sheet-mask" id="authMask" onclick="closeAuth(event)">
+        <div class="sheet" onclick="event.stopPropagation()">
+          <div class="sheet-head">
+            实名认证
+            <div class="close" onclick="closeAuth()">×</div>
+          </div>
+          <div class="auth-body">
+            <div class="field">
+              <label>姓名</label>
+              <input id="authName" placeholder="请输入姓名" value="张三" />
+            </div>
+            <div class="field">
+              <label>身份证号</label>
+              <input id="authId" placeholder="请输入身份证" value="110101199001011234" />
+            </div>
+            <div class="field">
+              <label>手机号码</label>
+              <input id="authPhone" placeholder="请输入手机号码" value="13800138000" />
+            </div>
+            <div class="field">
+              <label>验证码</label>
+              <div class="code-row">
+                <input id="authCode" placeholder="请输入验证码" value="123456" />
+                <button type="button" id="btnCode" onclick="sendCode()">获取验证码</button>
+              </div>
+            </div>
+            <button class="btn-main" style="margin-top:12px" onclick="submitAuth()">确定</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 全局弹层：合伙人中心（临期/分成）+ 我的（协议期满）共用 -->
+      <div class="sheet-mask" id="statusAlertMask" onclick="closeStatusAlert(event)">
+        <div class="sheet" onclick="event.stopPropagation()">
+          <div class="sheet-head">
+            <span id="statusAlertTitle">提醒</span>
+            <div class="close" onclick="finishStatusAlert()">×</div>
+          </div>
+          <div class="duty-body" id="statusAlertBody"></div>
+          <button class="duty-ok" type="button" onclick="finishStatusAlert()">知道了</button>
+        </div>
+      </div>
+
+      <div class="toast" id="toast"></div>
+      <div class="success-toast" id="successToast">
+        <div class="check-wrap">
+          <svg viewBox="0 0 40 40" id="successSvg">
+            <circle class="check-circle" cx="20" cy="20" r="15"></circle>
+            <path class="check-mark" d="M12 20.5 L17.5 26 L28 14.5"></path>
+          </svg>
+        </div>
+        <div class="txt">实名认证成功</div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const X_NEED = 5; // 原型示意：x = 5
+
+    const state = {
+      verified: false,
+      partnerDemo: "on", // on | warn | off | full | none
+      boundCount: 8, // 当前在绑
+      boundAt8: 8, // 今早 8:00 判定时在绑
+      hasCandidate: true, // false = 无候选活动（暂无活动）
+      rewardDemo: "fixed", // fixed | tier | base
+      benefitDemo: "both", // both | team | reward —— 命中活动配置的权益组合
+      rewardOrders: 3, // 已计入：已结算且有效
+      pendingOrders: 2, // 进行中：已下单未结算，不计档、不发钱
+      silenceDays: 0, // 口径=手下达人支付单；0：近14日手下有单；1～14 存续；≥15 期满（仅「我的」弹一次）
+      remindId: "team",
+      activity: {
+        start: "2026-03-01",
+        end: "2026-03-31",
+        serviceScope: "partial", // all | partial
+        // 与后台「适用服务范围」同构：服务类 → SKU → 档位；前端只读展示，条目多可滑动
+        serviceGroups: [
+          {
+            name: "居家陪护",
+            skus: [
+              { name: "日间陪护12小时", tiers: ["一档", "二档", "三档"] },
+              { name: "夜间陪护12小时", tiers: ["一档", "二档", "三档"] }
+            ]
+          },
+          {
+            name: "住院陪护",
+            skus: [
+              { name: "日间陪护12小时", tiers: ["一档", "二档", "三档"] },
+              { name: "夜间陪护12小时", tiers: ["一档", "二档", "三档"] },
+              { name: "短时陪护4小时", tiers: ["一档", "二档", "三档"] }
+            ]
+          },
+          {
+            name: "母婴护理",
+            skus: [
+              { name: "母婴护理白班", tiers: ["一档", "二档"] },
+              { name: "母婴护理夜班", tiers: ["一档", "二档", "三档"] }
+            ]
+          },
+          {
+            name: "康复陪护",
+            skus: [
+              { name: "康复陪护半日", tiers: ["一档", "二档", "三档"] },
+              { name: "康复陪护全日", tiers: ["一档", "二档"] }
+            ]
+          }
+        ],
+        partnerNeed: 5,
+        servicesOpen: false
+      },
+      statusAlertSeen: { on: false, off: false, silence: false, ended: false },
+      pendingAlert: null,
+      biz: "e",
+      filter: "全部",
+      todayUsed: 0,
+      pendingAmount: 0,
+      lines: {
+        // pending 含：未结完订单预估 + 额度不足尚未入账的活动奖励（无流水）
+        e: { name: "e护通", withdrawable: 8829, pending: 100.5 },
+        nurse: { name: "护士上门", withdrawable: 4752, pending: 0 },
+      },
+    };
+
+    function lineView(line) {
+      const withdrawable = Math.max(0, Number(line.withdrawable) || 0);
+      return {
+        withdrawable,
+        coins: withdrawable,
+        pending: line.pending,
+      };
+    }
+
+    const FILTERS = ["全部", "订单分成", "提现", "活动奖励", "支付", "退款", "充值"];
+
+    const txs = {
+      e: [
+        { type: "订单分成", title: "订单分成", time: "2026-12-04 09:12", amount: 42.5, side: "订单分成（达人）" },
+        { type: "订单分成", title: "订单分成", time: "2026-12-04 09:12", amount: 5.1, side: "订单分成（合伙人）" },
+        { type: "订单分成", title: "订单分成", time: "2026-11-28 22:53", amount: 42.5, side: "订单分成（达人）" },
+        { type: "订单分成", title: "订单分成", time: "2026-11-28 22:53", amount: 5.1, side: "订单分成（合伙人）" },
+        { type: "活动奖励", title: "活动奖励", time: "2026-11-28 22:53", amount: 100, side: "活动奖励" },
+        { type: "活动奖励", title: "活动奖励", time: "2026-11-28 11:20", amount: 100, side: "活动奖励·护士上门单" },
+        { type: "订单分成", title: "订单分成", time: "2026-11-27 22:28", amount: 45.29, side: "订单分成（达人）" },
+        { type: "订单分成", title: "订单分成", time: "2026-11-27 22:28", amount: 5.43, side: "订单分成（合伙人）" },
+        { type: "活动奖励", title: "活动奖励", time: "2026-11-27 22:28", amount: 100, side: "活动奖励" },
+        { type: "订单分成", title: "订单分成", time: "2026-11-26 21:44", amount: 46.5, side: "订单分成（达人）" },
+        { type: "支付", title: "服务计划订单", time: "2026-11-23 13:56", amount: -81, side: "抵扣" },
+        { type: "退款", title: "专科测试", time: "2026-11-23 13:47", amount: 16, side: "退款" },
+        { type: "提现", title: "提现", time: "2026-11-20 10:12", amount: -200, side: "提现" },
+      ],
+      nurse: [
+        { type: "订单分成", title: "订单分成", time: "2026-11-28 11:20", amount: 42.5, side: "订单分成（达人）" },
+        { type: "订单分成", title: "订单分成", time: "2026-11-28 11:20", amount: 5.1, side: "订单分成（合伙人）" },
+        { type: "订单分成", title: "订单分成", time: "2026-11-25 15:08", amount: 18.2, side: "订单分成（达人）" },
+        { type: "提现", title: "提现", time: "2026-11-18 09:30", amount: -100, side: "提现" },
+      ],
+    };
+
+    function currentTxs() {
+      return txs[state.biz] || [];
+    }
+
+    function fmt(n) {
+      return Number(n).toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function fmtInt(n) {
+      return Number(n).toLocaleString("zh-CN");
+    }
+
+    function show(id) {
+      document.querySelectorAll(".screen").forEach((el) => el.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      if (id === "account") renderAccount();
+      if (id === "withdraw") renderWithdraw();
+      if (id === "mine") {
+        renderMine();
+        maybeShowStatusAlert(); // 协议期满只在「我的」弹
+      }
+      if (id === "partner") {
+        renderAllPartnerBoards();
+        maybeShowStatusAlert(); // 临期 / 分成开关在中心弹
+      }
+    }
+
+    function isPartnerEnded() {
+      return state.silenceDays >= 15;
+    }
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 1600);
+    }
+
+    function showSuccessToast(done) {
+      const el = document.getElementById("successToast");
+      const svg = document.getElementById("successSvg");
+      el.classList.remove("show");
+      // restart animation
+      const clone = svg.cloneNode(true);
+      svg.parentNode.replaceChild(clone, svg);
+      clone.id = "successSvg";
+      requestAnimationFrame(() => {
+        el.classList.add("show");
+        setTimeout(() => {
+          el.classList.remove("show");
+          if (done) done();
+        }, 1400);
+      });
+    }
+
+    function openAuth() {
+      document.getElementById("authMask").classList.add("show");
+    }
+
+    function closeAuth(e) {
+      if (e && e.target && e.target.id === "authMask") {
+        document.getElementById("authMask").classList.remove("show");
+        return;
+      }
+      if (!e || (e.target && e.target.classList.contains("close"))) {
+        document.getElementById("authMask").classList.remove("show");
+      }
+    }
+
+    function totals() {
+      const views = [lineView(state.lines.e), lineView(state.lines.nurse)];
+      const withdrawable = views.reduce((s, v) => s + v.withdrawable, 0);
+      const pending = views.reduce((s, v) => s + v.pending, 0);
+      return { withdrawable, pending, coins: withdrawable };
+    }
+
+    function isOpened() {
+      return state.partnerDemo === "on" || state.partnerDemo === "warn";
+    }
+
+    function isNoHit() {
+      return state.partnerDemo === "off" || state.partnerDemo === "full" || state.partnerDemo === "none";
+    }
+
+    function setDemoGroup(group, demo, safeWhen) {
+      document.querySelectorAll('#demoBar button[data-group="' + group + '"]').forEach((btn) => {
+        const active = String(btn.dataset.demo) === String(demo);
+        btn.classList.toggle("on", active);
+        btn.classList.toggle("safe", active && (!safeWhen || String(demo) === String(safeWhen)));
+      });
+    }
+
+    function setPartnerDemo(mode) {
+      const prevOpened = isOpened();
+      state.partnerDemo = mode;
+      if (mode === "on") {
+        state.hasCandidate = true;
+        state.boundAt8 = 8;
+        state.boundCount = 8;
+      }
+      if (mode === "warn") {
+        state.hasCandidate = true;
+        state.boundAt8 = 5; // 今早达标开启
+        state.boundCount = 2; // 当前已跌破
+      }
+      if (mode === "off") {
+        state.hasCandidate = true; // 有候选，人不够
+        state.boundAt8 = 1;
+        state.boundCount = 1;
+      }
+      if (mode === "full") {
+        state.hasCandidate = true; // 有候选，人已满但今早未命中
+        state.boundAt8 = 2;
+        state.boundCount = 5;
+      }
+      if (mode === "none") {
+        state.hasCandidate = false; // 无候选：结束/暂停/区域不中等
+        state.boundAt8 = 3;
+        state.boundCount = 3;
+      }
+      setDemoGroup("team", mode, "on");
+
+      const nowOpened = isOpened();
+      if (prevOpened !== nowOpened && mode !== "none") {
+        state.pendingAlert = nowOpened ? "on" : "off";
+        state.statusAlertSeen[state.pendingAlert] = false;
+      }
+      renderAllPartnerBoards();
+      const active = document.querySelector(".screen.active");
+      if (active && active.id === "partner" && mode !== "none") maybeShowStatusAlert();
+    }
+
+    function setRewardDemo(mode) {
+      state.rewardDemo = mode;
+      if (mode === "fixed") state.rewardOrders = 3;
+      if (mode === "tier") state.rewardOrders = 3;
+      if (mode === "base") state.rewardOrders = 6;
+      setDemoGroup("reward", mode, "fixed");
+      renderAllPartnerBoards();
+      const active = document.querySelector(".screen.active");
+      if (active && active.id === "account") renderAccount();
+    }
+
+    function setBenefitDemo(mode) {
+      state.benefitDemo = mode; // both | team | reward
+      setDemoGroup("benefit", mode, "both");
+      // 切换权益组合后，若当前在中心且分成开着，便于重看开启弹层
+      if (isOpened()) {
+        state.pendingAlert = "on";
+        state.statusAlertSeen.on = false;
+      }
+      renderAllPartnerBoards();
+      const active = document.querySelector(".screen.active");
+      if (active && active.id === "partner") maybeShowStatusAlert();
+    }
+
+    /** 按活动配置的权益组合，生成开/关弹层标题与正文 */
+    function benefitAlertCopy(opened) {
+      const mode = state.benefitDemo || "both";
+      const win = "今日 8:00 至明日 8:00 前";
+      if (opened) {
+        if (mode === "team") {
+          return {
+            title: "团队分成已开启",
+            body: win + "有效。此期间下单并结算可拿团队分成。分成发到金币账户。每天 8:00 重新判定。",
+          };
+        }
+        if (mode === "reward") {
+          return {
+            title: "活动奖励已开启",
+            body: win + "有效。此期间下单并结算可领活动奖励。奖励发到金币账户。每天 8:00 重新判定。",
+          };
+        }
+        return {
+          title: "团队分成和活动奖励已开启",
+          body: win + "有效。此期间下单并结算可拿团队分成和活动奖励。分成与奖励发到金币账户。每天 8:00 重新判定。",
+        };
+      }
+      if (mode === "team") {
+        return {
+          title: "团队分成未开启",
+          body: win + "团队分成未开启，新下单暂不计团队分成；开启前已下的单，结算后仍按当时规则发放。每天 8:00 重新判定。自己推单仍有达人分成。",
+        };
+      }
+      if (mode === "reward") {
+        return {
+          title: "活动奖励未开启",
+          body: win + "活动奖励未开启，新下单暂不可领活动奖励；开启前已下的单，结算后仍按当时规则发放。每天 8:00 重新判定。自己推单仍有达人分成。",
+        };
+      }
+      return {
+        title: "团队分成和活动奖励未开启",
+        body: win + "团队分成和活动奖励未开启，新下单暂不计团队分成和活动奖励；开启前已下的单，结算后仍按当时规则发放。每天 8:00 重新判定。自己推单仍有达人分成。",
+      };
+    }
+
+    function benefitOffPhrase() {
+      const mode = state.benefitDemo || "both";
+      if (mode === "team") return "无团队分成";
+      if (mode === "reward") return "无活动奖励";
+      return "无团队分成和活动奖励";
+    }
+
+    function silenceTone(days) {
+      if (days <= 0) return "";
+      if (days <= 7) return "ok";
+      if (days <= 10) return "warn";
+      return "danger"; // 11～14 红档（第14天仍有效）
+    }
+
+    function setSilenceDemo(days) {
+      state.silenceDays = Math.max(0, Number(days) || 0);
+      setDemoGroup("silence", state.silenceDays, 0);
+      if (isPartnerEnded()) {
+        state.pendingAlert = "ended";
+        state.statusAlertSeen.ended = false;
+      } else if (state.silenceDays >= 11) {
+        state.pendingAlert = "silence";
+        state.statusAlertSeen.silence = false;
+      }
+      renderAllPartnerBoards();
+      const active = document.querySelector(".screen.active");
+      // 期满 ↔ 存续：中心画面切换
+      if (active && (active.id === "partner" || active.id === "partnerEnded")) {
+        show(isPartnerEnded() ? "partnerEnded" : "partner");
+        return;
+      }
+      if (active && active.id === "mine") {
+        renderMine();
+        maybeShowStatusAlert();
+      }
+    }
+
+    function todayLeft() {
+      return Math.max(0, 2000 - state.todayUsed);
+    }
+
+    function renderMine() {
+      const t = totals();
+      document.getElementById("mineCoins").textContent = fmt(t.withdrawable);
+      document.getElementById("mineBadge").hidden = !(t.withdrawable >= 7);
+      // 期满后标签改为达人；入口不写「已解除」
+      document.getElementById("mineRoleTag").textContent = isPartnerEnded() ? "达人" : "达人·合伙人";
+    }
+
+    function renderAccount() {
+      const t = totals();
+      const line = state.lines[state.biz];
+      const view = lineView(line);
+      document.getElementById("totalCoins").textContent = fmt(t.coins);
+      document.getElementById("totalWithdrawable").textContent = fmt(t.withdrawable);
+      document.getElementById("totalPending").textContent = fmt(t.pending);
+      document.getElementById("bizWithdrawable").textContent = fmt(view.withdrawable);
+      document.getElementById("bizCoins").textContent = fmt(view.coins);
+      document.getElementById("bizPending").textContent = fmt(view.pending);
+      document.getElementById("tabE").classList.toggle("on", state.biz === "e");
+      document.getElementById("tabN").classList.toggle("on", state.biz === "nurse");
+
+      if (!FILTERS.includes(state.filter)) state.filter = "全部";
+      const box = document.getElementById("filters");
+      box.innerHTML = FILTERS
+        .map((f) => `<button class="${f === state.filter ? "on" : ""}" onclick="setFilter('${f}')">${f}</button>`)
+        .join("");
+
+      const list = currentTxs().filter((x) => {
+        if (state.filter === "全部") return true;
+        if (state.filter === "活动奖励") return x.type === "活动奖励";
+        return x.type === state.filter;
+      });
+      const listEl = document.getElementById("txList");
+      if (!list.length) {
+        listEl.innerHTML = `<div class="empty">暂无流水</div>`;
+        return;
+      }
+      listEl.innerHTML = list
+        .map((x) => {
+          const plus = x.amount >= 0;
+          const sign = plus ? "+" : "-";
+          return `<div class="tx">
+            <div><div class="title">${x.title}</div><div class="time">${x.time}</div></div>
+            <div class="amt ${plus ? "plus" : "minus"}">${sign}¥${fmt(Math.abs(x.amount))}<span class="tag">${x.side}</span></div>
+          </div>`;
+        })
+        .join("");
+    }
+
+    function switchBiz(biz) {
+      state.biz = biz;
+      state.filter = "全部";
+      renderAccount();
+    }
+
+    function setFilter(f) {
+      state.filter = f;
+      renderAccount();
+    }
+
+    function goAccount() {
+      show("account");
+    }
+
+    function goPartner() {
+      // 期满弹层若还开着，先关掉，避免挡住入口
+      const mask = document.getElementById("statusAlertMask");
+      if (mask && mask.classList.contains("show")) finishStatusAlert();
+      show(isPartnerEnded() ? "partnerEnded" : "partner");
+    }
+
+    function rewardHeadline() {
+      // 任务栏只显状态；档位细节进半屏
+      if (isNoHit()) return "暂无活动";
+      return "进行中";
+    }
+
+    function showSilence() {
+      // 仅存续期 1～14 展示任务栏；期满后不再用这套条
+      return state.silenceDays > 0 && state.silenceDays < 15;
+    }
+
+    function renderAllPartnerBoards() {
+      const days = state.silenceDays;
+      const n = state.boundCount;
+      const silenceLevel = silenceTone(days);
+      const noHit = isNoHit();
+      const teamLevel = noHit ? "danger" : "";
+      // 任务栏只显状态词：已开启 / 未开启；人数、还差、已满进半屏
+      const teamText = noHit ? "未开启" : "已开启";
+      const rewardLevel = noHit ? "danger" : "";
+      const rewardText = rewardHeadline();
+
+      const rows = [];
+      if (showSilence() && days > 0) {
+        const left = Math.max(0, 15 - days);
+        rows.push(rowBtn("silence", silenceLevel, "协议存续", "还剩 " + left + " 天"));
+      }
+      rows.push(rowBtn("team", teamLevel, "团队分成", teamText));
+      rows.push(rowBtn("reward", rewardLevel, "活动奖励", rewardText));
+
+      const card = document.getElementById("remindCard");
+      card.classList.remove("ok", "warn", "danger");
+      if (silenceLevel === "danger" || teamLevel === "danger" || rewardLevel === "danger") card.classList.add("danger");
+      else if (silenceLevel === "warn" || teamLevel === "warn") card.classList.add("warn");
+      else if (silenceLevel === "ok") card.classList.add("ok");
+      document.getElementById("remindTriple").innerHTML = rows.join("");
+
+      if (document.getElementById("dutyMask").classList.contains("show")) {
+        if (state.remindId === "silence" && !showSilence()) state.remindId = "team";
+        renderRemindBody();
+      }
+    }
+
+    function rowBtn(id, level, name, value) {
+      return `<button type="button" class="${level}" onclick="openRemindSheet('${id}')"><span class="k">${name}</span><span class="v">${value}</span><span class="go">›</span></button>`;
+    }
+
+    function openRemindSheet(id) {
+      if (id === "silence" && !showSilence()) id = "team";
+      state.remindId = id;
+      renderRemindBody();
+      document.getElementById("dutyMask").classList.add("show");
+    }
+
+    function duoBlock(m, p) {
+      const scale = Math.max(m + p, 5);
+      return `<div class="duo">
+        <div class="box"><div class="lab">已结算</div><div class="num">${m}</div><div class="mini"><i style="width:${Math.round(m / scale * 100)}%"></i></div></div>
+        <div class="box ghost"><div class="lab">待结算</div><div class="num">${p}</div><div class="mini dash"><i style="width:${Math.round(p / scale * 100)}%"></i></div></div>
+      </div>
+      <div class="legend">已结算计入进度并发奖；待结算结完后计入。奖励入金币账户。</div>`;
+    }
+
+    function renderSilenceDetail() {
+      const days = state.silenceDays;
+      const left = Math.max(0, 15 - days);
+      const tone = silenceTone(days);
+      const cellCls = tone === "ok" ? "ok" : tone === "warn" ? "warn" : "late";
+      const numCls = tone === "ok" ? "ok-soft" : tone === "warn" ? "warn" : "bad";
+      let cells = "";
+      for (let i = 1; i <= 14; i++) cells += `<i class="${i <= days ? cellCls : ""}"></i>`;
+      return `<div class="d-hero">
+          <div class="k">还剩</div>
+          <div class="n ${numCls}">${left}<span>天</span></div>
+        </div>
+        <div class="day-rail">${cells}</div>
+        <div class="cap"><span>手下达人已无单 ${days} / 14 日</span></div>
+        <div class="explain">连续 <b>14</b> 日手下达人没有已支付的推广订单，合伙人协议将终止并解除合伙人身份。期间若有已支付的推广订单，则不会解除。</div>`;
+    }
+
+    function renderTeamDetail() {
+      const n = state.boundCount;
+      const at8 = state.boundAt8;
+      const need = state.activity.partnerNeed || X_NEED;
+      const lack = Math.max(0, need - n);
+      const mode = state.partnerDemo;
+      const opened = mode === "on" || mode === "warn";
+
+      // 无候选
+      if (mode === "none") {
+        return `<div class="d-hero">
+            <div class="k">当前在绑</div>
+            <div class="n bad">${n}<span>人</span></div>
+            <div class="d-chip bad">未开启</div>
+          </div>
+          <div class="cap"><span>当前 ${n} 人</span><span>每日 8:00 判定</span></div>
+          <div class="explain">当前暂无可参与活动，团队分成未开启。自己推单仍有达人分成。</div>
+          <div class="legend">分成发到金币账户。</div>`;
+      }
+
+      // 未开启·已满：人够了但今早未命中，等下次 8:00
+      if (mode === "full") {
+        let slots = "";
+        for (let i = 1; i <= need; i++) slots += `<b class="on"></b>`;
+        if (n > need) slots += `<span class="more">+${n - need}</span>`;
+        return `<div class="d-hero">
+            <div class="k">当前在绑</div>
+            <div class="n ok">${n}<span>人</span></div>
+            <div class="d-chip bad">未开启</div>
+          </div>
+          <div class="slots">${slots}</div>
+          <div class="bar"><i style="width:100%"></i></div>
+          <div class="cap"><span>当前 ${n} 人 · 门槛 ${need} 人</span><span>已满员</span></div>
+          <div class="explain">在绑人数已达标，今日 8:00 至明日 8:00 前仍未开启。每天 <b>8:00</b> 重新判定，请等到下次判定后再看。未开启期间${benefitOffPhrase()}；自己推单仍有达人分成。</div>
+          <div class="legend">分成发到金币账户。</div>`;
+      }
+
+      const slotCls = mode === "off" ? "off" : "on";
+      let slots = "";
+      for (let i = 1; i <= need; i++) slots += `<b class="${i <= n ? slotCls : ""}"></b>`;
+      if (n > need) slots += `<span class="more">+${n - need}</span>`;
+      const pct = Math.min(100, Math.round(n / need * 100));
+      const fillCls = mode === "off" ? "bad" : "";
+      const hero = opened
+        ? `<div class="k">当前在绑</div><div class="n ok">${n}<span>人</span></div><div class="d-chip">已开启</div>`
+        : `<div class="k">还差</div><div class="n bad">${lack}<span>人</span></div><div class="d-chip bad">未开启</div>`;
+      const explain = opened
+        ? `今早判定 <b>${at8}</b> 人已开启，今日 8:00 至明日 8:00 前有效。此期间下单并结算可拿团队分成。每天 8:00 重新判定。`
+        : `再绑定 <b>${lack}</b> 人即可达标（门槛 ${need} 人）。每天 <b>8:00</b> 重新判定；未开启期间${benefitOffPhrase()}，自己推单仍有达人分成。`;
+      const cap = opened
+        ? `<div class="cap"><span>今早 ${at8} 人 · 当前 ${n} 人</span><span>门槛 ${need} 人</span></div>`
+        : `<div class="cap"><span>当前 ${n} 人 · 门槛 ${need} 人</span><span>每日 8:00 判定</span></div>`;
+      return `<div class="d-hero">${hero}</div>
+        <div class="slots">${slots}</div>
+        <div class="bar"><i class="${fillCls}" style="width:${pct}%"></i></div>
+        ${cap}
+        <div class="explain">${explain}</div>
+        <div class="legend">分成发到金币账户。</div>`;
+    }
+
+    function tierRow(cls, name, amt, sub, pct) {
+      const bar = pct == null ? "" : `<div class="bar"><i style="width:${pct}%"></i></div>`;
+      return `<div class="tier ${cls}"><div class="row"><div class="name">${name}</div><div class="amt">${amt}</div></div>${sub ? `<div class="sub">${sub}</div>` : ""}${bar}</div>`;
+    }
+
+    function toggleServices() {
+      state.activity.servicesOpen = !state.activity.servicesOpen;
+      const list = document.getElementById("svcList");
+      const tip = document.getElementById("svcMore");
+      if (!list || !tip) return;
+      list.classList.toggle("open", state.activity.servicesOpen);
+      tip.textContent = state.activity.servicesOpen ? "收起" : "查看全部";
+    }
+
+    function serviceStats(groups) {
+      let sku = 0;
+      let tier = 0;
+      groups.forEach((g) => {
+        sku += g.skus.length;
+        g.skus.forEach((s) => { tier += s.tiers.length; });
+      });
+      return { sku, tier };
+    }
+
+    function renderServiceGroups(groups) {
+      return groups.map((g) => {
+        const skuN = g.skus.length;
+        const rows = g.skus.map((s) => {
+          const tiers = s.tiers.map((t) => `<b>${t}</b>`).join("<span> · </span>");
+          return `<div class="svc-sku"><div class="sn">${s.name}</div><div class="tiers">${tiers}</div></div>`;
+        }).join("");
+        return `<div class="svc-group">
+          <div class="gh">${g.name}<span class="meta">${skuN} 项</span></div>
+          ${rows}
+        </div>`;
+      }).join("");
+    }
+
+    function activityFacts() {
+      const a = state.activity;
+      let serviceRow = "";
+      if (a.serviceScope === "all") {
+        serviceRow = `<div class="row"><div class="fk">适用服务</div><div class="fv">全部服务（护理员、护士）</div></div>`;
+      } else {
+        const open = a.servicesOpen ? "open" : "";
+        const tip = a.servicesOpen ? "收起" : "查看全部";
+        const { sku } = serviceStats(a.serviceGroups);
+        const catN = a.serviceGroups.length;
+        serviceRow = `<div class="row"><div class="fk">适用服务</div><div class="fv">
+          <div class="svc-head tap" onclick="toggleServices()">部分服务 · ${catN} 类共 ${sku} 项<span class="more" id="svcMore">${tip}</span></div>
+          <div class="svc-list ${open}" id="svcList">${renderServiceGroups(a.serviceGroups)}</div>
+        </div></div>`;
+      }
+      return `<div class="facts">
+        <div class="row"><div class="fk">活动时间</div><div class="fv">${a.start} ～ ${a.end}</div></div>
+        ${serviceRow}
+      </div>`;
+    }
+
+    function renderRewardDetail() {
+      const m = state.rewardOrders;
+      const p = state.pendingOrders;
+      // 未命中：统一「暂无活动」，不区分是否已满人
+      if (isNoHit()) {
+        const tip = state.partnerDemo === "none"
+          ? "暂无可参与活动。"
+          : "团队分成未开启，暂无活动奖励。";
+        return `<div class="d-hero">
+            <div class="n bad" style="font-size:28px">暂无活动</div>
+          </div>
+          <div class="explain">${tip}</div>
+          <div class="legend">奖励入金币账户。</div>`;
+      }
+      const facts = activityFacts();
+      const dayTip = `<div class="legend">进度按当日活动计；次日若换活动则重计。</div>`;
+      if (state.rewardDemo === "fixed") {
+        return `
+          <div class="d-hero"><div class="k">每完成 1 单</div><div class="n">100<span>元</span></div></div>
+          <div class="explain">适用服务结算后，每单奖励 100 元金币。</div>
+          ${facts}
+          ${duoBlock(m, p)}
+          ${dayTip}`;
+      }
+      if (state.rewardDemo === "tier") {
+        const t1 = m >= 10 ? 100 : Math.round(m / 10 * 100);
+        const t2 = m <= 10 ? 0 : m >= 120 ? 100 : Math.round((m - 10) / 110 * 100);
+        const over = m > 120;
+        const rows =
+          tierRow(m <= 10 ? "now" : "done", "第 1～10 单", "100 元/单", m <= 10 ? m + " / 10" : "已过", t1) +
+          tierRow(m > 10 && m <= 120 ? "now" : m > 120 ? "done" : "", "第 11～120 单", "10 元/单", m > 10 && m <= 120 ? (m - 10) + " / 110" : m <= 10 ? "未到" : "已过", t2) +
+          tierRow(over ? "now stop" : "stop", "第 121 单起", "不再奖励", "", null);
+        return `
+          <div class="explain">按单量分档发奖：当前档按对应单价；进入下一档后按新单价；超出最高档不再发。</div>
+          ${facts}
+          ${duoBlock(m, p)}${rows}
+          ${dayTip}`;
+      }
+      const goal = 20;
+      const fill = Math.min(100, m / goal * 100);
+      const pend = Math.min(100 - fill, p / goal * 100);
+      const next = m < 10
+        ? `再完成 <b>${10 - m}</b> 单可领 +5 元`
+        : m < 20
+          ? `再完成 <b>${20 - m}</b> 单可领 +3 元`
+          : `达标奖励已领完`;
+      return `
+        <div class="d-hero"><div class="k">每单先得</div><div class="n">1<span>元</span></div></div>
+        <div class="explain">每单基础 1 元；满 10 / 20 单各领一次达标奖（每节点限领一次）。</div>
+        ${facts}
+        <div class="mtrack">
+          <div class="fill" style="width:${fill}%"></div>
+          <div class="pend" style="left:${fill}%;width:${pend}%"></div>
+          <i class="mk ${m >= 10 ? "got" : "next"}" style="left:50%"><span>10单 +5元</span></i>
+          <i class="mk end ${m >= 20 ? "got" : m >= 10 ? "next" : ""}" style="left:100%"><span>20单 +3元</span></i>
+        </div>
+        <div class="nextline">${next}</div>
+        ${duoBlock(m, p)}
+        ${dayTip}`;
+    }
+
+    function renderRemindBody() {
+      let id = state.remindId || "team";
+      if (id === "silence" && !showSilence()) id = "team";
+      const title = { silence: "协议存续", team: "团队分成", reward: "活动奖励" }[id] || "提醒";
+      document.getElementById("dutyTitle").textContent = title;
+      const html = id === "team" ? renderTeamDetail() : id === "reward" ? renderRewardDetail() : renderSilenceDetail();
+      document.getElementById("dutyBody").innerHTML = html;
+    }
+
+    function closeDuty(e) {
+      if (e && e.target && e.target.id === "dutyMask") {
+        document.getElementById("dutyMask").classList.remove("show");
+        return;
+      }
+      document.getElementById("dutyMask").classList.remove("show");
+    }
+
+    function maybeShowStatusAlert() {
+      const key = state.pendingAlert;
+      if (!key || state.statusAlertSeen[key]) return;
+      const active = document.querySelector(".screen.active");
+      const onMine = active && active.id === "mine";
+      const onPartner = active && active.id === "partner";
+      // 协议期满：只在「我的」弹；临期/分成：只在合伙人中心弹
+      if (key === "ended" && !onMine) return;
+      if (key !== "ended" && !onPartner) return;
+
+      let title = "";
+      let body = "";
+      if (key === "ended") {
+        title = "合伙人协议已终止";
+        body = "因连续 14 日手下达人无已支付推广订单，合伙人协议已终止并解除身份。";
+      } else if (key === "silence") {
+        title = "协议即将终止";
+        body = "手下达人已连续 " + state.silenceDays + " 日无已支付推广订单，还剩 " + Math.max(0, 15 - state.silenceDays) + " 天。届满后将终止协议并解除合伙人身份。";
+      } else if (key === "on" || key === "off") {
+        const copy = benefitAlertCopy(key === "on");
+        title = copy.title;
+        body = copy.body;
+      } else {
+        return;
+      }
+      document.getElementById("statusAlertTitle").textContent = title;
+      document.getElementById("statusAlertBody").textContent = body;
+      document.getElementById("statusAlertMask").classList.add("show");
+    }
+    function finishStatusAlert() {
+      document.getElementById("statusAlertMask").classList.remove("show");
+      if (state.pendingAlert) {
+        state.statusAlertSeen[state.pendingAlert] = true;
+        state.pendingAlert = null;
+      }
+    }
+    function closeStatusAlert(e) {
+      if (e && e.target && e.target.id === "statusAlertMask") finishStatusAlert();
+    }
+
+    function onClickWithdraw() {
+      // 余额 / 今日额度不在账户页拦截，先进实名或提现页，到提现页再提示
+      if (!state.verified) {
+        openAuth();
+        return;
+      }
+      show("withdraw");
+    }
+
+    function sendCode() {
+      const btn = document.getElementById("btnCode");
+      let n = 60;
+      btn.disabled = true;
+      btn.textContent = `${n}s`;
+      const t = setInterval(() => {
+        n -= 1;
+        if (n <= 0) {
+          clearInterval(t);
+          btn.disabled = false;
+          btn.textContent = "获取验证码";
+        } else btn.textContent = `${n}s`;
+      }, 1000);
+      toast("验证码已发送");
+    }
+
+    function submitAuth() {
+      const name = document.getElementById("authName").value.trim();
+      const id = document.getElementById("authId").value.trim();
+      const phone = document.getElementById("authPhone").value.trim();
+      const code = document.getElementById("authCode").value.trim();
+      if (!name || !id || !phone || !code) {
+        toast("请完整填写");
+        return;
+      }
+      state.verified = true;
+      document.getElementById("authMask").classList.remove("show");
+      showSuccessToast(() => show("withdraw"));
+    }
+
+    function renderWithdraw() {
+      const line = state.lines[state.biz];
+      const view = lineView(line);
+      document.getElementById("withdrawTitle").textContent = `提现 · ${line.name}`;
+      document.getElementById("wBizCoins").textContent = fmt(view.withdrawable);
+      document.getElementById("wTodayUsed").textContent = state.todayUsed;
+      document.getElementById("wTodayLeft").textContent = todayLeft();
+      document.getElementById("amountInput").value = "";
+      document.getElementById("taxRate").textContent = "0";
+      document.getElementById("taxAmount").textContent = "0";
+      document.getElementById("actualAmount").textContent = "0";
+      document.getElementById("amountErr").textContent = "";
+      document.getElementById("btnWithdrawConfirm").disabled = true;
+      state.pendingAmount = 0;
+      if (view.withdrawable <= 0) toast("暂无可提现金币");
+      else if (todayLeft() <= 0) toast("今日已达 2000 元，请明日再提");
+    }
+
+    function onAmountInput() {
+      const raw = document.getElementById("amountInput").value;
+      const val = Number(raw);
+      const err = document.getElementById("amountErr");
+      const btn = document.getElementById("btnWithdrawConfirm");
+      err.textContent = "";
+      btn.disabled = true;
+      state.pendingAmount = 0;
+      const amount = isFinite(val) && val > 0 ? val : 0;
+      document.getElementById("taxRate").textContent = "0";
+      document.getElementById("taxAmount").textContent = "0";
+      document.getElementById("actualAmount").textContent = amount ? String(amount) : "0";
+
+      if (!raw) return;
+      if (!isFinite(val) || val <= 0) {
+        err.textContent = "请输入有效金额";
+        return;
+      }
+      const line = state.lines[state.biz].withdrawable;
+      const left = todayLeft();
+      if (line <= 0) {
+        err.textContent = "暂无可提现金币";
+        return;
+      }
+      if (left <= 0) {
+        err.textContent = "今日已达 2000 元，请明日再提";
+        return;
+      }
+      if (val < 7) {
+        err.textContent = "单笔最低 7 元";
+        return;
+      }
+      if (val > 200) {
+        err.textContent = "超过单笔最高 200 元";
+        return;
+      }
+      if (val > line) {
+        err.textContent = "超过当前业务线可提现";
+        return;
+      }
+      if (val > left) {
+        err.textContent = "超过今日剩余额度";
+        return;
+      }
+      state.pendingAmount = val;
+      btn.disabled = false;
+    }
+
+    function openConfirm() {
+      if (!state.pendingAmount) return;
+      const line = state.lines[state.biz];
+      const amt = state.pendingAmount;
+      document.getElementById("confirmDetail").innerHTML = `
+        <div><span>业务线</span><span>从 ${line.name} 提现</span></div>
+        <div><span>扣减金币</span><span>${fmt(amt)}</span></div>
+        <div><span>实际到账</span><span>${fmt(amt)} 元 · 微信零钱</span></div>
+      `;
+      document.getElementById("confirmMask").classList.add("show");
+    }
+
+    function closeConfirm() {
+      document.getElementById("confirmMask").classList.remove("show");
+    }
+
+    function submitWithdraw() {
+      closeConfirm();
+      const amt = state.pendingAmount;
+      const line = state.lines[state.biz];
+      line.withdrawable = Number((line.withdrawable - amt).toFixed(2));
+      state.todayUsed = Number((state.todayUsed + amt).toFixed(2));
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      const time = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      txs[state.biz].unshift({ type: "提现", title: "提现", time, amount: -amt, side: "提现" });
+
+      document.getElementById("rBiz").textContent = line.name;
+      document.getElementById("rCoins").textContent = fmt(amt);
+      document.getElementById("rMoney").textContent = `${fmt(amt)} 元`;
+      document.getElementById("resultTitle").textContent = "提现成功";
+      document.getElementById("resultDesc").textContent = "预计很快到账微信零钱，可在微信零钱中查看。";
+      show("result");
+      renderMine();
+    }
+
+    function resetDemo() {
+      state.verified = false;
+      state.biz = "e";
+      state.filter = "全部";
+      state.todayUsed = 0;
+      state.statusAlertSeen = { on: false, off: false, silence: false, ended: false };
+      state.pendingAlert = null;
+      state.lines.e.withdrawable = 8829;
+      state.lines.nurse.withdrawable = 4752;
+      state.lines.e.pending = 100.5;
+      state.lines.nurse.pending = 0;
+      setPartnerDemo("on");
+      setBenefitDemo("both");
+      setRewardDemo("fixed");
+      setSilenceDemo(0);
+      show("mine");
+      toast("已重置");
+    }
+
+    function fitPhone() {
+      const pad = 24;
+      const sw = window.innerWidth - pad;
+      const sh = window.innerHeight - pad;
+      const scale = Math.min(1, sw / 372, sh / 800);
+      document.documentElement.style.setProperty("--fit-scale", String(scale));
+    }
+    window.addEventListener("resize", fitPhone);
+    fitPhone();
+
+    renderMine();
+    renderAccount();
+    renderAllPartnerBoards();
+  </script>
+</body>
+</html>
