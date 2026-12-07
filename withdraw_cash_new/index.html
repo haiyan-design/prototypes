@@ -512,9 +512,13 @@
       display: none; align-items: flex-end; z-index: 25;
     }
     .sheet-mask.show { display: flex; }
-    /* 期满弹层打开时仍可点到「合伙人中心」：遮罩穿透，仅半屏本体可点 */
+    /* 弹层：遮罩穿透；半屏可点。期满时半屏也穿透，只留标题栏/按钮可点，避免挡住「合伙人中心」 */
     #statusAlertMask.show { pointer-events: none; }
     #statusAlertMask.show .sheet { pointer-events: auto; }
+    #statusAlertMask.show.ended-pass .sheet { pointer-events: none; }
+    #statusAlertMask.show.ended-pass .sheet .sheet-head,
+    #statusAlertMask.show.ended-pass .sheet .close,
+    #statusAlertMask.show.ended-pass .sheet .duty-ok { pointer-events: auto; }
     .sheet {
       width: 100%; background: #fff; border-radius: 16px 16px 0 0;
       padding: 0 0 28px; max-height: 86%; overflow-y: auto;
@@ -799,21 +803,7 @@
         </div>
       </div>
 
-      <!-- 协议解除后的合伙人中心（另案占位，保证可进） -->
-      <div class="screen" id="partnerEnded">
-        <div class="status light"><span>9:41</span><span>●●● 100%</span></div>
-        <div class="nav light">
-          <div class="back" onclick="show('mine')">‹</div>
-          合伙人中心
-          <div class="right">··· ○</div>
-        </div>
-        <div class="scroll" style="padding:48px 24px;text-align:center;color:#888;font-size:13px;line-height:1.7">
-          <div style="font-size:15px;font-weight:600;color:#444;margin-bottom:8px">协议已解除</div>
-          解除后中心画面另案；本原型仅保证入口可进入。
-        </div>
-      </div>
-
-      <!-- 合伙人中心（协议存续中） -->
+      <!-- 合伙人中心（期满后仍进本页，但不展示任务栏） -->
       <div class="screen" id="partner">
         <div class="status light"><span>9:41</span><span>●●● 100%</span></div>
         <div class="nav light">
@@ -1311,15 +1301,10 @@
       noteBenefitChange();
       syncPopupHighlight();
       const active = document.querySelector(".screen.active");
-      if (isPartnerEnded()) {
-        // 期满中心不演示团队半屏
-        renderAllPartnerBoards();
-        return;
-      }
       if (!active || active.id !== "partner") show("partner");
       else renderAllPartnerBoards();
-      // 团队演示直接打开对应半屏，与弹层有无一致可对照
-      openRemindSheet("team");
+      // 期满后无任务栏，不打开半屏
+      if (!isPartnerEnded()) openRemindSheet("team");
     }
 
     function setRewardDemo(mode) {
@@ -1372,8 +1357,9 @@
       maybeShowStatusAlert();
     }
 
-    /** 今日实际生效：命中且活动配置含该项 → 有，否则无 */
+    /** 今日实际生效：命中且活动配置含该项 → 有，否则无；协议期满后两侧均无 */
     function currentBenefits() {
+      if (isPartnerEnded()) return { team: false, reward: false };
       const opened = isOpened();
       const mode = state.benefitDemo || "both";
       const cfgTeam = mode === "both" || mode === "team";
@@ -1425,9 +1411,9 @@
       }
       renderAllPartnerBoards();
       const active = document.querySelector(".screen.active");
-      // 期满 ↔ 存续：中心画面切换
-      if (active && (active.id === "partner" || active.id === "partnerEnded")) {
-        show(isPartnerEnded() ? "partnerEnded" : "partner");
+      // 期满后仍留在同一套合伙人中心（分成/奖励未开启）
+      if (active && active.id === "partner") {
+        show("partner");
         return;
       }
       if (active && active.id === "mine") {
@@ -1505,10 +1491,10 @@
     }
 
     function goPartner() {
-      // 期满弹层若还开着，先关掉，避免挡住入口
+      // 期满后仍进同一套合伙人中心；弹层开着则先关掉
       const mask = document.getElementById("statusAlertMask");
       if (mask && mask.classList.contains("show")) finishStatusAlert();
-      show(isPartnerEnded() ? "partnerEnded" : "partner");
+      show("partner");
     }
 
     /** 未开启=未命中；命中但未配该项→本活动无（不叫未开启/暂无活动） */
@@ -1536,6 +1522,18 @@
     }
 
     function renderAllPartnerBoards() {
+      const card = document.getElementById("remindCard");
+      const duty = document.getElementById("dutyMask");
+      // 不再是合伙人：整块任务栏不展示
+      if (isPartnerEnded()) {
+        card.hidden = true;
+        card.classList.remove("ok", "warn", "danger");
+        document.getElementById("remindTriple").innerHTML = "";
+        if (duty) duty.classList.remove("show");
+        return;
+      }
+      card.hidden = false;
+
       const days = state.silenceDays;
       const silenceLevel = silenceTone(days);
       const b = currentBenefits();
@@ -1552,14 +1550,13 @@
       rows.push(rowBtn("team", teamLevel, "团队分成", teamText));
       rows.push(rowBtn("reward", rewardLevel, "活动奖励", rewardText));
 
-      const card = document.getElementById("remindCard");
       card.classList.remove("ok", "warn", "danger");
       if (silenceLevel === "danger" || teamLevel === "danger" || rewardLevel === "danger") card.classList.add("danger");
       else if (silenceLevel === "warn" || teamLevel === "warn") card.classList.add("warn");
       else if (silenceLevel === "ok") card.classList.add("ok");
       document.getElementById("remindTriple").innerHTML = rows.join("");
 
-      if (document.getElementById("dutyMask").classList.contains("show")) {
+      if (duty && duty.classList.contains("show")) {
         if (state.remindId === "silence" && !showSilence()) state.remindId = "team";
         renderRemindBody();
       }
@@ -1570,6 +1567,7 @@
     }
 
     function openRemindSheet(id) {
+      if (isPartnerEnded()) return; // 非合伙人无任务栏半屏
       if (id === "silence" && !showSilence()) id = "team";
       state.remindId = id;
       renderRemindBody();
@@ -1609,6 +1607,18 @@
       const lack = Math.max(0, need - n);
       const mode = state.partnerDemo;
       const teamOn = currentBenefits().team;
+
+      // 协议期满：同一套半屏，按未开启·暂无活动
+      if (isPartnerEnded()) {
+        return `<div class="d-hero">
+            <div class="k">当前在绑</div>
+            <div class="n bad">${n}<span>人</span></div>
+            <div class="d-chip bad">未开启</div>
+          </div>
+          <div class="cap"><span>当前 ${n} 人</span><span>每日 8:00 判定</span></div>
+          <div class="explain">当前暂无可参与活动，团队分成未开启。自己推单仍有达人分成。</div>
+          <div class="legend">分成发到金币账户。</div>`;
+      }
 
       // 命中但未配置团队分成（不叫「未开启」——未开启=未命中）
       if (!teamOn && (mode === "on" || mode === "warn") && state.benefitDemo === "reward") {
@@ -1753,16 +1763,16 @@
     function renderRewardDetail() {
       const m = state.rewardOrders;
       const p = state.pendingOrders;
-      // 暂无活动=未命中；命中未配奖励→本活动无（不叫暂无活动）
+      // 协议期满 / 未命中 → 暂无活动；命中未配奖励 → 本活动无
       if (!currentBenefits().reward) {
-        if (isOpened() && state.benefitDemo === "team") {
+        if (!isPartnerEnded() && isOpened() && state.benefitDemo === "team") {
           return `<div class="d-hero">
               <div class="n bad" style="font-size:28px">本活动无</div>
             </div>
             <div class="explain">本活动无活动奖励。</div>
             <div class="legend">奖励入金币账户。</div>`;
         }
-        const tip = state.partnerDemo === "none"
+        const tip = (isPartnerEnded() || state.partnerDemo === "none")
           ? "暂无可参与活动。"
           : "团队分成未开启，暂无活动奖励。";
         return `<div class="d-hero">
@@ -1863,17 +1873,22 @@
             <div class="benefit-row"><span>活动奖励</span><span class="st ${b.reward ? "yes" : "no"}">${b.reward ? "有" : "无"}</span></div>
           </div>
           <div class="benefit-tip">今日 8:00 至明日 8:00 前有效；每天 8:00 重新判定。分成与奖励发到金币账户。</div>`;
-        document.getElementById("statusAlertMask").classList.add("show");
+        const m = document.getElementById("statusAlertMask");
+        m.classList.remove("ended-pass");
+        m.classList.add("show");
         return;
       } else {
         return;
       }
       document.getElementById("statusAlertTitle").textContent = title;
       document.getElementById("statusAlertBody").textContent = body;
-      document.getElementById("statusAlertMask").classList.add("show");
+      const mask = document.getElementById("statusAlertMask");
+      mask.classList.toggle("ended-pass", key === "ended");
+      mask.classList.add("show");
     }
     function finishStatusAlert() {
-      document.getElementById("statusAlertMask").classList.remove("show");
+      const mask = document.getElementById("statusAlertMask");
+      mask.classList.remove("show", "ended-pass");
       if (state.pendingAlert) {
         state.statusAlertSeen[state.pendingAlert] = true;
         state.pendingAlert = null;
