@@ -1511,8 +1511,23 @@
       show(isPartnerEnded() ? "partnerEnded" : "partner");
     }
 
+    /** 未开启=未命中；命中但未配该项→本活动无（不叫未开启/暂无活动） */
+    function teamTaskText() {
+      const b = currentBenefits();
+      if (b.team) return "已开启";
+      if (isOpened() && state.benefitDemo === "reward") return "本活动无";
+      return "未开启";
+    }
+
+    function rewardTaskText() {
+      const b = currentBenefits();
+      if (b.reward) return "进行中";
+      if (isOpened() && state.benefitDemo === "team") return "本活动无";
+      return "暂无活动";
+    }
+
     function rewardHeadline() {
-      return currentBenefits().reward ? "进行中" : "暂无活动";
+      return rewardTaskText();
     }
 
     function showSilence() {
@@ -1523,11 +1538,10 @@
     function renderAllPartnerBoards() {
       const days = state.silenceDays;
       const silenceLevel = silenceTone(days);
-      // 提醒栏与弹层同一套有/无：有→已开启/进行中，无→未开启/暂无活动
       const b = currentBenefits();
-      const teamText = b.team ? "已开启" : "未开启";
+      const teamText = teamTaskText();
       const teamLevel = b.team ? "" : "danger";
-      const rewardText = b.reward ? "进行中" : "暂无活动";
+      const rewardText = rewardTaskText();
       const rewardLevel = b.reward ? "" : "danger";
 
       const rows = [];
@@ -1596,12 +1610,11 @@
       const mode = state.partnerDemo;
       const teamOn = currentBenefits().team;
 
-      // 命中但活动未配置团队分成（弹层「分成无·奖励有」）
+      // 命中但未配置团队分成（不叫「未开启」——未开启=未命中）
       if (!teamOn && (mode === "on" || mode === "warn") && state.benefitDemo === "reward") {
         return `<div class="d-hero">
             <div class="k">当前在绑</div>
             <div class="n ok">${n}<span>人</span></div>
-            <div class="d-chip bad">未开启</div>
           </div>
           <div class="cap"><span>当前 ${n} 人</span><span>本活动无团队分成</span></div>
           <div class="explain">本活动未配置团队分成。自己推单仍有达人分成。</div>
@@ -1740,13 +1753,18 @@
     function renderRewardDetail() {
       const m = state.rewardOrders;
       const p = state.pendingOrders;
-      // 与弹层/提醒栏一致：活动奖励「无」→ 暂无活动
+      // 暂无活动=未命中；命中未配奖励→本活动无（不叫暂无活动）
       if (!currentBenefits().reward) {
+        if (isOpened() && state.benefitDemo === "team") {
+          return `<div class="d-hero">
+              <div class="n bad" style="font-size:28px">本活动无</div>
+            </div>
+            <div class="explain">本活动无活动奖励。</div>
+            <div class="legend">奖励入金币账户。</div>`;
+        }
         const tip = state.partnerDemo === "none"
           ? "暂无可参与活动。"
-          : currentBenefits().team || state.benefitDemo === "team"
-            ? "本活动无活动奖励。"
-            : "团队分成未开启，暂无活动奖励。";
+          : "团队分成未开启，暂无活动奖励。";
         return `<div class="d-hero">
             <div class="n bad" style="font-size:28px">暂无活动</div>
           </div>
