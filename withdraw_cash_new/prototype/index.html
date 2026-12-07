@@ -39,16 +39,20 @@
       transform-origin: center center;
     }
     .demo-bar {
-      display: flex; flex-wrap: wrap; gap: 6px; background: #fff; padding: 6px; border-radius: 12px;
-      box-shadow: 0 2px 10px rgba(0,0,0,.06); max-width: 420px; justify-content: center;
+      display: flex; flex-direction: column; gap: 6px; background: #fff; padding: 8px 8px 10px;
+      border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,.06); max-width: 420px; width: min(420px, 96vw);
+    }
+    .demo-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .demo-lab {
+      flex: 0 0 auto; font-size: 11px; font-weight: 700; color: #333;
+      padding: 0 4px 0 2px; min-width: 36px;
     }
     .demo-bar button {
-      border: none; background: transparent; color: #666; font-size: 11px;
+      border: none; background: #f3f5f4; color: #666; font-size: 11px;
       padding: 6px 10px; border-radius: 8px; cursor: pointer; white-space: nowrap;
     }
     .demo-bar button.on { background: var(--danger); color: #fff; font-weight: 600; }
     .demo-bar button.on.safe { background: var(--teal); }
-    .demo-bar .sep { width: 100%; height: 0; }
     .phone {
       width: var(--phone-w);
       height: var(--phone-h);
@@ -517,6 +521,16 @@
       transform: translateY(24px); opacity: 0; transition: transform .25s ease, opacity .25s ease;
     }
     .sheet-mask.show .sheet { transform: translateY(0); opacity: 1; }
+    .benefit-rows { padding: 8px 4px 4px; display: flex; flex-direction: column; gap: 10px; }
+    .benefit-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 16px; background: #f5f7f6; border-radius: 10px;
+      font-size: 15px; font-weight: 600; color: #222;
+    }
+    .benefit-row .st { font-size: 15px; font-weight: 700; }
+    .benefit-row .st.yes { color: var(--teal-deep); }
+    .benefit-row .st.no { color: #999; }
+    .benefit-tip { margin: 12px 4px 0; font-size: 12px; color: #888; line-height: 1.5; }
     .sheet-head {
       height: 52px; display: flex; align-items: center; justify-content: center;
       position: relative; font-size: 16px; font-weight: 600; border-bottom: 1px solid #f0f0f0;
@@ -679,26 +693,36 @@
 <body>
   <div class="stage">
     <div class="demo-bar" id="demoBar">
-      <button type="button" class="on safe" data-group="team" data-demo="on" onclick="setPartnerDemo('on')">已开启</button>
-      <button type="button" data-group="team" data-demo="warn" onclick="setPartnerDemo('warn')">已开启·在绑跌破</button>
-      <button type="button" data-group="team" data-demo="off" onclick="setPartnerDemo('off')">未开启·还差人</button>
-      <button type="button" data-group="team" data-demo="full" onclick="setPartnerDemo('full')">未开启·已满人</button>
-      <button type="button" data-group="team" data-demo="none" onclick="setPartnerDemo('none')">暂无活动</button>
-      <div class="sep"></div>
-      <button type="button" class="on safe" data-group="benefit" data-demo="both" onclick="setBenefitDemo('both')">配置·分成+奖励</button>
-      <button type="button" data-group="benefit" data-demo="team" onclick="setBenefitDemo('team')">配置·仅分成</button>
-      <button type="button" data-group="benefit" data-demo="reward" onclick="setBenefitDemo('reward')">配置·仅奖励</button>
-      <div class="sep"></div>
-      <button type="button" class="on safe" data-group="reward" data-demo="fixed" onclick="setRewardDemo('fixed')">固定奖</button>
-      <button type="button" data-group="reward" data-demo="tier" onclick="setRewardDemo('tier')">阶梯奖</button>
-      <button type="button" data-group="reward" data-demo="base" onclick="setRewardDemo('base')">基础+达标</button>
-      <div class="sep"></div>
-      <button type="button" class="on safe" data-group="silence" data-demo="0" onclick="setSilenceDemo(0)">手下有支付单</button>
-      <button type="button" data-group="silence" data-demo="5" onclick="setSilenceDemo(5)">手下无单5天·绿</button>
-      <button type="button" data-group="silence" data-demo="9" onclick="setSilenceDemo(9)">手下无单9天·黄</button>
-      <button type="button" data-group="silence" data-demo="12" onclick="setSilenceDemo(12)">手下无单12天·红</button>
-      <button type="button" data-group="silence" data-demo="14" onclick="setSilenceDemo(14)">手下无单14天·届满日</button>
-      <button type="button" data-group="silence" data-demo="15" onclick="setSilenceDemo(15)">手下无单15天·期满</button>
+      <div class="demo-row">
+        <span class="demo-lab">团队</span>
+        <button type="button" class="on safe" data-group="team" data-demo="on" onclick="setPartnerDemo('on')">开启·满人</button>
+        <button type="button" data-group="team" data-demo="warn" onclick="setPartnerDemo('warn')">开启·不足</button>
+        <button type="button" data-group="team" data-demo="off" onclick="setPartnerDemo('off')">未开启·还差人</button>
+        <button type="button" data-group="team" data-demo="full" onclick="setPartnerDemo('full')">未开启·满人</button>
+        <button type="button" data-group="team" data-demo="none" onclick="setPartnerDemo('none')">未开启·暂无活动</button>
+      </div>
+      <div class="demo-row">
+        <span class="demo-lab">弹层</span>
+        <button type="button" data-group="popup" data-demo="yy" onclick="setBenefitPopupDemo('yy')">分成有·奖励有</button>
+        <button type="button" data-group="popup" data-demo="yn" onclick="setBenefitPopupDemo('yn')">分成有·奖励无</button>
+        <button type="button" data-group="popup" data-demo="ny" onclick="setBenefitPopupDemo('ny')">分成无·奖励有</button>
+        <button type="button" data-group="popup" data-demo="nn" onclick="setBenefitPopupDemo('nn')">分成无·奖励无</button>
+      </div>
+      <div class="demo-row">
+        <span class="demo-lab">奖励</span>
+        <button type="button" class="on safe" data-group="reward" data-demo="fixed" onclick="setRewardDemo('fixed')">固定奖</button>
+        <button type="button" data-group="reward" data-demo="tier" onclick="setRewardDemo('tier')">阶梯奖</button>
+        <button type="button" data-group="reward" data-demo="base" onclick="setRewardDemo('base')">基础+达标</button>
+      </div>
+      <div class="demo-row">
+        <span class="demo-lab">协议</span>
+        <button type="button" class="on safe" data-group="silence" data-demo="0" onclick="setSilenceDemo(0)">手下有单</button>
+        <button type="button" data-group="silence" data-demo="5" onclick="setSilenceDemo(5')">无单5天</button>
+        <button type="button" data-group="silence" data-demo="9" onclick="setSilenceDemo(9)">无单9天</button>
+        <button type="button" data-group="silence" data-demo="12" onclick="setSilenceDemo(12')">无单12天</button>
+        <button type="button" data-group="silence" data-demo="14" onclick="setSilenceDemo(14)">无单14天</button>
+        <button type="button" data-group="silence" data-demo="15" onclick="setSilenceDemo(15)">无单15天期满</button>
+      </div>
     </div>
     <div class="phone" id="phone">
       <!-- 1 我的 -->
@@ -1053,7 +1077,8 @@
       boundAt8: 8, // 今早 8:00 判定时在绑
       hasCandidate: true, // false = 无候选活动（暂无活动）
       rewardDemo: "fixed", // fixed | tier | base
-      benefitDemo: "both", // both | team | reward —— 命中活动配置的权益组合
+      benefitDemo: "both", // both | team | reward —— 活动配置含哪些权益
+      lastBenefitKey: null, // 上次弹层快照「团队有无+奖励有无」，用于边沿
       rewardOrders: 3, // 已计入：已结算且有效
       pendingOrders: 2, // 进行中：已下单未结算，不计档、不发钱
       silenceDays: 0, // 口径=手下达人支付单；0：近14日手下有单；1～14 存续；≥15 期满（仅「我的」弹一次）
@@ -1097,7 +1122,7 @@
         partnerNeed: 5,
         servicesOpen: false
       },
-      statusAlertSeen: { on: false, off: false, silence: false, ended: false },
+      statusAlertSeen: { benefit: false, silence: false, ended: false },
       pendingAlert: null,
       biz: "e",
       filter: "全部",
@@ -1229,51 +1254,72 @@
     }
 
     function setDemoGroup(group, demo, safeWhen) {
+      // 各演示行独立高亮，团队 / 弹层 / 奖励 / 协议可同时亮
       document.querySelectorAll('#demoBar button[data-group="' + group + '"]').forEach((btn) => {
+        btn.classList.remove("on", "safe");
+        if (demo === "" || demo == null) return;
         const active = String(btn.dataset.demo) === String(demo);
-        btn.classList.toggle("on", active);
-        btn.classList.toggle("safe", active && (!safeWhen || String(demo) === String(safeWhen)));
+        if (!active) return;
+        btn.classList.add("on");
+        if (!safeWhen || String(demo) === String(safeWhen)) btn.classList.add("safe");
       });
     }
 
-    function setPartnerDemo(mode) {
-      const prevOpened = isOpened();
+    /** 按当前有/无，反推弹层演示键并点亮 */
+    function syncPopupHighlight() {
+      const b = currentBenefits();
+      const combo = (b.team ? "y" : "n") + (b.reward ? "y" : "n");
+      setDemoGroup("popup", combo, null);
+      return combo;
+    }
+
+    /** 弹层有无 ↔ 半屏/提醒栏同一套 currentBenefits */
+    function applyPartnerMode(mode) {
       state.partnerDemo = mode;
       if (mode === "on") {
         state.hasCandidate = true;
         state.boundAt8 = 8;
         state.boundCount = 8;
-      }
-      if (mode === "warn") {
+      } else if (mode === "warn") {
         state.hasCandidate = true;
-        state.boundAt8 = 5; // 今早达标开启
-        state.boundCount = 2; // 当前已跌破
-      }
-      if (mode === "off") {
-        state.hasCandidate = true; // 有候选，人不够
+        state.boundAt8 = 5;
+        state.boundCount = 2;
+      } else if (mode === "off") {
+        state.hasCandidate = true;
         state.boundAt8 = 1;
         state.boundCount = 1;
-      }
-      if (mode === "full") {
-        state.hasCandidate = true; // 有候选，人已满但今早未命中
+      } else if (mode === "full") {
+        state.hasCandidate = true;
         state.boundAt8 = 2;
         state.boundCount = 5;
-      }
-      if (mode === "none") {
-        state.hasCandidate = false; // 无候选：结束/暂停/区域不中等
+      } else if (mode === "none") {
+        state.hasCandidate = false;
         state.boundAt8 = 3;
         state.boundCount = 3;
       }
-      setDemoGroup("team", mode, "on");
+    }
 
-      const nowOpened = isOpened();
-      if (prevOpened !== nowOpened && mode !== "none") {
-        state.pendingAlert = nowOpened ? "on" : "off";
-        state.statusAlertSeen[state.pendingAlert] = false;
+    function setPartnerDemo(mode) {
+      applyPartnerMode(mode);
+      // 切未开启时，配置仍保留；有/无会随命中变无，弹层高亮跟到 nn
+      if (mode === "off" || mode === "full" || mode === "none") {
+        // 保持 benefitDemo，便于再切回开启时恢复 yy/yn/ny
+      } else if (state.benefitDemo === "reward") {
+        // 开启·满人/不足 且配置仅奖励 → 弹层仍是「分成无·奖励有」
       }
-      renderAllPartnerBoards();
+      setDemoGroup("team", mode, "on");
+      noteBenefitChange();
+      syncPopupHighlight();
       const active = document.querySelector(".screen.active");
-      if (active && active.id === "partner" && mode !== "none") maybeShowStatusAlert();
+      if (isPartnerEnded()) {
+        // 期满中心不演示团队半屏
+        renderAllPartnerBoards();
+        return;
+      }
+      if (!active || active.id !== "partner") show("partner");
+      else renderAllPartnerBoards();
+      // 团队演示直接打开对应半屏，与弹层有无一致可对照
+      openRemindSheet("team");
     }
 
     function setRewardDemo(mode) {
@@ -1285,66 +1331,79 @@
       renderAllPartnerBoards();
       const active = document.querySelector(".screen.active");
       if (active && active.id === "account") renderAccount();
+      if (active && active.id === "partner" && document.getElementById("dutyMask").classList.contains("show") && state.remindId === "reward") {
+        openRemindSheet("reward");
+      }
     }
 
     function setBenefitDemo(mode) {
       state.benefitDemo = mode; // both | team | reward
-      setDemoGroup("benefit", mode, "both");
-      // 切换权益组合后，若当前在中心且分成开着，便于重看开启弹层
-      if (isOpened()) {
-        state.pendingAlert = "on";
-        state.statusAlertSeen.on = false;
-      }
+      noteBenefitChange();
+      syncPopupHighlight();
       renderAllPartnerBoards();
       const active = document.querySelector(".screen.active");
       if (active && active.id === "partner") maybeShowStatusAlert();
     }
 
-    /** 按活动配置的权益组合，生成开/关弹层标题与正文 */
-    function benefitAlertCopy(opened) {
+    /**
+     * 弹层四态演示（分成有无 · 奖励有无）
+     * 同步改 partnerDemo / benefitDemo，提醒栏 + 半屏跟同一套有无
+     */
+    function setBenefitPopupDemo(combo) {
+      const map = {
+        yy: { benefit: "both", partner: "on" },
+        yn: { benefit: "team", partner: "on" },
+        ny: { benefit: "reward", partner: "on" },
+        nn: { benefit: "both", partner: "off" },
+      };
+      const cfg = map[combo] || map.yy;
+      state.benefitDemo = cfg.benefit;
+      applyPartnerMode(cfg.partner);
+      state.lastBenefitKey = benefitKey(currentBenefits());
+      state.pendingAlert = "benefit";
+      state.statusAlertSeen.benefit = false;
+      if (isPartnerEnded()) state.silenceDays = 0;
+      setDemoGroup("popup", combo, null);
+      setDemoGroup("team", cfg.partner, "on");
+      show("partner");
+      renderAllPartnerBoards();
+      // 半屏跟到团队态，便于对照弹层有无
+      if (state.remindId) renderRemindBody();
+      maybeShowStatusAlert();
+    }
+
+    /** 今日实际生效：命中且活动配置含该项 → 有，否则无 */
+    function currentBenefits() {
+      const opened = isOpened();
       const mode = state.benefitDemo || "both";
-      const win = "今日 8:00 至明日 8:00 前";
-      if (opened) {
-        if (mode === "team") {
-          return {
-            title: "团队分成已开启",
-            body: win + "有效。此期间下单并结算可拿团队分成。分成发到金币账户。每天 8:00 重新判定。",
-          };
-        }
-        if (mode === "reward") {
-          return {
-            title: "活动奖励已开启",
-            body: win + "有效。此期间下单并结算可领活动奖励。奖励发到金币账户。每天 8:00 重新判定。",
-          };
-        }
-        return {
-          title: "团队分成和活动奖励已开启",
-          body: win + "有效。此期间下单并结算可拿团队分成和活动奖励。分成与奖励发到金币账户。每天 8:00 重新判定。",
-        };
-      }
-      if (mode === "team") {
-        return {
-          title: "团队分成未开启",
-          body: win + "团队分成未开启，新下单暂不计团队分成；开启前已下的单，结算后仍按当时规则发放。每天 8:00 重新判定。自己推单仍有达人分成。",
-        };
-      }
-      if (mode === "reward") {
-        return {
-          title: "活动奖励未开启",
-          body: win + "活动奖励未开启，新下单暂不可领活动奖励；开启前已下的单，结算后仍按当时规则发放。每天 8:00 重新判定。自己推单仍有达人分成。",
-        };
-      }
+      const cfgTeam = mode === "both" || mode === "team";
+      const cfgReward = mode === "both" || mode === "reward";
       return {
-        title: "团队分成和活动奖励未开启",
-        body: win + "团队分成和活动奖励未开启，新下单暂不计团队分成和活动奖励；开启前已下的单，结算后仍按当时规则发放。每天 8:00 重新判定。自己推单仍有达人分成。",
+        team: opened && cfgTeam,
+        reward: opened && cfgReward,
       };
     }
 
-    function benefitOffPhrase() {
-      const mode = state.benefitDemo || "both";
-      if (mode === "team") return "无团队分成";
-      if (mode === "reward") return "无活动奖励";
-      return "无团队分成和活动奖励";
+    function benefitKey(b) {
+      return (b.team ? "1" : "0") + (b.reward ? "1" : "0");
+    }
+
+    /** 团队分成或活动奖励任一有无变化 → 弹层 */
+    function noteBenefitChange() {
+      const now = currentBenefits();
+      const key = benefitKey(now);
+      if (state.lastBenefitKey != null && state.lastBenefitKey !== key) {
+        state.pendingAlert = "benefit";
+        state.statusAlertSeen.benefit = false;
+      }
+      state.lastBenefitKey = key;
+    }
+
+    function teamSlotsHtml(need, n, onCls) {
+      let slots = "";
+      for (let i = 1; i <= need; i++) slots += `<b class="${i <= n ? onCls : ""}"></b>`;
+      if (n > need) slots += `<span class="more">+${n - need}</span>`;
+      return slots;
     }
 
     function silenceTone(days) {
@@ -1453,9 +1512,7 @@
     }
 
     function rewardHeadline() {
-      // 任务栏只显状态；档位细节进半屏
-      if (isNoHit()) return "暂无活动";
-      return "进行中";
+      return currentBenefits().reward ? "进行中" : "暂无活动";
     }
 
     function showSilence() {
@@ -1465,14 +1522,13 @@
 
     function renderAllPartnerBoards() {
       const days = state.silenceDays;
-      const n = state.boundCount;
       const silenceLevel = silenceTone(days);
-      const noHit = isNoHit();
-      const teamLevel = noHit ? "danger" : "";
-      // 任务栏只显状态词：已开启 / 未开启；人数、还差、已满进半屏
-      const teamText = noHit ? "未开启" : "已开启";
-      const rewardLevel = noHit ? "danger" : "";
-      const rewardText = rewardHeadline();
+      // 提醒栏与弹层同一套有/无：有→已开启/进行中，无→未开启/暂无活动
+      const b = currentBenefits();
+      const teamText = b.team ? "已开启" : "未开启";
+      const teamLevel = b.team ? "" : "danger";
+      const rewardText = b.reward ? "进行中" : "暂无活动";
+      const rewardLevel = b.reward ? "" : "danger";
 
       const rows = [];
       if (showSilence() && days > 0) {
@@ -1538,9 +1594,21 @@
       const need = state.activity.partnerNeed || X_NEED;
       const lack = Math.max(0, need - n);
       const mode = state.partnerDemo;
-      const opened = mode === "on" || mode === "warn";
+      const teamOn = currentBenefits().team;
 
-      // 无候选
+      // 命中但活动未配置团队分成（弹层「分成无·奖励有」）
+      if (!teamOn && (mode === "on" || mode === "warn") && state.benefitDemo === "reward") {
+        return `<div class="d-hero">
+            <div class="k">当前在绑</div>
+            <div class="n ok">${n}<span>人</span></div>
+            <div class="d-chip bad">未开启</div>
+          </div>
+          <div class="cap"><span>当前 ${n} 人</span><span>本活动无团队分成</span></div>
+          <div class="explain">本活动未配置团队分成。自己推单仍有达人分成。</div>
+          <div class="legend">分成发到金币账户。</div>`;
+      }
+
+      // 5）未开启 · 暂无活动
       if (mode === "none") {
         return `<div class="d-hero">
             <div class="k">当前在绑</div>
@@ -1552,43 +1620,61 @@
           <div class="legend">分成发到金币账户。</div>`;
       }
 
-      // 未开启·已满：人够了但今早未命中，等下次 8:00
+      // 4）未开启 · 满人
       if (mode === "full") {
-        let slots = "";
-        for (let i = 1; i <= need; i++) slots += `<b class="on"></b>`;
-        if (n > need) slots += `<span class="more">+${n - need}</span>`;
         return `<div class="d-hero">
             <div class="k">当前在绑</div>
             <div class="n ok">${n}<span>人</span></div>
             <div class="d-chip bad">未开启</div>
           </div>
-          <div class="slots">${slots}</div>
+          <div class="slots">${teamSlotsHtml(need, n, "on")}</div>
           <div class="bar"><i style="width:100%"></i></div>
           <div class="cap"><span>当前 ${n} 人 · 门槛 ${need} 人</span><span>已满员</span></div>
-          <div class="explain">在绑人数已达标，今日 8:00 至明日 8:00 前仍未开启。每天 <b>8:00</b> 重新判定，请等到下次判定后再看。未开启期间${benefitOffPhrase()}；自己推单仍有达人分成。</div>
+          <div class="explain">在绑人数已达标，今日 8:00 至明日 8:00 前仍未开启。每天 <b>8:00</b> 重新判定，请等到下次判定后再看。未开启期间无团队分成；自己推单仍有达人分成。</div>
           <div class="legend">分成发到金币账户。</div>`;
       }
 
-      const slotCls = mode === "off" ? "off" : "on";
-      let slots = "";
-      for (let i = 1; i <= need; i++) slots += `<b class="${i <= n ? slotCls : ""}"></b>`;
-      if (n > need) slots += `<span class="more">+${n - need}</span>`;
+      // 1）开启 · 满人
+      if (mode === "on" && teamOn) {
+        const pct = Math.min(100, Math.round(n / need * 100));
+        return `<div class="d-hero">
+            <div class="k">当前在绑</div>
+            <div class="n ok">${n}<span>人</span></div>
+            <div class="d-chip">已开启</div>
+          </div>
+          <div class="slots">${teamSlotsHtml(need, n, "on")}</div>
+          <div class="bar"><i style="width:${pct}%"></i></div>
+          <div class="cap"><span>今早 ${at8} 人 · 当前 ${n} 人</span><span>门槛 ${need} 人</span></div>
+          <div class="explain">今早判定 <b>${at8}</b> 人已开启，今日 8:00 至明日 8:00 前有效。此期间下单并结算可拿团队分成。每天 8:00 重新判定。</div>
+          <div class="legend">分成发到金币账户。</div>`;
+      }
+
+      // 2）开启 · 不足（今早已开启，当前在绑跌破）
+      if (mode === "warn" && teamOn) {
+        const pct = Math.min(100, Math.round(n / need * 100));
+        return `<div class="d-hero">
+            <div class="k">当前在绑</div>
+            <div class="n warn">${n}<span>人</span></div>
+            <div class="d-chip">已开启</div>
+          </div>
+          <div class="slots">${teamSlotsHtml(need, n, "on")}</div>
+          <div class="bar"><i style="width:${pct}%"></i></div>
+          <div class="cap"><span>今早 ${at8} 人 · 当前 ${n} 人</span><span>门槛 ${need} 人</span></div>
+          <div class="explain">今早判定 <b>${at8}</b> 人已开启，今日 8:00 至明日 8:00 前有效。当前在绑已不足门槛，此期间下单并结算仍可拿团队分成。每天 8:00 重新判定。</div>
+          <div class="legend">分成发到金币账户。</div>`;
+      }
+
+      // 3）未开启 · 还差人
       const pct = Math.min(100, Math.round(n / need * 100));
-      const fillCls = mode === "off" ? "bad" : "";
-      const hero = opened
-        ? `<div class="k">当前在绑</div><div class="n ok">${n}<span>人</span></div><div class="d-chip">已开启</div>`
-        : `<div class="k">还差</div><div class="n bad">${lack}<span>人</span></div><div class="d-chip bad">未开启</div>`;
-      const explain = opened
-        ? `今早判定 <b>${at8}</b> 人已开启，今日 8:00 至明日 8:00 前有效。此期间下单并结算可拿团队分成。每天 8:00 重新判定。`
-        : `再绑定 <b>${lack}</b> 人即可达标（门槛 ${need} 人）。每天 <b>8:00</b> 重新判定；未开启期间${benefitOffPhrase()}，自己推单仍有达人分成。`;
-      const cap = opened
-        ? `<div class="cap"><span>今早 ${at8} 人 · 当前 ${n} 人</span><span>门槛 ${need} 人</span></div>`
-        : `<div class="cap"><span>当前 ${n} 人 · 门槛 ${need} 人</span><span>每日 8:00 判定</span></div>`;
-      return `<div class="d-hero">${hero}</div>
-        <div class="slots">${slots}</div>
-        <div class="bar"><i class="${fillCls}" style="width:${pct}%"></i></div>
-        ${cap}
-        <div class="explain">${explain}</div>
+      return `<div class="d-hero">
+          <div class="k">还差</div>
+          <div class="n bad">${lack}<span>人</span></div>
+          <div class="d-chip bad">未开启</div>
+        </div>
+        <div class="slots">${teamSlotsHtml(need, n, "off")}</div>
+        <div class="bar"><i class="bad" style="width:${pct}%"></i></div>
+        <div class="cap"><span>当前 ${n} 人 · 门槛 ${need} 人</span><span>每日 8:00 判定</span></div>
+        <div class="explain">再绑定 <b>${lack}</b> 人即可达标（门槛 ${need} 人）。每天 <b>8:00</b> 重新判定；未开启期间无团队分成，自己推单仍有达人分成。</div>
         <div class="legend">分成发到金币账户。</div>`;
     }
 
@@ -1654,11 +1740,13 @@
     function renderRewardDetail() {
       const m = state.rewardOrders;
       const p = state.pendingOrders;
-      // 未命中：统一「暂无活动」，不区分是否已满人
-      if (isNoHit()) {
+      // 与弹层/提醒栏一致：活动奖励「无」→ 暂无活动
+      if (!currentBenefits().reward) {
         const tip = state.partnerDemo === "none"
           ? "暂无可参与活动。"
-          : "团队分成未开启，暂无活动奖励。";
+          : currentBenefits().team || state.benefitDemo === "team"
+            ? "本活动无活动奖励。"
+            : "团队分成未开启，暂无活动奖励。";
         return `<div class="d-hero">
             <div class="n bad" style="font-size:28px">暂无活动</div>
           </div>
@@ -1747,10 +1835,18 @@
       } else if (key === "silence") {
         title = "协议即将终止";
         body = "手下达人已连续 " + state.silenceDays + " 日无已支付推广订单，还剩 " + Math.max(0, 15 - state.silenceDays) + " 天。届满后将终止协议并解除合伙人身份。";
-      } else if (key === "on" || key === "off") {
-        const copy = benefitAlertCopy(key === "on");
-        title = copy.title;
-        body = copy.body;
+      } else if (key === "benefit") {
+        title = "团队分成和活动奖励";
+        const b = currentBenefits();
+        document.getElementById("statusAlertTitle").textContent = title;
+        document.getElementById("statusAlertBody").innerHTML =
+          `<div class="benefit-rows">
+            <div class="benefit-row"><span>团队分成</span><span class="st ${b.team ? "yes" : "no"}">${b.team ? "有" : "无"}</span></div>
+            <div class="benefit-row"><span>活动奖励</span><span class="st ${b.reward ? "yes" : "no"}">${b.reward ? "有" : "无"}</span></div>
+          </div>
+          <div class="benefit-tip">今日 8:00 至明日 8:00 前有效；每天 8:00 重新判定。分成与奖励发到金币账户。</div>`;
+        document.getElementById("statusAlertMask").classList.add("show");
+        return;
       } else {
         return;
       }
@@ -1915,16 +2011,23 @@
       state.biz = "e";
       state.filter = "全部";
       state.todayUsed = 0;
-      state.statusAlertSeen = { on: false, off: false, silence: false, ended: false };
+      state.statusAlertSeen = { benefit: false, silence: false, ended: false };
       state.pendingAlert = null;
+      state.lastBenefitKey = null;
       state.lines.e.withdrawable = 8829;
       state.lines.nurse.withdrawable = 4752;
       state.lines.e.pending = 100.5;
       state.lines.nurse.pending = 0;
-      setPartnerDemo("on");
-      setBenefitDemo("both");
+      state.benefitDemo = "both";
+      state.lastBenefitKey = null;
+      applyPartnerMode("on");
+      setDemoGroup("team", "on", "on");
+      syncPopupHighlight();
       setRewardDemo("fixed");
       setSilenceDemo(0);
+      state.pendingAlert = null; // 重置时不自动弹
+      document.getElementById("dutyMask").classList.remove("show");
+      document.getElementById("statusAlertMask").classList.remove("show");
       show("mine");
       toast("已重置");
     }
