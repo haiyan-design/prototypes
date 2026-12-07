@@ -4,7 +4,7 @@
 | --- | --- |
 | 产品 | e护通小程序 |
 | 版本 | V10.1 |
-| 原型 | `prototype/index.html` |
+| 原型 | `index.html`（Pages 根路径；`prototype/index.html` 同步备份） |
 | 方案 | `合伙人提现方案.md` |
 
 ---
