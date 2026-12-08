@@ -302,16 +302,12 @@
     .bar i { display: block; height: 100%; border-radius: 99px; background: var(--teal); }
     .bar i.warn { background: #f0a202; }
     .bar i.bad { background: var(--danger); }
-    .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 6px; }
-    .duo .box { background: #f4faf7; border-radius: 12px; padding: 10px 12px 12px; }
-    .duo .box.ghost { background: #f7f7f7; }
-    .duo .lab { font-size: 11px; color: #888; }
-    .duo .num { font-size: 28px; font-weight: 760; line-height: 1.2; margin: 2px 0 8px; }
-    .duo .box.ghost .num { color: #b0b0b0; }
-    .mini { height: 6px; background: #e4ebe7; border-radius: 99px; overflow: hidden; }
-    .mini i { display: block; height: 100%; background: var(--teal); }
-    .mini.dash { background: #ececec; }
-    .mini.dash i { background: repeating-linear-gradient(90deg, #c5c5c5 0 4px, transparent 4px 7px); }
+    .settled-line {
+      display: flex; align-items: baseline; justify-content: space-between;
+      margin: 14px 0 4px; padding: 12px 14px; background: #f4faf7; border-radius: 12px;
+    }
+    .settled-line .lab { font-size: 13px; color: #888; font-weight: 550; }
+    .settled-line .num { font-size: 22px; font-weight: 760; color: #111; }
     .lock { background: #fff6ec; color: #c87800; border-radius: 10px; padding: 8px 10px; font-size: 12px; font-weight: 650; margin-bottom: 4px; }
     .tier { padding: 11px 0; border-top: 1px solid #f2f2f2; }
     .tier .row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
@@ -322,17 +318,36 @@
     .tier.now .name, .tier.now .amt { color: var(--teal-deep); }
     .tier.done { opacity: .5; }
     .tier.stop .amt { color: #999; font-weight: 600; }
-    .mtrack { position: relative; height: 10px; margin: 16px 6px 32px; background: #eef1f0; border-radius: 99px; }
+    .mtrack { position: relative; height: 10px; margin: 16px 6px 28px; background: #eef1f0; border-radius: 99px; }
     .mtrack .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--teal); border-radius: 99px; }
-    .mtrack .pend { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(90deg, #cfcfcf 0 3px, transparent 3px 6px); }
     .mtrack .mk { position: absolute; top: -5px; width: 2px; height: 20px; background: #222; }
     .mtrack .mk span { position: absolute; top: 22px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 10px; font-weight: 700; color: #666; }
+    .mtrack .mk.start span { left: 0; transform: none; }
     .mtrack .mk.end span { left: auto; right: 0; transform: none; }
     .mtrack .mk.got { background: var(--teal-deep); }
     .mtrack .mk.got span { color: var(--teal-deep); }
     .mtrack .mk.next span { color: #c87800; }
-    .nextline { text-align: center; margin-top: 4px; font-size: 16px; font-weight: 750; }
+    .nextline { text-align: center; margin-top: 4px; font-size: 15px; font-weight: 750; }
     .nextline b { color: var(--teal-deep); }
+    .ms-head {
+      margin: 14px 2px 6px; font-size: 13px; font-weight: 650; color: #444;
+    }
+    .ms-list {
+      max-height: 168px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain; margin: 0 0 4px;
+    }
+    .ms-row {
+      display: flex; align-items: center; gap: 8px; padding: 10px 12px;
+      background: #f6f8f7; border-radius: 10px; margin-bottom: 6px; font-size: 13px;
+    }
+    .ms-row .nm { flex: 1; font-weight: 650; color: #222; }
+    .ms-row .bonus { font-weight: 750; color: #444; }
+    .ms-row .st { font-size: 11px; font-weight: 650; color: #999; width: 40px; text-align: right; }
+    .ms-row.got { opacity: .55; }
+    .ms-row.got .st { color: var(--teal-deep); }
+    .ms-row.now { background: #eefaf4; box-shadow: inset 0 0 0 1px #b8e6d4; }
+    .ms-row.now .nm, .ms-row.now .bonus { color: var(--teal-deep); }
+    .ms-row.now .st { color: #c87800; }
     .explain { margin: 12px 2px 2px; font-size: 13px; color: #444; line-height: 1.55; }
     .explain b { color: #111; font-weight: 700; }
     .legend { margin: 8px 2px 0; font-size: 12px; color: #888; line-height: 1.5; }
@@ -1069,8 +1084,9 @@
       rewardDemo: "fixed", // fixed | tier | base
       benefitDemo: "both", // both | team | reward —— 活动配置含哪些权益
       lastBenefitKey: null, // 上次弹层快照「团队有无+奖励有无」，用于边沿
-      rewardOrders: 3, // 已计入：已结算且有效
-      pendingOrders: 2, // 进行中：已下单未结算，不计档、不发钱
+      rewardOrders: 3, // 已计入进度：已结算且有效
+      // 基础+达标演示：多节点（可滚动 / 收起）
+      milestoneNodes: [],
       silenceDays: 0, // 口径=手下达人支付单；0：近14日手下有单；1～14 存续；≥15 期满（仅「我的」弹一次）
       remindId: "team",
       activity: {
@@ -1119,7 +1135,7 @@
       todayUsed: 0,
       pendingAmount: 0,
       lines: {
-        // pending 含：未结完订单预估 + 额度不足尚未入账的活动奖励（无流水）
+        // pending = 未结完订单预估（不含活动奖励）
         e: { name: "e护通", withdrawable: 8829, pending: 100.5 },
         nurse: { name: "护士上门", withdrawable: 4752, pending: 0 },
       },
@@ -1307,17 +1323,35 @@
       if (!isPartnerEnded()) openRemindSheet("team");
     }
 
+    function buildMilestoneDemo() {
+      // 演示「很多节点」：12 个达标节点
+      const nodes = [];
+      const steps = [5, 10, 15, 20, 30, 40, 50, 60, 70, 80, 90, 100];
+      const bonuses = [2, 3, 3, 5, 5, 8, 8, 10, 10, 12, 15, 20];
+      steps.forEach((orders, i) => nodes.push({ orders, bonus: bonuses[i] }));
+      return nodes;
+    }
+
     function setRewardDemo(mode) {
       state.rewardDemo = mode;
-      if (mode === "fixed") state.rewardOrders = 3;
-      if (mode === "tier") state.rewardOrders = 3;
-      if (mode === "base") state.rewardOrders = 6;
+      if (mode === "fixed") {
+        state.rewardOrders = 3;
+        state.milestoneNodes = [];
+      }
+      if (mode === "tier") {
+        state.rewardOrders = 3;
+        state.milestoneNodes = [];
+      }
+      if (mode === "base") {
+        state.milestoneNodes = buildMilestoneDemo();
+        state.rewardOrders = 28; // 落在多节点中间，便于看「进行中」
+      }
       setDemoGroup("reward", mode, "fixed");
       renderAllPartnerBoards();
       const active = document.querySelector(".screen.active");
       if (active && active.id === "account") renderAccount();
-      if (active && active.id === "partner" && document.getElementById("dutyMask").classList.contains("show") && state.remindId === "reward") {
-        openRemindSheet("reward");
+      if (active && active.id === "partner") {
+        if (!isPartnerEnded()) openRemindSheet("reward");
       }
     }
 
@@ -1383,13 +1417,6 @@
         state.statusAlertSeen.benefit = false;
       }
       state.lastBenefitKey = key;
-    }
-
-    function teamSlotsHtml(need, n, onCls) {
-      let slots = "";
-      for (let i = 1; i <= need; i++) slots += `<b class="${i <= n ? onCls : ""}"></b>`;
-      if (n > need) slots += `<span class="more">+${n - need}</span>`;
-      return slots;
     }
 
     function silenceTone(days) {
@@ -1572,13 +1599,9 @@
       document.getElementById("dutyMask").classList.add("show");
     }
 
-    function duoBlock(m, p) {
-      const scale = Math.max(m + p, 5);
-      return `<div class="duo">
-        <div class="box"><div class="lab">已结算</div><div class="num">${m}</div><div class="mini"><i style="width:${Math.round(m / scale * 100)}%"></i></div></div>
-        <div class="box ghost"><div class="lab">待结算</div><div class="num">${p}</div><div class="mini dash"><i style="width:${Math.round(p / scale * 100)}%"></i></div></div>
-      </div>
-      <div class="legend">已结算计入进度并发奖；待结算结完后计入。奖励入金币账户。</div>`;
+    function settledBlock(m) {
+      return `<div class="settled-line"><span class="lab">已结算</span><span class="num">${m} 单</span></div>
+      <div class="legend">已结算计入进度。奖励入金币账户。</div>`;
     }
 
     function renderSilenceDetail() {
@@ -1649,10 +1672,9 @@
             <div class="n ok">${n}<span>人</span></div>
             <div class="d-chip bad">未开启</div>
           </div>
-          <div class="slots">${teamSlotsHtml(need, n, "on")}</div>
           <div class="bar"><i style="width:100%"></i></div>
-          <div class="cap"><span>当前 ${n} 人 · 门槛 ${need} 人</span><span>已满员</span></div>
-          <div class="explain">在绑人数已达标，今日 8:00 至明日 8:00 前仍未开启。每天 <b>8:00</b> 重新判定，请等到下次判定后再看。未开启期间无团队分成；自己推单仍有达人分成。</div>
+          <div class="cap"><span>当前 ${n} 人 · 门槛 ${need} 人</span><span>每日 8:00 判定</span></div>
+          <div class="explain">当前团队达人数已达标，但今早 <b>8:00</b> 判定时未达标；每天 <b>8:00</b> 重新判定。未开启无团队分成，自己推单仍有达人分成。</div>
           <div class="legend">分成发到金币账户。</div>`;
       }
 
@@ -1664,7 +1686,6 @@
             <div class="n ok">${n}<span>人</span></div>
             <div class="d-chip">已开启</div>
           </div>
-          <div class="slots">${teamSlotsHtml(need, n, "on")}</div>
           <div class="bar"><i style="width:${pct}%"></i></div>
           <div class="cap"><span>今早 ${at8} 人 · 当前 ${n} 人</span><span>门槛 ${need} 人</span></div>
           <div class="explain">今早判定 <b>${at8}</b> 人已开启，今日 8:00 至明日 8:00 前有效。此期间下单并结算可拿团队分成。每天 8:00 重新判定。</div>
@@ -1679,7 +1700,6 @@
             <div class="n warn">${n}<span>人</span></div>
             <div class="d-chip">已开启</div>
           </div>
-          <div class="slots">${teamSlotsHtml(need, n, "on")}</div>
           <div class="bar"><i style="width:${pct}%"></i></div>
           <div class="cap"><span>今早 ${at8} 人 · 当前 ${n} 人</span><span>门槛 ${need} 人</span></div>
           <div class="explain">今早判定 <b>${at8}</b> 人已开启，今日 8:00 至明日 8:00 前有效。当前在绑已不足门槛，此期间下单并结算仍可拿团队分成。每天 8:00 重新判定。</div>
@@ -1693,10 +1713,9 @@
           <div class="n bad">${lack}<span>人</span></div>
           <div class="d-chip bad">未开启</div>
         </div>
-        <div class="slots">${teamSlotsHtml(need, n, "off")}</div>
         <div class="bar"><i class="bad" style="width:${pct}%"></i></div>
         <div class="cap"><span>当前 ${n} 人 · 门槛 ${need} 人</span><span>每日 8:00 判定</span></div>
-        <div class="explain">再绑定 <b>${lack}</b> 人即可达标（门槛 ${need} 人）。每天 <b>8:00</b> 重新判定；未开启期间无团队分成，自己推单仍有达人分成。</div>
+        <div class="explain">再绑定 <b>${lack}</b> 位达人即可达标（门槛 ${need} 人）。每天 <b>8:00</b> 重新判定；未开启期间无团队分成，自己推单仍有达人分成。</div>
         <div class="legend">分成发到金币账户。</div>`;
     }
 
@@ -1761,7 +1780,6 @@
 
     function renderRewardDetail() {
       const m = state.rewardOrders;
-      const p = state.pendingOrders;
       // 没有活动奖励（未命中或命中未配）一律「暂无活动」
       if (!currentBenefits().reward) {
         const tip = (isPartnerEnded() || state.partnerDemo === "none")
@@ -1782,7 +1800,7 @@
           <div class="d-hero"><div class="k">每完成 1 单</div><div class="n">100<span>元</span></div></div>
           <div class="explain">适用服务结算后，每单奖励 100 元金币。</div>
           ${facts}
-          ${duoBlock(m, p)}
+          ${settledBlock(m)}
           ${dayTip}`;
       }
       if (state.rewardDemo === "tier") {
@@ -1796,30 +1814,61 @@
         return `
           <div class="explain">按单量分档发奖：当前档按对应单价；进入下一档后按新单价；超出最高档不再发。</div>
           ${facts}
-          ${duoBlock(m, p)}${rows}
+          ${settledBlock(m)}${rows}
           ${dayTip}`;
       }
-      const goal = 20;
-      const fill = Math.min(100, m / goal * 100);
-      const pend = Math.min(100 - fill, p / goal * 100);
-      const next = m < 10
-        ? `再完成 <b>${10 - m}</b> 单可领 +5 元`
-        : m < 20
-          ? `再完成 <b>${20 - m}</b> 单可领 +3 元`
-          : `达标奖励已领完`;
       return `
         <div class="d-hero"><div class="k">每单先得</div><div class="n">1<span>元</span></div></div>
-        <div class="explain">每单基础 1 元；满 10 / 20 单各领一次达标奖（每节点限领一次）。</div>
+        <div class="explain">每单基础 1 元；达到节点单量可领一次达标奖（每节点限领一次）。</div>
         ${facts}
+        ${renderBaseMilestoneBlock(m)}
+        ${settledBlock(m)}
+        ${dayTip}`;
+    }
+
+    /** 基础+达标：轨道只冲「下一档」；节点多时框内上下滑动即可，无「查看全部」 */
+    function renderBaseMilestoneBlock(m) {
+      const nodes = state.milestoneNodes && state.milestoneNodes.length
+        ? state.milestoneNodes
+        : buildMilestoneDemo();
+      const nextIdx = nodes.findIndex((nd) => m < nd.orders);
+      const next = nextIdx >= 0 ? nodes[nextIdx] : null;
+      const prevOrders = nextIdx > 0 ? nodes[nextIdx - 1].orders : 0;
+
+      let fill = 100;
+      let nextline = "达标节点已全部达成";
+      let trackMarks = `<i class="mk got start" style="left:0%"><span>已完成</span></i>
+        <i class="mk got end" style="left:100%"><span>全部领完</span></i>`;
+      if (next) {
+        const span = Math.max(1, next.orders - prevOrders);
+        fill = Math.min(100, Math.round(Math.max(0, m - prevOrders) / span * 100));
+        nextline = `再完成 <b>${next.orders - m}</b> 单可领 +${next.bonus} 元`;
+        const startLab = prevOrders > 0 ? `${prevOrders}单` : "0单";
+        trackMarks = `<i class="mk got start" style="left:0%"><span>${startLab}</span></i>
+          <i class="mk next end" style="left:100%"><span>${next.orders}单 +${next.bonus}元</span></i>`;
+      }
+
+      const rows = nodes.map((nd) => {
+        let cls = "todo";
+        let st = "未到";
+        if (m >= nd.orders) {
+          cls = "got";
+          st = "已达成";
+        } else if (next && nd.orders === next.orders) {
+          cls = "now";
+          st = "进行中";
+        }
+        return `<div class="ms-row ${cls}"><span class="nm">满 ${nd.orders} 单</span><span class="bonus">+${nd.bonus} 元</span><span class="st">${st}</span></div>`;
+      }).join("");
+
+      return `
         <div class="mtrack">
           <div class="fill" style="width:${fill}%"></div>
-          <div class="pend" style="left:${fill}%;width:${pend}%"></div>
-          <i class="mk ${m >= 10 ? "got" : "next"}" style="left:50%"><span>10单 +5元</span></i>
-          <i class="mk end ${m >= 20 ? "got" : m >= 10 ? "next" : ""}" style="left:100%"><span>20单 +3元</span></i>
+          ${trackMarks}
         </div>
-        <div class="nextline">${next}</div>
-        ${duoBlock(m, p)}
-        ${dayTip}`;
+        <div class="nextline">${nextline}</div>
+        <div class="ms-head">达标节点</div>
+        <div class="ms-list">${rows}</div>`;
     }
 
     function renderRemindBody() {
