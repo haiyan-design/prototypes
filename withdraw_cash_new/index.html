@@ -1159,7 +1159,7 @@
         { type: "订单分成", title: "订单分成", time: "2026-11-28 22:53", amount: 42.5, side: "订单分成（达人）" },
         { type: "订单分成", title: "订单分成", time: "2026-11-28 22:53", amount: 5.1, side: "订单分成（合伙人）" },
         { type: "活动奖励", title: "活动奖励", time: "2026-11-28 22:53", amount: 100, side: "活动奖励" },
-        { type: "活动奖励", title: "活动奖励", time: "2026-11-28 11:20", amount: 100, side: "活动奖励·护士上门单" },
+        { type: "活动奖励", title: "活动奖励", time: "2026-11-28 11:20", amount: 100, side: "活动奖励" },
         { type: "订单分成", title: "订单分成", time: "2026-11-27 22:28", amount: 45.29, side: "订单分成（达人）" },
         { type: "订单分成", title: "订单分成", time: "2026-11-27 22:28", amount: 5.43, side: "订单分成（合伙人）" },
         { type: "活动奖励", title: "活动奖励", time: "2026-11-27 22:28", amount: 100, side: "活动奖励" },
@@ -1435,17 +1435,18 @@
       } else if (state.silenceDays >= 11) {
         state.pendingAlert = "silence";
         state.statusAlertSeen.silence = false;
+      } else {
+        // 绿/黄档不自动弹临期，清掉以免挡住演示半屏
+        if (state.pendingAlert === "silence") state.pendingAlert = null;
       }
-      renderAllPartnerBoards();
+      // 与团队/奖励演示一致：进合伙人中心；有存续任务时打开协议半屏
       const active = document.querySelector(".screen.active");
-      // 期满后仍留在同一套合伙人中心（分成/奖励未开启）
-      if (active && active.id === "partner") {
-        show("partner");
-        return;
-      }
-      if (active && active.id === "mine") {
-        renderMine();
-        maybeShowStatusAlert();
+      if (!active || active.id !== "partner") show("partner");
+      else renderAllPartnerBoards();
+      if (showSilence()) {
+        openRemindSheet("silence");
+      } else {
+        document.getElementById("dutyMask").classList.remove("show");
       }
     }
 
