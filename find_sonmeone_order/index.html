@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-  <title>e护通 · 包月服务</title>
+  <title>e护通 · 护工直聘</title>
   <style>
     :root {
       --brand: #18c1a0;
@@ -46,7 +46,7 @@
       display: flex; justify-content: center;
       position: relative;
     }
-    /* 全局浮层对齐手机框（支付方式 / 备选替换 / 再买 / 沟通得如何） */
+    /* 全局浮层对齐手机框（支付方式 / 收藏替换 / 再买 / 沟通得如何） */
     .stage > .pay-method-sheet,
     .stage > .replace-sheet-global,
     .stage > #repurchase-sheet,
@@ -184,6 +184,10 @@
     #screen-detail .mine-fab {
       bottom: 108px;
     }
+    /* 地图滑卡打开时抬高收藏球，不压名片 */
+    .phone.home-map-mode.map-card-open .mine-fab {
+      bottom: 380px;
+    }
     .back-top {
       position: absolute; right: 20px; bottom: 92px; z-index: 28;
       width: 44px; height: 44px; border-radius: 50%; border: none;
@@ -237,6 +241,30 @@
     .phone.filter-heavy-mode #list-scroll { display: none !important; }
     .phone:not(.filter-heavy-mode) .home-scroll { display: none !important; }
     .phone.filter-heavy-mode .home-scroll { display: block !important; }
+    /* 地图 Tab：收起上方大筛选，地图铺满剩余屏，避免还要先往下滚才看全 */
+    .phone.filter-heavy-mode.home-map-mode .home-scroll {
+      display: flex !important; flex-direction: column;
+    }
+    .phone.filter-heavy-mode.home-map-mode .filter-heavy {
+      display: none !important;
+    }
+    .phone.filter-heavy-mode.home-map-mode .home-below {
+      flex: 1; min-height: 0; display: flex; flex-direction: column;
+      padding-bottom: 0;
+    }
+    .phone.filter-heavy-mode.home-map-mode .hb-view-tabs {
+      flex-shrink: 0; margin: 8px 12px 8px;
+    }
+    .phone.filter-heavy-mode.home-map-mode .home-map-host {
+      flex: 1; min-height: 0; display: flex; flex-direction: column;
+      margin: 0 12px 12px;
+    }
+    .phone.filter-heavy-mode.home-map-mode .hb-map.svc-map {
+      flex: 1; height: auto; min-height: 0; margin: 0;
+    }
+    .phone.filter-heavy-mode.home-map-mode .home-map-cold {
+      flex: 1; min-height: 0; margin: 0;
+    }
 
     /* 列表页：轻量筛选 + 综合/价格 一起吸顶 */
     .phone.filter-results .filter-normal {
@@ -257,7 +285,8 @@
     .phone.filter-results .sticky-sort {
       display: flex; position: sticky; top: 0; z-index: 6;
     }
-    .phone.filter-results.is-empty-result .sticky-sort { display: none; }
+    /* 空结果仍保留排序，便于改条件 */
+    .phone.filter-results.is-empty-result .sticky-sort { display: flex; }
     .phone.filter-results .result-meta { display: none !important; }
     .phone.filter-results #card-list { padding-top: 0; }
     .phone.filter-results .sticky-sort .sort-chip {
@@ -348,7 +377,7 @@
       background: #fafafa; font: inherit; cursor: pointer; color: var(--text);
     }
     .fh-row.has-val { border-color: #e0e0e0; background: #fff; }
-    .fh-row .k { width: 52px; flex-shrink: 0; font-size: 13px; color: var(--muted); font-weight: 600; }
+    .fh-row .k { width: 64px; flex-shrink: 0; font-size: 13px; color: var(--muted); font-weight: 600; }
     .fh-row .v { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .fh-row .v.empty { color: var(--muted); font-weight: 500; }
     .fh-row .chev { color: #bbb; font-size: 12px; }
@@ -469,6 +498,385 @@
       box-shadow: 0 4px 16px rgba(0,0,0,.06);
     }
     .svc-map .map-foot strong { color: var(--brand-dark); font-weight: 700; }
+
+    /* 直聘首页：列表 / 地图 Tab（参考到位直约） */
+    .hb-view-tabs {
+      display: flex; gap: 0; margin: 2px 12px 10px;
+      padding: 3px; border-radius: 10px; background: #f2f4f3;
+    }
+    .hb-view-tabs .hb-vt {
+      flex: 1; border: none; background: transparent; color: var(--muted);
+      font: inherit; font-size: 13px; font-weight: 600;
+      padding: 8px 0; border-radius: 8px; cursor: pointer;
+    }
+    .hb-view-tabs .hb-vt.on {
+      background: #fff; color: var(--text);
+      box-shadow: 0 1px 3px rgba(0,0,0,.06);
+    }
+    .hb-map.svc-map {
+      height: 520px; min-height: 280px; margin: 0 12px 14px;
+      position: relative; z-index: 1; touch-action: none;
+      overflow: hidden; overflow: clip; /* clip 避免绝对子元素撑出可滚动，导致名片被卷走 */
+      cursor: grab; border-radius: 16px;
+      background:
+        linear-gradient(90deg, rgba(210,218,214,.55) 1px, transparent 1px) 0 0 / 28px 28px,
+        linear-gradient(rgba(210,218,214,.55) 1px, transparent 1px) 0 0 / 28px 28px,
+        linear-gradient(135deg, #e7eee9 0%, #dfe8ef 45%, #e9ebe4 100%);
+      border: 1px solid #d7e2de;
+    }
+    .hb-map.svc-map.has-card {
+      /* 地图仍可拖；滑卡区域自身 touch-action: pan-x */
+      touch-action: none;
+    }
+    .hb-map.svc-map.is-dragging { cursor: grabbing; }
+    .hb-map-stage {
+      position: absolute; inset: 0; z-index: 1;
+      width: 100%; height: 100%;
+      transform-origin: 50% 50%;
+      will-change: transform;
+    }
+    .hb-map-blocks {
+      position: absolute; inset: 0; z-index: 0; pointer-events: none;
+      opacity: .9;
+      background:
+        linear-gradient(90deg, transparent 12%, rgba(255,255,255,.55) 12.4%, transparent 13%),
+        linear-gradient(0deg, transparent 22%, rgba(255,255,255,.5) 22.4%, transparent 23%),
+        linear-gradient(90deg, transparent 38%, rgba(190,205,198,.45) 38.5%, transparent 39.2%),
+        linear-gradient(0deg, transparent 48%, rgba(190,205,198,.4) 48.5%, transparent 49.2%),
+        linear-gradient(90deg, transparent 61%, rgba(255,255,255,.45) 61.4%, transparent 62%),
+        linear-gradient(0deg, transparent 67%, rgba(255,255,255,.4) 67.4%, transparent 68%),
+        linear-gradient(115deg, transparent 74%, rgba(180,198,210,.35) 74.5%, transparent 75.2%),
+        radial-gradient(ellipse at 62% 36%, rgba(150,190,220,.32), transparent 28%),
+        radial-gradient(ellipse at 28% 70%, rgba(170,200,180,.22), transparent 24%);
+    }
+    .hb-map .map-roads,
+    .hb-map .map-water { pointer-events: none; z-index: 0; }
+    /* 头像/区名放在未缩放的 overlay，避免 stage scale 把图文拉伸发糊 */
+    .hb-map-overlay {
+      position: absolute; inset: 0; z-index: 3;
+      pointer-events: none;
+      transform: translateZ(0);
+    }
+    .hb-map-dists {
+      position: absolute; inset: 0; z-index: 3; pointer-events: none;
+    }
+    .map-dist {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      transform-origin: 50% 50%;
+      pointer-events: auto;
+      border: 1px solid rgba(255,255,255,.9);
+      background: rgba(255,255,255,.78);
+      color: #3d524c;
+      font: inherit; font-size: 11px; font-weight: 700;
+      letter-spacing: .02em; white-space: nowrap;
+      padding: 5px 9px; border-radius: 9px;
+      box-shadow: 0 2px 10px rgba(0,0,0,.08);
+      cursor: pointer; -webkit-tap-highlight-color: transparent;
+    }
+    .map-dist.has-people {
+      background: rgba(255,255,255,.96);
+      color: var(--text);
+      font-weight: 800;
+    }
+    .map-dist.has-people::after {
+      content: "";
+      display: inline-block; width: 6px; height: 6px; margin-left: 5px;
+      border-radius: 50%; background: var(--brand);
+      vertical-align: 1px;
+    }
+    .map-dist.is-empty { opacity: .42; font-weight: 600; }
+    .map-dist.on {
+      border-color: var(--brand);
+      color: var(--brand-dark);
+      background: #e7f7f2;
+      box-shadow: 0 0 0 3px rgba(24,193,160,.22);
+    }
+    .hb-map-me {
+      position: absolute; z-index: 4;
+      transform: translate(-50%, -50%);
+      transform-origin: 50% 50%;
+      width: 18px; height: 18px; pointer-events: none;
+    }
+    .hb-map-me::before {
+      content: ""; position: absolute; inset: -10px;
+      border-radius: 50%; background: rgba(66,133,244,.18);
+      animation: me-pulse 2s ease-out infinite;
+    }
+    .hb-map-me .me-dot {
+      position: absolute; inset: 0; border-radius: 50%;
+      background: #4285f4; border: 2.5px solid #fff;
+      box-shadow: 0 2px 8px rgba(66,133,244,.45);
+    }
+    .hb-map-me .me-lab {
+      position: absolute; left: 50%; top: calc(100% + 6px);
+      transform: translateX(-50%);
+      padding: 2px 7px; border-radius: 999px;
+      background: rgba(255,255,255,.96); color: #4285f4;
+      font-size: 10px; font-weight: 700; white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0,0,0,.1);
+    }
+    @keyframes me-pulse {
+      0% { transform: scale(.7); opacity: .7; }
+      100% { transform: scale(1.6); opacity: 0; }
+    }
+    .hb-map-pins {
+      position: absolute; inset: 0; z-index: 2;
+      pointer-events: none;
+    }
+    .map-pin {
+      position: absolute; z-index: 3;
+      width: 40px; height: 50px; margin: 0; padding: 0;
+      border: none; background: transparent;
+      transform: translate(-50%, -100%);
+      transform-origin: 50% 100%;
+      cursor: pointer; font: inherit; text-align: center;
+      pointer-events: auto; -webkit-tap-highlight-color: transparent;
+    }
+    .map-pin .mp-bubble {
+      display: inline-flex; flex-direction: column; align-items: center;
+      pointer-events: none;
+      filter: drop-shadow(0 3px 8px rgba(0,0,0,.14));
+    }
+    .map-pin .mp-av {
+      width: 34px; height: 34px; border-radius: 50%; object-fit: cover;
+      border: 2px solid #fff; background: var(--brand); display: block;
+      box-sizing: border-box;
+      /* 避免父级合成导致发糊 */
+      transform: translateZ(0);
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+    }
+    .map-pin .mp-av.letter {
+      display: grid; place-items: center; color: #fff;
+      font-size: 12px; font-weight: 800;
+    }
+    .map-pin .mp-price {
+      margin-top: 1px; padding: 1px 5px; border-radius: 999px;
+      background: #fff; color: #ff6a00; font-size: 9px; font-weight: 800;
+      white-space: nowrap; border: 1px solid #ffe0c2;
+    }
+    .map-pin .mp-near {
+      position: absolute; top: -2px; right: -4px;
+      padding: 0 4px; border-radius: 999px;
+      background: #ff6a00; color: #fff;
+      font-size: 8px; font-weight: 800; line-height: 1.35;
+      box-shadow: 0 2px 6px rgba(255,106,0,.35);
+    }
+    .map-pin.on { z-index: 7; }
+    .map-pin.on .mp-av { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(24,193,160,.35); }
+    .map-pin.on .mp-price { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .map-pin.is-nearest .mp-av { border-color: #ff6a00; }
+    .hb-map-top {
+      position: absolute; left: 12px; right: 12px; top: 12px; z-index: 5;
+      display: flex; align-items: center; gap: 8px; pointer-events: none;
+    }
+    .hb-map-top > * { pointer-events: auto; }
+    /* 放左侧，避开右侧「回顶 / 收藏」悬浮球 */
+    .hb-map-tools {
+      position: absolute; left: 12px; right: auto; bottom: 72px; z-index: 5;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    /* 有名片时定位钮抬到卡上方，避免压在卡上 */
+    .hb-map.has-card .hb-map-tools { bottom: 368px; }
+    .hb-map:not(.has-card) .hb-map-tools { bottom: 72px; }
+    .hb-map-tools button {
+      width: 36px; height: 36px; border-radius: 10px; border: none;
+      background: rgba(255,255,255,.96); color: var(--text);
+      font: inherit; font-size: 18px; font-weight: 600; line-height: 1;
+      box-shadow: 0 4px 14px rgba(0,0,0,.1); cursor: pointer;
+    }
+    .hb-map-tools button:disabled { opacity: .4; cursor: default; }
+    .hb-map-tools .loc-me { font-size: 14px; }
+    .hb-map-sheet {
+      position: absolute; left: 0; right: 0; bottom: 10px; z-index: 6;
+      display: flex; flex-direction: column; align-items: stretch; gap: 8px;
+      pointer-events: none;
+    }
+    /*
+      名片：左右窄、贴底；人像竖长方形（上下高）居中；关闭在卡上方
+    */
+    .hb-map-sheet.is-carousel {
+      top: auto; right: 0; bottom: 16px; left: 0;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    .hb-map-sheet > * { pointer-events: auto; }
+    .hb-map-nearbar {
+      display: flex; align-items: center; gap: 8px;
+      margin: 0 10px; padding: 8px 12px; border-radius: 12px;
+      background: rgba(255,255,255,.96);
+      box-shadow: 0 6px 18px rgba(0,0,0,.1);
+      border: none; width: auto; text-align: left; font: inherit; cursor: pointer;
+      color: var(--text);
+    }
+    .hb-map-nearbar .k {
+      flex-shrink: 0; padding: 3px 8px; border-radius: 999px;
+      background: #fff4e8; color: #e85d04; font-size: 11px; font-weight: 800;
+    }
+    .hb-map-nearbar .t {
+      flex: 1; min-width: 0; font-size: 12px; font-weight: 600;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .hb-map-nearbar .t strong { font-weight: 800; }
+    .hb-map-nearbar .go { color: var(--muted); font-size: 12px; flex-shrink: 0; }
+    .hb-map-carousel {
+      width: 100%;
+      overflow-x: auto; overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x;
+      padding: 0;
+      scrollbar-width: none;
+      cursor: grab;
+      flex: 0 0 auto;
+    }
+    .hb-map-carousel.is-dragging { cursor: grabbing; }
+    .hb-map-carousel::-webkit-scrollbar { display: none; }
+    .hb-map-track {
+      display: flex; gap: 12px; width: max-content;
+      box-sizing: content-box;
+      align-items: stretch;
+    }
+    .hb-map-slide {
+      flex: 0 0 248px;
+      width: 248px;
+      scroll-snap-align: center;
+      border: none; padding: 0; margin: 0;
+      border-radius: 16px; overflow: hidden;
+      background: #fff; color: var(--text); text-align: left; font: inherit;
+      box-shadow: 0 12px 32px rgba(0,0,0,.18);
+      cursor: pointer;
+      user-select: none; -webkit-user-select: none;
+      box-sizing: border-box;
+    }
+    /* 竖长人像：上下高、左右窄，居中摆在卡顶 */
+    .hb-map-slide .mc-photo {
+      position: relative;
+      width: 100%;
+      height: 216px;
+      background: #f4f7f5;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 0;
+      box-sizing: border-box;
+    }
+    .hb-map-slide .mc-photo-frame {
+      position: relative;
+      width: 128px;
+      height: 196px;
+      flex: 0 0 128px;
+      overflow: hidden;
+      background: #e8eeec;
+      border-radius: 10px;
+      margin-top: 10px;
+      margin-bottom: 0;
+      align-self: flex-end;
+      box-shadow: 0 2px 10px rgba(0,0,0,.06);
+    }
+    .hb-map-slide .mc-photo-frame img {
+      width: 100%; height: 100%; object-fit: cover; object-position: center top;
+      display: block; border-radius: 0;
+    }
+    .hb-map-slide .mc-photo-frame .mc-letter {
+      width: 100%; height: 100%; display: grid; place-items: center;
+      background: linear-gradient(145deg, #1bc4a4, #0f9f86);
+      color: #fff; font-size: 36px; font-weight: 800;
+    }
+    .hb-map-slide .mc-certs {
+      position: absolute; left: 0; right: 0; bottom: 0;
+      display: flex; flex-wrap: wrap; gap: 4px; justify-content: center;
+      padding: 18px 6px 8px;
+      background: linear-gradient(transparent, rgba(0,0,0,.55));
+    }
+    .hb-map-slide .mc-certs span {
+      padding: 2px 6px; border-radius: 4px;
+      background: rgba(255,255,255,.2); color: #fff;
+      font-size: 10px; font-weight: 700;
+    }
+    .hb-map-slide .mc-body { padding: 9px 12px 11px; }
+    .hb-map-slide .mc-row1 {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .hb-map-slide .mc-nm {
+      font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    }
+    .hb-map-slide .mc-district {
+      flex-shrink: 0; font-size: 12px; font-weight: 700; color: var(--brand-dark);
+      padding: 2px 8px; border-radius: 999px; background: #e7f7f2;
+    }
+    .hb-map-slide .mc-tags {
+      display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px;
+      /* 经验+技能最多 4 个，留足两行，避免只露出经验 */
+      max-height: 52px; overflow: hidden;
+    }
+    .hb-map-slide .mc-tags .htag {
+      font-size: 11px; padding: 2px 7px; border-radius: 4px;
+      background: #f3f5f4; color: #555; font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .hb-map-slide .mc-tags .htag.skill {
+      background: #f7f8fa; border-style: dashed; border-color: #d8dde3; color: #5a6570;
+    }
+    .hb-map-slide .mc-tags .htag.match {
+      background: #e7f7f2; color: var(--brand-dark); border-color: transparent;
+    }
+    .hb-map-slide .mc-tags .htag.skill.match {
+      background: #e7f7f2; color: var(--brand-dark); border-color: var(--brand);
+      border-style: dashed;
+    }
+    .hb-map-slide .mc-foot {
+      margin-top: 8px; display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+    }
+    .hb-map-slide .mc-prc {
+      font-size: 18px; font-weight: 800; color: #ff6a00;
+    }
+    .hb-map-slide .mc-prc span {
+      font-size: 11px; font-weight: 600; color: var(--muted); margin-left: 2px;
+    }
+    .hb-map-slide .mc-cta {
+      font-size: 12px; font-weight: 700; color: var(--brand-dark); flex-shrink: 0;
+    }
+    .hb-map-close {
+      align-self: center; width: 34px; height: 34px; border-radius: 50%;
+      border: none; background: rgba(255,255,255,.96); color: #333;
+      font: inherit; font-size: 18px; line-height: 1; cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0,0,0,.12); flex-shrink: 0;
+    }
+    .hb-map-empty {
+      position: absolute; inset: 0; z-index: 4;
+      display: grid; place-items: center; padding: 24px;
+      background: rgba(255,255,255,.72); text-align: center;
+      font-size: 13px; color: var(--muted); line-height: 1.5;
+      pointer-events: none;
+    }
+    .hb-map-empty .hb-map-empty-t {
+      font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 6px;
+    }
+    .hb-map-empty .hb-map-empty-s { font-size: 12px; color: var(--muted); line-height: 1.5; }
+    /* 全平台无人：地图 Tab 内嵌冷启动卡，可点「看看其他服务」 */
+    .home-map-cold {
+      flex: 1; min-height: 0; margin: 0 12px 12px; padding: 28px 16px;
+      display: flex; align-items: center; justify-content: center;
+      background: #fff; border-radius: 12px; border: 1px solid var(--line);
+    }
+    .home-map-cold .cold-start { width: 100%; }
+    .hb-map-fallback-tip {
+      flex-shrink: 0; margin: 0 0 8px; padding: 8px 10px;
+      border-radius: 10px; background: #f3fbf9; border: 1px solid #d6eee8;
+      font-size: 12px; color: var(--text-2); line-height: 1.45;
+    }
+    .hb-map-fallback-tip strong { color: var(--brand-dark); font-weight: 700; }
+    .hb-map-district-empty {
+      margin: 0 16px 8px; padding: 10px 12px; border-radius: 12px;
+      background: rgba(255,255,255,.96);
+      box-shadow: 0 6px 18px rgba(0,0,0,.1);
+      font-size: 12px; color: var(--text-2); line-height: 1.45; text-align: center;
+    }
     .hb-recs {
       padding: 0 12px 8px;
       display: flex; flex-direction: column; gap: 10px;
@@ -779,6 +1187,62 @@
       background: #fff3e8; color: var(--orange); font-weight: 600;
     }
     .tag.adopted { background: #f0f0f0; color: #666; }
+    .tag.skill-up {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: #eef6ff; color: #2b6cb0; font-weight: 700;
+      padding: 2px 8px 2px 6px; border-radius: 999px;
+      box-shadow: 0 0 0 0 rgba(43, 108, 176, .28);
+      animation: skill-up-breathe 2.2s ease-in-out infinite;
+    }
+    /* display:inline-flex 会压过原生 [hidden]，必须显式藏 */
+    .tag.skill-up[hidden] { display: none !important; }
+    .tag.skill-up::before {
+      content: "";
+      width: 6px; height: 6px; border-radius: 50%;
+      background: #3b82f6;
+      box-shadow: 0 0 0 0 rgba(59, 130, 246, .45);
+      animation: skill-up-dot 1.6s ease-out infinite;
+    }
+    .skill-up-card {
+      position: relative; overflow: hidden;
+      margin-top: 8px; padding: 10px 12px; border-radius: 10px;
+      background: linear-gradient(105deg, #f3f8ff 0%, #eaf2ff 48%, #f3f8ff 100%);
+      background-size: 200% 100%;
+      border: 1px solid #d6e6ff;
+      animation: skill-up-sheen 3.2s ease-in-out infinite;
+    }
+    .skill-up-card .su-title {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 13px; font-weight: 800; color: #2b6cb0;
+    }
+    .skill-up-card .su-title::before {
+      content: "";
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #3b82f6;
+      animation: skill-up-dot 1.6s ease-out infinite;
+    }
+    .skill-up-card .su-desc {
+      margin-top: 4px; font-size: 12px; color: var(--text-2); line-height: 1.5;
+    }
+    @keyframes skill-up-breathe {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(43, 108, 176, .22); transform: translateZ(0); }
+      50% { box-shadow: 0 0 0 5px rgba(43, 108, 176, 0); }
+    }
+    @keyframes skill-up-dot {
+      0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, .5); opacity: 1; }
+      70% { box-shadow: 0 0 0 6px rgba(59, 130, 246, 0); opacity: .85; }
+      100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); opacity: 1; }
+    }
+    @keyframes skill-up-sheen {
+      0%, 100% { background-position: 100% 50%; }
+      50% { background-position: 0% 50%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .tag.skill-up,
+      .tag.skill-up::before,
+      .skill-up-card,
+      .skill-up-card .su-title::before { animation: none; }
+    }
     .meta { margin-top: 4px; font-size: 12px; color: var(--text-2); line-height: 1.45; }
     .loc-line {
       display: inline-flex; align-items: center; gap: 5px; margin-top: 7px;
@@ -800,6 +1264,8 @@
     .price-col .num { font-size: 16px; font-weight: 700; color: var(--orange); }
     .price-col .unit { font-size: 11px; color: var(--muted); }
     .price-col .ref { font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .price-col.is-miss .amt { font-size: 16px; font-weight: 700; color: var(--orange); }
+    .price-col.is-miss .why { font-size: 11px; line-height: 1.3; color: #c2410c; margin-top: 2px; }
     .skills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .footer-cta.detail-ft {
       flex-direction: column; gap: 8px;
@@ -868,7 +1334,8 @@
     }
 
     .hero {
-      display: flex; gap: 14px; padding: 18px 30px 16px 16px;
+      display: flex; flex-direction: column; gap: 0;
+      padding: 18px 16px 14px; padding-right: 30px;
       background: linear-gradient(180deg, #f7fcfb 0%, #fff 70%);
       border-bottom: 8px solid var(--bg);
       position: relative; overflow: hidden;
@@ -959,6 +1426,12 @@
     .card-tags .ctag.skill {
       background: #f7f5f2; color: #6b6358; border: 1px dashed #ddd4c8;
     }
+    .card-tags .ctag.svc {
+      background: #f3f6f5; color: #5a6a66; border: 1px solid #e2eae7;
+    }
+    .card-tags .ctag.svc.hit {
+      background: var(--brand-soft); color: var(--brand-dark); border-color: #b8e8df;
+    }
     .card-tags .ctag.skill.hit {
       background: #e0f5f0; color: var(--brand-dark); border: 1px dashed #7dceb8; font-weight: 700;
     }
@@ -973,6 +1446,12 @@
     }
     .hb-rec .htag.skill {
       background: #f7f5f2; color: #6b6358; border: 1px dashed #ddd4c8; font-weight: 500;
+    }
+    .hb-rec .htag.svc {
+      background: #f3f6f5; color: #5a6a66; border-color: #e2eae7;
+    }
+    .hb-rec .htag.svc.match {
+      background: var(--brand-soft); color: var(--brand-dark); border-color: #b8e8df;
     }
     .hb-rec .htag.skill.match {
       background: #e0f5f0; color: var(--brand-dark); border: 1px dashed #7dceb8; font-weight: 700;
@@ -993,6 +1472,40 @@
     }
     .hero-meta .loc-line .pin { width: 20px; height: 20px; }
     .hero-meta .loc-line .pin svg { width: 11px; height: 11px; }
+    .hero-main {
+      display: flex; gap: 14px; align-items: flex-start; width: 100%;
+    }
+    .hero-main .hero-copy { flex: 1; min-width: 0; }
+    .hero-prices {
+      margin-top: 12px; width: 100%;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .hero-price-group .hero-price-lab {
+      font-size: 11px; font-weight: 600; color: var(--muted); line-height: 1.2;
+    }
+    .hero-price-group .hero-prices {
+      margin-top: 4px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px;
+    }
+    .hero-price-cell {
+      text-align: center; padding: 8px 4px; border-radius: 8px;
+      background: #fff; border: 1px solid #e8eceb;
+    }
+    .hero-price-cell.on {
+      background: var(--brand-soft); border-color: #b8e8df;
+    }
+    .hero-price-cell .tp-k {
+      font-size: 10px; color: var(--muted); font-weight: 600; line-height: 1.2;
+    }
+    .hero-price-cell.on .tp-k { color: var(--brand-dark); }
+    .hero-price-cell .tp-v {
+      margin-top: 4px; font-size: 14px; font-weight: 700; color: var(--orange); line-height: 1.2;
+    }
+    .hero-price-cell .tp-u {
+      margin-top: 1px; font-size: 10px; color: var(--muted);
+    }
+    .hero-price-cell.off { opacity: .45; }
+    .hero-price-cell.off .tp-v { color: var(--muted); font-size: 12px; font-weight: 600; }
     .hero-price-row { margin-top: 10px; }
     .hero-price-row .num { font-size: 18px; font-weight: 700; color: var(--orange); }
     .hero-price-row .hint {
@@ -1067,6 +1580,7 @@
     }
     .cert-tags .tag.cert:active { background: var(--brand-soft); color: var(--brand-dark); }
     .cert-tags .empty { font-size: 12px; color: var(--muted); }
+    .cert-tags .skill-up-card { margin-top: 0; width: 100%; }
     .phone-line { display: flex; align-items: center; gap: 10px; }
     .phone-tip { font-size: 11px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
     .video-slot {
@@ -1525,11 +2039,122 @@
       margin: 24px 12px; padding: 28px 16px; background: #fff; border-radius: 8px; text-align: center;
     }
     .short-empty p { font-size: 13px; color: var(--muted); line-height: 1.55; margin-bottom: 16px; }
+    .short-compare {
+      margin: 0 12px 12px; padding: 12px; background: #fff; border-radius: 10px;
+      border: 1px solid #e4eeea; box-shadow: 0 1px 4px rgba(0,0,0,.03);
+    }
+    .short-compare-tip {
+      margin: 0 0 10px; padding: 8px 10px; border-radius: 8px;
+      background: #eef8f5; color: var(--brand-dark);
+      font-size: 12px; font-weight: 600; line-height: 1.5;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    }
+    .short-compare-tip .sc-tip-lab { color: var(--text-2); font-weight: 600; margin-right: 2px; }
+    .short-compare-tip .sc-tip-chip {
+      border: 1px solid #cfe8e1; background: #fff; color: var(--brand-dark);
+      font: inherit; font-size: 12px; font-weight: 700;
+      padding: 3px 8px; border-radius: 999px; cursor: pointer;
+    }
+    .short-compare-tip .sc-tip-chip:active { opacity: .85; }
+    .short-compare-tip .sc-tip-plain { font-weight: 600; }
+    .short-compare-tip .sc-tip-text { flex: 1; min-width: 140px; font-weight: 600; }
+    .short-compare-tip .sc-tip-dial {
+      margin-left: auto; border: none; cursor: pointer;
+      background: var(--brand); color: #fff; font: inherit;
+      font-size: 12px; font-weight: 700;
+      padding: 5px 10px; border-radius: 999px;
+    }
+    .short-compare-tip .sc-tip-dial:active { opacity: .88; }
+    .sc-context {
+      margin: 0 0 8px; font-size: 11px; color: var(--muted); font-weight: 600;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 4px; line-height: 1.5;
+    }
+    .sc-context .sc-ctx-lab { margin-right: 2px; }
+    .sc-context .sc-ctx {
+      display: inline-flex; align-items: center;
+      padding: 1px 6px; border-radius: 999px;
+      background: #f3f6f5; color: var(--text-2); font-weight: 700;
+    }
+    .sc-more-btn {
+      margin-top: 8px; border: none; background: transparent; color: var(--brand-dark);
+      font: inherit; font-size: 12px; font-weight: 700; padding: 0; cursor: pointer;
+    }
+    .sc-more { margin-top: 8px; }
+    .sc-miss { color: #c2410c; font-weight: 700; background: #fff7f0; }
+    .sc-off {
+      margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: #f4f5f5;
+      color: #777; font-size: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    }
+    .sc-off button {
+      border: none; background: transparent; color: #666; font: inherit;
+      font-size: 12px; font-weight: 700; cursor: pointer; padding: 0;
+    }
+    .sc-off.is-alone { margin: 0 12px 10px; }
+    .short-compare-hint {
+      margin: 0 12px 10px; padding: 8px 10px; border-radius: 8px;
+      background: #f6f7f8; color: var(--muted);
+      font-size: 12px; line-height: 1.45;
+    }
+    .sc-grid {
+      display: grid; gap: 0;
+      border: 1px solid #e8eeec; border-radius: 8px; overflow: hidden;
+      font-size: 11px; color: var(--text);
+    }
+    .sc-cell {
+      padding: 8px 6px; border-top: 1px solid #eef2f0;
+      border-left: 1px solid #eef2f0; text-align: center; line-height: 1.35;
+      min-width: 0; word-break: break-word;
+    }
+    .sc-lab, .sc-corner { border-left: none; }
+    .sc-top { border-top: none; }
+    .sc-lab {
+      text-align: left; color: var(--muted); font-weight: 600; background: #fafbfb;
+      padding-left: 8px;
+    }
+    .sc-corner { background: #f7faf9; }
+    .sc-head {
+      background: #f7faf9; padding-top: 10px; padding-bottom: 10px;
+      cursor: pointer; font: inherit; color: inherit;
+      border-right: none; border-bottom: none; appearance: none; -webkit-appearance: none;
+    }
+    .sc-head:disabled { cursor: default; opacity: .7; }
+    .sc-head .sc-av {
+      width: 36px; height: 36px; border-radius: 50%; object-fit: cover;
+      display: block; margin: 0 auto 4px; background: #e8eeec;
+    }
+    .sc-head .sc-nm {
+      font-size: 12px; font-weight: 700; color: #1a1a1a;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .sc-head.is-bad .sc-nm { color: #999; }
+    .sc-better { color: var(--brand-dark); font-weight: 700; background: #f3fbf8; }
+    .sc-diff { background: #fffaf3; }
+    .sc-same { color: #9aa3a0; }
+    .sc-muted { color: #9aa3a0; }
     .short-item {
       margin: 0 12px 10px; padding: 14px 28px 14px 14px; background: #fff; border-radius: 8px;
       border: 1px solid transparent;
       position: relative; overflow: hidden;
       box-sizing: border-box;
+      transition: box-shadow .2s ease, border-color .2s ease;
+    }
+    .short-item.is-focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 2px rgba(24,193,160,.2);
+    }
+    .short-item.is-compact {
+      padding: 12px 14px;
+    }
+    .short-item.is-compact.is-vip::after { display: none; }
+    .short-item .badge-win {
+      font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 999px;
+      background: #eef8f5; color: var(--brand-dark); border: 1px solid #cfe8e1;
+    }
+    .short-item .badge-win.is-price {
+      background: #fff4e8; color: #e85d04; border-color: #ffe0c2;
+    }
+    .short-item .badge-win.is-talked {
+      background: #f3f5f4; color: #666; border-color: #e4e8e6;
     }
     .short-item.is-vip {
       background:
@@ -1842,22 +2467,219 @@
     }
     .od-need-pay em { font-style: normal; font-size: 16px; font-weight: 700; color: #ff6a00; }
 
+
+    /* —— e护通首页：真机截图拼装 + 护工直聘 —— */
+    #screen-home { background: #f0f1f3; }
+    #screen-home .status-bar { display: none; }
+    #screen-home .eh-scroll {
+      flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      background: #f0f1f3;
+    }
+    #screen-home .eh-shot {
+      display: block; width: 100%; height: auto; vertical-align: top;
+      pointer-events: none; user-select: none;
+    }
+    /* 护工直聘：入口 Banner（不放人员卡） */
+    #screen-home .eh-direct-wrap {
+      padding: 2px 12px 8px;
+      background: #f0f1f3;
+    }
+    #screen-home .eh-direct {
+      width: 100%; border: none; cursor: pointer; font: inherit;
+      text-align: left; padding: 0; border-radius: 12px; overflow: hidden;
+      background:
+        radial-gradient(90% 120% at 8% 20%, rgba(255,255,255,.95) 0%, transparent 50%),
+        linear-gradient(118deg, #f2fffb 0%, #ffffff 42%, #eef9f6 100%);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, .04);
+      position: relative; min-height: 86px;
+    }
+    #screen-home .eh-direct .go {
+      position: absolute; top: 0; right: 0; z-index: 2;
+      display: inline-flex; align-items: center; gap: 2px;
+      font-size: 12px; font-weight: 700; color: #fff;
+      background: linear-gradient(90deg, #2ec4a8, #18c1a0);
+      border-radius: 0 12px 0 14px;
+      padding: 7px 12px 7px 14px;
+    }
+    #screen-home .eh-direct-inner {
+      display: flex; align-items: center; gap: 12px;
+      padding: 16px 96px 16px 14px; position: relative; z-index: 1;
+    }
+    #screen-home .eh-direct .ico {
+      width: 52px; height: 52px; flex-shrink: 0; border-radius: 16px;
+      background:
+        radial-gradient(circle at 28% 22%, #fff 0%, transparent 42%),
+        linear-gradient(155deg, #9aebdc 0%, #3cc9b4 55%, #2aa896 100%);
+      box-shadow: 0 6px 14px rgba(42, 168, 150, .28);
+      display: grid; place-items: center;
+    }
+    #screen-home .eh-direct .ico svg { width: 28px; height: 28px; display: block; }
+    #screen-home .eh-direct .copy { flex: 1; min-width: 0; }
+    #screen-home .eh-direct .title-row {
+      display: flex; align-items: center; gap: 6px;
+    }
+    #screen-home .eh-direct .title {
+      font-size: 18px; font-weight: 800; color: #14967f; line-height: 1.15;
+      letter-spacing: .02em;
+    }
+    #screen-home .eh-direct .tag {
+      font-size: 10px; font-weight: 700; color: #fff;
+      background: #ff6a00; border-radius: 3px 8px 8px 3px;
+      padding: 1px 5px; line-height: 1.35;
+    }
+    #screen-home .eh-direct .desc {
+      margin-top: 5px; font-size: 12px; color: #8b9199; line-height: 1.4;
+    }
+    /* 模拟双入口：默认隐藏。点「模拟双入口」才把护工直聘融进下方评估 banner */
+    #screen-home .eh-split,
+    #screen-home .eh-bottom-rest { display: none; }
+    #screen-home.is-split-entry .eh-direct-wrap,
+    #screen-home.is-split-entry .eh-bottom-full { display: none; }
+    #screen-home.is-split-entry .eh-split,
+    #screen-home.is-split-entry .eh-bottom-rest { display: block; }
+    #screen-home .eh-split {
+      padding: 0 12px 8px;
+      background: #f0f1f3;
+    }
+    #screen-home .eh-split-row {
+      display: flex; align-items: stretch;
+      height: 112px; border-radius: 14px; overflow: hidden;
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, .05);
+    }
+    #screen-home .eh-split-left {
+      flex: 1; min-width: 0; background: #e9f8f6;
+    }
+    #screen-home .eh-split-left img {
+      width: 100%; height: 100%; object-fit: cover; object-position: left center;
+      display: block; pointer-events: none;
+    }
+    #screen-home .eh-split-line {
+      width: 1px; flex-shrink: 0; background: rgba(20, 150, 127, .16);
+    }
+    #screen-home .eh-split-right {
+      flex: 1; min-width: 0; border: none; cursor: pointer; font: inherit;
+      text-align: left; color: inherit;
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 10px 10px 12px;
+      background:
+        radial-gradient(90% 120% at 0% 0%, rgba(255,255,255,.9), transparent 55%),
+        linear-gradient(160deg, #f4fffb 0%, #e7f7f3 100%);
+    }
+    #screen-home .eh-split-right .ico {
+      width: 36px; height: 36px; flex-shrink: 0; border-radius: 12px;
+      background: linear-gradient(155deg, #9aebdc 0%, #3cc9b4 55%, #2aa896 100%);
+      display: grid; place-items: center;
+      box-shadow: 0 4px 10px rgba(42, 168, 150, .28);
+    }
+    #screen-home .eh-split-right .ico svg { width: 20px; height: 20px; display: block; }
+    #screen-home .eh-split-right .copy { flex: 1; min-width: 0; }
+    #screen-home .eh-split-right .title-row {
+      display: flex; align-items: center; gap: 4px;
+    }
+    #screen-home .eh-split-right .title {
+      font-size: 15px; font-weight: 800; color: #14967f; line-height: 1.2;
+    }
+    #screen-home .eh-split-right .tag {
+      font-size: 10px; font-weight: 700; color: #fff;
+      background: #ff6a00; border-radius: 3px 7px 7px 3px;
+      padding: 0 4px; line-height: 1.4;
+    }
+    #screen-home .eh-split-right .desc {
+      margin-top: 4px; font-size: 11px; color: #8b9199; line-height: 1.35;
+    }
+    /* 聘用方式 / 服务场所 / 服务时段 Tab */
+    .seg-tabs {
+      display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px;
+    }
+    .seg-tabs .seg {
+      border: 1px solid #e6e6e6; background: #f7f7f7; color: #666;
+      font: inherit; font-size: 13px; font-weight: 600;
+      padding: 7px 12px; border-radius: 999px; cursor: pointer;
+    }
+    .seg-tabs .seg.on {
+      border-color: var(--brand); background: var(--brand-soft);
+      color: var(--brand-dark);
+    }
+    .seg-block { margin-bottom: 10px; }
+    .seg-block .seg-lab {
+      font-size: 12px; color: var(--muted); font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .filter-normal .seg-block { padding: 0 12px; margin-top: 8px; }
+    .filter-normal .seg-block:first-child { margin-top: 10px; }
+    .phone.match-mode .filter-normal .seg-block { display: none !important; }
+
   </style>
 </head>
 <body>
   <header class="page-head">
-    <div class="brand">e护通 · 包月服务</div>
+    <div class="brand">e护通 · 护工直聘</div>
     <div class="persona-tabs" id="persona-tabs" role="tablist" aria-label="用户类型演示">
       <button type="button" class="on" data-persona="returning">非初次用户</button>
       <button type="button" data-persona="first">初次用户</button>
       <button type="button" data-persona="expand">外扩人员列表模拟</button>
       <button type="button" data-persona="no-staff">模拟空状态</button>
       <button type="button" data-persona="call-orders">模拟购买通话记录订单</button>
+      <button type="button" data-persona="split-banner">模拟双入口</button>
     </div>
   </header>
 
   <div class="stage">
-    <div class="phone active" id="screen-list" data-phone>
+    <!-- e护通首页：真机截图 + 护工直聘入口 -->
+    <div class="phone active" id="screen-home" data-phone>
+      <div class="status-bar"><span>9:41</span><span>▌▌▌ 100%</span></div>
+      <div class="eh-scroll">
+        <img class="eh-shot" src="assets/eh-home-top.png" alt="e护通首页上半部分" />
+        <div class="eh-direct-wrap">
+          <button type="button" class="eh-direct" id="btn-personnel-entry" aria-label="进入护工直聘">
+            <span class="go">去找人 ›</span>
+            <span class="eh-direct-inner">
+              <span class="ico" aria-hidden="true">
+                <svg viewBox="0 0 28 28" fill="none">
+                  <circle cx="14" cy="9" r="4.2" stroke="#fff" stroke-width="2"/>
+                  <path d="M5.5 22.5c1.8-4.2 4.6-6.3 8.5-6.3s6.7 2.1 8.5 6.3" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="copy">
+                <span class="title-row">
+                  <span class="title">护工直聘</span>
+                  <span class="tag">热</span>
+                </span>
+                <span class="desc">平台严选人员，多维条件帮您找到更合适的护工</span>
+              </span>
+            </span>
+          </button>
+        </div>
+        <img class="eh-shot eh-bottom-full" src="assets/eh-home-bottom.png" alt="e护通首页下半部分" />
+        <div class="eh-split">
+          <div class="eh-split-row">
+            <div class="eh-split-left">
+              <img src="assets/eh-banner-assess.png" alt="告别盲目照护，3分钟评估，获取专家级照护方案" />
+            </div>
+            <div class="eh-split-line" aria-hidden="true"></div>
+            <button type="button" class="eh-split-right" id="btn-split-entry" aria-label="进入护工直聘">
+              <span class="ico" aria-hidden="true">
+                <svg viewBox="0 0 28 28" fill="none">
+                  <circle cx="14" cy="9" r="4.2" stroke="#fff" stroke-width="2"/>
+                  <path d="M5.5 22.5c1.8-4.2 4.6-6.3 8.5-6.3s6.7 2.1 8.5 6.3" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="copy">
+                <span class="title-row">
+                  <span class="title">护工直聘</span>
+                  <span class="tag">热</span>
+                </span>
+                <span class="desc">按条件找护工</span>
+              </span>
+            </button>
+          </div>
+        </div>
+        <img class="eh-shot eh-bottom-rest" src="assets/eh-home-bottom-rest.png" alt="e护通首页下半部分" />
+      </div>
+    </div>
+
+    <div class="phone" id="screen-list" data-phone>
       <div class="status-bar"><span>9:41</span><span>▌▌▌ 100%</span></div>
       <div class="nav nav-list">
         <button type="button" class="home-mark" id="btn-home" aria-label="返回首页">
@@ -1868,13 +2690,14 @@
           </span>
         </button>
         <button type="button" class="back" id="list-back">‹</button>
-        <h1 id="list-title">包月服务</h1>
+        <h1 id="list-title">护工直聘</h1>
         <button type="button" class="region-nav" id="btn-region">
           <span class="pin" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg></span>
           <span class="val" id="region-label">上海</span>
           <span class="chev">▾</span>
         </button>
       </div>
+
 
       <div class="flow-card" id="flow-card">
         <div class="flow-inline">
@@ -1888,7 +2711,31 @@
 
       <div class="home-scroll" id="home-scroll">
         <div class="filter-heavy" id="filter-heavy">
-          <div class="fh-title">想找什么样的护理员？</div>
+          <div class="fh-title" id="fh-title">想找什么样的护工？</div>
+          <div class="seg-block">
+            <div class="seg-lab">聘用方式</div>
+            <div class="seg-tabs" id="tab-hire-home" role="tablist" aria-label="聘用方式">
+              <button type="button" class="seg on" data-v="按天" role="tab" aria-selected="true">按天</button>
+              <button type="button" class="seg" data-v="按月" role="tab" aria-selected="false">按月</button>
+            </div>
+          </div>
+          <div class="seg-block">
+            <div class="seg-lab">服务场所</div>
+            <div class="seg-tabs" id="tab-place-home" role="tablist" aria-label="服务场所">
+              <button type="button" class="seg on" data-v="不限" role="tab" aria-selected="true">不限</button>
+              <button type="button" class="seg" data-v="居家" role="tab" aria-selected="false">居家</button>
+              <button type="button" class="seg" data-v="医院" role="tab" aria-selected="false">医院</button>
+              <button type="button" class="seg" data-v="养老院" role="tab" aria-selected="false">养老院</button>
+            </div>
+          </div>
+          <div class="seg-block">
+            <div class="seg-lab">服务时段</div>
+            <div class="seg-tabs" id="tab-time-home" role="tablist" aria-label="服务时段">
+              <button type="button" class="seg on" data-v="日间" role="tab" aria-selected="true">日间</button>
+              <button type="button" class="seg" data-v="夜间" role="tab" aria-selected="false">夜间</button>
+              <button type="button" class="seg" data-v="全天" role="tab" aria-selected="false">全天</button>
+            </div>
+          </div>
           <button type="button" class="fh-row" id="fh-skill">
             <span class="k">病症</span>
             <span class="v empty" id="fh-skill-v">请选择病症</span>
@@ -1908,6 +2755,30 @@
       </div>
 
       <div class="filter-normal">
+        <div class="seg-block">
+          <div class="seg-lab">聘用方式</div>
+          <div class="seg-tabs" id="tab-hire-list" role="tablist" aria-label="聘用方式">
+            <button type="button" class="seg on" data-v="按天" role="tab" aria-selected="true">按天</button>
+            <button type="button" class="seg" data-v="按月" role="tab" aria-selected="false">按月</button>
+          </div>
+        </div>
+        <div class="seg-block">
+          <div class="seg-lab">服务场所</div>
+          <div class="seg-tabs" id="tab-place-list" role="tablist" aria-label="服务场所">
+            <button type="button" class="seg on" data-v="不限" role="tab" aria-selected="true">不限</button>
+            <button type="button" class="seg" data-v="居家" role="tab" aria-selected="false">居家</button>
+            <button type="button" class="seg" data-v="医院" role="tab" aria-selected="false">医院</button>
+            <button type="button" class="seg" data-v="养老院" role="tab" aria-selected="false">养老院</button>
+          </div>
+        </div>
+        <div class="seg-block">
+          <div class="seg-lab">服务时段</div>
+          <div class="seg-tabs" id="tab-time-list" role="tablist" aria-label="服务时段">
+            <button type="button" class="seg on" data-v="日间" role="tab" aria-selected="true">日间</button>
+            <button type="button" class="seg" data-v="夜间" role="tab" aria-selected="false">夜间</button>
+            <button type="button" class="seg" data-v="全天" role="tab" aria-selected="false">全天</button>
+          </div>
+        </div>
         <div class="filter-bar">
           <button type="button" class="more-btn" id="btn-skill">病症</button>
           <button type="button" class="more-btn" id="btn-price">预算</button>
@@ -1919,7 +2790,7 @@
 
       <div class="mine-top" id="mine-top">
         <div class="mine-tabs" id="mine-tabs">
-          <button type="button" class="tab on" data-mine-tab="fav">备选 <span class="n" id="tab-fav-n">0</span>/3</button>
+          <button type="button" class="tab on" data-mine-tab="fav">收藏 <span class="n" id="tab-fav-n">0</span>/3</button>
           <button type="button" class="tab" data-mine-tab="contact">已联系 <span class="n" id="tab-contact-n">0</span></button>
         </div>
         <div class="mine-filter" id="mine-filter" aria-label="已联系筛选">
@@ -1964,10 +2835,9 @@
             <h2>选择病症</h2>
             <button type="button" class="close" data-close="skill-sheet">×</button>
           </div>
-          <p class="sub">可多选，再次点击可取消</p>
           <div class="sheet-body">
             <div class="opts" id="opt-skill-sheet">
-              <button type="button" class="opt on" data-v="不限">不限</button>
+              <button type="button" class="opt" data-v="无病症">无病症</button>
               <button type="button" class="opt" data-v="行动不便/中风/帕金森">行动不便/中风/帕金森</button>
               <button type="button" class="opt" data-v="老年痴呆">老年痴呆</button>
               <button type="button" class="opt" data-v="骨科/骨折术后">骨科/骨折术后</button>
@@ -1987,10 +2857,18 @@
         <div class="sheet">
           <div class="handle"></div>
           <div class="sheet-hd">
-            <h2>包月预算</h2>
+            <h2 id="price-sheet-title">预算</h2>
             <button type="button" class="close" data-close="price-sheet">×</button>
           </div>
           <div class="sheet-body">
+            <div class="field" id="price-unit-field" hidden>
+              <label>预算按哪种看价</label>
+              <div class="opts" id="opt-price-unit">
+                <button type="button" class="opt on" data-unit="day">按天</button>
+                <button type="button" class="opt" data-unit="month">按月</button>
+              </div>
+              <p class="sub" id="price-unit-hint" style="margin:8px 0 0;font-size:12px;color:var(--muted);line-height:1.4"></p>
+            </div>
             <div class="price-range-text" id="price-range-text">不限</div>
             <div class="dual-range" id="price-dual">
               <div class="rail"></div>
@@ -2038,10 +2916,11 @@
               <label>年龄</label>
               <div class="opts" id="opt-age">
                 <button type="button" class="opt on" data-v="不限">不限</button>
-                <button type="button" class="opt" data-v="25-35">25–35</button>
-                <button type="button" class="opt" data-v="36-45">36–45</button>
-                <button type="button" class="opt" data-v="46-55">46–55</button>
-                <button type="button" class="opt" data-v="55以上">55以上</button>
+                <button type="button" class="opt" data-v="20-29">20–29</button>
+                <button type="button" class="opt" data-v="30-39">30–39</button>
+                <button type="button" class="opt" data-v="40-49">40–49</button>
+                <button type="button" class="opt" data-v="50-59">50–59</button>
+                <button type="button" class="opt" data-v="59以上">59以上</button>
               </div>
             </div>
             <div class="field" id="field-level-more">
@@ -2089,7 +2968,7 @@
               <input type="checkbox" class="pay-agree-check" />
               <span>已阅读并同意<a href="javascript:;" class="link" data-pay-agree>《通话服务协议》</a></span>
             </label>
-            <button type="button" class="btn primary block btn-buy-pay">确认支付 ¥<span data-pack-price>3.99</span></button>
+            <button type="button" class="btn primary block btn-buy-pay">确认支付 ¥<span data-pack-price>0.99</span></button>
           </div>
         </div>
       </div>
@@ -2098,8 +2977,8 @@
       <button type="button" class="back-top" id="btn-back-top-list" aria-label="回到顶部">
         <span class="arr">↑</span><span class="lab">顶部</span>
       </button>
-      <button type="button" class="mine-fab" id="btn-mine-entry" aria-label="备选 0/3">
-        <span class="lab">备选</span>
+      <button type="button" class="mine-fab" id="btn-mine-entry" aria-label="收藏 0/3">
+        <span class="lab">收藏</span>
         <span class="mine-nav-count" id="mine-nav-badge">0/3</span>
       </button>
     </div>
@@ -2112,21 +2991,29 @@
       </div>
       <div class="scroll" id="detail-scroll" style="padding-bottom:96px">
         <div class="hero">
-          <div class="avatar-wrap lg" id="d-avatar-wrap"></div>
-          <div style="flex:1;min-width:0">
-            <div class="name-row">
-              <h2 id="d-alias">张敏</h2>
-              <span id="d-cert-slot"></span>
-              <span class="tag" id="d-contact-tag" hidden></span>
+          <div class="hero-main">
+            <div class="avatar-wrap lg" id="d-avatar-wrap"></div>
+            <div class="hero-copy">
+              <div class="name-row">
+                <h2 id="d-alias">张敏</h2>
+                <span id="d-cert-slot"></span>
+                <span class="tag skill-up" id="d-skill-up" hidden>技能升级中</span>
+                <span class="tag" id="d-contact-tag" hidden></span>
+              </div>
             </div>
-            <div class="hero-price-row">
-              <span class="num" id="d-price-num">¥—</span>
-              <span class="hint" id="d-price-hint">参考价格，以双方约定为准</span>
-            </div>
+            <div class="hero-city" id="d-hero-city" hidden></div>
           </div>
-          <div class="hero-city" id="d-hero-city" hidden></div>
+          <div class="hero-prices" id="d-time-prices" aria-label="服务时段参考价"></div>
         </div>
         <div class="stat-row" id="d-stats"></div>
+
+        <div class="section" id="d-service-sec">
+          <h3>服务信息</h3>
+          <dl class="kv">
+            <dt>服务场所</dt><dd id="d-place" class="lang-tags">—</dd>
+            <dt>聘用方式</dt><dd id="d-hire-cap" class="lang-tags">—</dd>
+          </dl>
+        </div>
 
         <div class="section" id="d-intro-sec">
           <h3>自我介绍</h3>
@@ -2166,14 +3053,14 @@
 
         <div class="boundary">
           <div class="t">服务与责任说明</div>
-          平台仅提供护理员信息展示与电话沟通，不参与包月签约、收款与履约。用户标记「采用」不代表与平台签约，亦不代表平台对后续服务结果负责。
+          平台仅提供护工信息展示与电话沟通，不参与签约、收款与履约。用户标记「采用」不代表与平台签约，亦不代表平台对后续服务结果负责。
         </div>
       </div>
 
       <div class="footer-cta detail-ft">
         <p style="font-size:11px;color:var(--muted);text-align:center;margin:0;line-height:1.4" id="d-ft-tip">首次拨打扣 1 次 · 未接通可再拨</p>
         <div class="ft-row">
-          <button type="button" class="btn ghost" id="btn-fav">备选</button>
+          <button type="button" class="btn ghost" id="btn-fav">收藏</button>
           <button type="button" class="btn soft" id="btn-adopt" hidden>采用</button>
           <button type="button" class="btn primary" id="btn-call-2">拨打电话</button>
         </div>
@@ -2187,7 +3074,7 @@
             <div class="cert-view">
               <h4 id="cert-name">健康证</h4>
               <div class="meta" id="cert-meta"></div>
-              <div class="cert-wm">仅供护理员服务签约参考<br />禁止他用</div>
+              <div class="cert-wm">仅供护工服务签约参考<br />禁止他用</div>
             </div>
           </div>
         </div>
@@ -2217,7 +3104,7 @@
               <input type="checkbox" class="pay-agree-check" />
               <span>已阅读并同意<a href="javascript:;" class="link" data-pay-agree>《通话服务协议》</a></span>
             </label>
-            <button type="button" class="btn primary block btn-buy-pay">确认支付 ¥<span data-pack-price>3.99</span></button>
+            <button type="button" class="btn primary block btn-buy-pay">确认支付 ¥<span data-pack-price>0.99</span></button>
           </div>
         </div>
       </div>
@@ -2226,13 +3113,13 @@
       <button type="button" class="back-top" id="btn-back-top-detail" aria-label="回到顶部">
         <span class="arr">↑</span><span class="lab">顶部</span>
       </button>
-      <button type="button" class="mine-fab" id="btn-mine-entry-detail" aria-label="备选 0/3">
-        <span class="lab">备选</span>
+      <button type="button" class="mine-fab" id="btn-mine-entry-detail" aria-label="收藏 0/3">
+        <span class="lab">收藏</span>
         <span class="mine-nav-count" id="mine-nav-badge-detail">0/3</span>
       </button>
     </div>
 
-    <!-- 沟通得如何：全局浮层（详情 / 我的 · 备选 / 已联系均可） -->
+    <!-- 沟通得如何：全局浮层（详情 / 我的 · 收藏 / 已联系均可） -->
     <div class="sheet-mask" id="adopt-sheet">
       <div class="sheet">
         <div class="handle"></div>
@@ -2240,7 +3127,7 @@
         <div class="sheet-body modal-box">
           <p>如果沟通合适，可将「<strong id="adopt-name">—</strong>」标记为采用。</p>
           <div class="warn">
-            采用后，该护理员将不对其他用户展示，并会收到通知。可同时标记多位，之后也可补标记。
+            采用后，该护工将不对其他用户展示，并会收到通知。可同时标记多位，之后也可补标记。
           </div>
         </div>
         <div class="sheet-actions">
@@ -2250,15 +3137,15 @@
       </div>
     </div>
 
-    <!-- 备选已满：替换人选（全局浮层，详情/列表都可见） -->
+    <!-- 收藏已满：替换人选（全局浮层，详情/列表都可见） -->
     <div class="sheet-mask replace-sheet-global" id="replace-sheet">
       <div class="sheet">
         <div class="handle"></div>
         <div class="sheet-hd">
-          <h2>备选已满</h2>
+          <h2>收藏已满</h2>
           <button type="button" class="close" data-close="replace-sheet">×</button>
         </div>
-        <p class="sub">选择要替换掉的人选（最多 3 人）</p>
+        <p class="sub">选择要替换的可联系人选（最多 3 人）</p>
         <div class="sheet-body" id="replace-body"></div>
       </div>
     </div>
@@ -2366,7 +3253,7 @@
   </div>
 
   <script>
-    const LEVELS = ["一级护理员", "二级护理员", "三级护理员", "四级护理员", "五级护理员"];
+    const LEVELS = ["一级护工", "二级护工", "三级护工", "四级护工", "五级护工"];
     const CITY_HOT = ["上海市", "北京市", "南京市", "深圳市", "广州市", "济南市", "武汉市", "成都市"];
     const CITY_ALPHA = {
       A: ["阿拉善盟", "鞍山市", "安庆市", "安阳市", "阿坝藏族羌族自治州", "阿克苏地区", "阿勒泰地区", "阿拉尔市"]
@@ -2374,7 +3261,7 @@
     const CITIES = [...CITY_HOT, ...Object.values(CITY_ALPHA).flat()];
     const VERIFY_INFO = {
       "健康证": "由平台核验护理人员提交的有效健康证明材料。",
-      "护理员证": "由平台核验护理员相关资格证明。",
+      "护工证": "由平台核验护工相关资格证明。",
       "执业护士资格": "由平台核验相关执业资格材料。"
     };
     const CERTS = {
@@ -2383,8 +3270,8 @@
         validFrom: "2025-03-12", validTo: "2026-03-11",
         org: "上海市黄浦区疾控中心"
       },
-      "护理员证": { holder: "张敏", no: "护理员证 3101****2288", issue: "2023-06-18", org: "上海市人社局" },
-      "养老护理员证": { holder: "张敏", no: "护员证 3101****4412", issue: "2023-08-01", org: "上海市人社局" },
+      "护工证": { holder: "张敏", no: "护工证 3101****2288", issue: "2023-06-18", org: "上海市人社局" },
+      "养老护工证": { holder: "张敏", no: "护员证 3101****4412", issue: "2023-08-01", org: "上海市人社局" },
       "急救证": { holder: "张敏", no: "红会急救 2024****0933", issue: "2024-11-20", org: "上海市红十字会" }
     };
 
@@ -2434,7 +3321,12 @@
       }
     };
 
+    const NO_DISEASE = "无病症";
+    function isNoDisease(v) {
+      return v === NO_DISEASE;
+    }
     function skillShort(name) {
+      if (isNoDisease(name)) return NO_DISEASE;
       return (name || "").replace(/行动不便\//g, "").slice(0, 8);
     }
     function skillList() {
@@ -2442,10 +3334,33 @@
       const arr = Array.isArray(raw) ? raw : (raw && raw !== "不限" ? [raw] : []);
       return arr.filter((s) => s && s !== "不限");
     }
+    /** 真正按病症硬筛的值（「无病症」只算已选，不卡名单） */
+    function diseaseSkills() {
+      return skillList().filter((s) => !isNoDisease(s));
+    }
+    function hasSkillChoice() {
+      return skillList().length > 0;
+    }
+    function normalizeSkillPicks(list) {
+      const cleaned = (list || []).filter((s) => s && s !== "不限");
+      if (cleaned.includes(NO_DISEASE)) return [NO_DISEASE];
+      return cleaned;
+    }
     function hasHealthCert(p) {
       return (p.verify || []).includes("健康证");
     }
     const CERT_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 4h8a2 2 0 0 1 2 2v14l-3-1.5L12 21l-3-1.5L6 20V6a2 2 0 0 1 2-2z"/><path d="M9 9h6M9 13h6"/></svg>`;
+    /** 护工相关资质（与「技能升级中」互斥） */
+    function hasNurseCert(p) {
+      return (p?.verify || []).some((v) =>
+        v === "护工证" || v === "养老护工证" || String(v).includes("护工证")
+      );
+    }
+    /** 无护工证、在本公司培训中；有证则强制不展示 */
+    function isSkillUpgrading(p) {
+      if (!p || !p.skillUpgrading) return false;
+      return !hasNurseCert(p);
+    }
     function certMarkHTML(p) {
       if (!hasHealthCert(p)) return "";
       return `<span class="cert-mark">${CERT_ICON}健康证</span>`;
@@ -2463,7 +3378,8 @@
       const list = skillList();
       if (!list.length) return "";
       if (list.length === 1) return list[0];
-      return list.map(skillShort).join("、");
+      if (list.every(isNoDisease)) return NO_DISEASE;
+      return list.filter((s) => !isNoDisease(s)).map(skillShort).join("、");
     }
     function expsFromDiseases(diseases) {
       const out = [], seen = new Set();
@@ -2524,7 +3440,7 @@
     function isFirstPersona() { return persona === "first"; }
     function isExpandPersona() { return persona === "expand"; }
     function isNoStaffPersona() { return persona === "no-staff"; }
-    /** 找人池：全平台无人入驻时为空（模拟无服务人员购套餐） */
+    /** 找人池：全平台无人入驻时为空（模拟无护工购套餐） */
     function poolPeople() { return isNoStaffPersona() ? [] : people; }
     function relatedCareHits(p, diseases) {
       if (!diseases || !diseases.length) return { exp: 0, skill: 0 };
@@ -2583,7 +3499,7 @@
       return `根据你关注的${names}优先推荐`;
     }
     function homeFirstTip() {
-      return "附近口碑较好的认证护理员，可先了解再沟通";
+      return "同城口碑较好的认证护工，可先了解再沟通";
     }
     function homeFirstExpTags(p) {
       const profile = careProfile(p);
@@ -2599,13 +3515,13 @@
       const city = cityShort(p.city || "");
       return `${p.gender} · ${p.age}岁 · 从业${p.years}年${city ? ` · ${city}` : ""}`;
     }
-    /** 备选 / 已联系 / 替换：联系状态；暂不可联系优先；已采用优先于已拨打 */
+    /** 收藏 / 已联系 / 替换：联系状态；暂不可联系优先；已采用优先于已拨打 */
     function mineStatusHTML(id) {
       if (isUnavailable(id)) return `<span class="tag st-unavailable">暂不可联系</span>`;
       const st = contactStatus(id);
       return st ? `<span class="tag ${st.cls}">${st.text}</span>` : "";
     }
-    /** 备选 / 已联系 / 替换抽屉卡片主信息（无健康证、无性别年龄城市） */
+    /** 收藏 / 已联系 / 替换抽屉卡片主信息（无健康证、无性别年龄城市） */
     function mineCardMainHTML(p, id) {
       return `
         ${avatarHTML(p, "sm")}
@@ -2616,7 +3532,7 @@
           </div>
           <div class="card-tags">${cardCareTagsHTML(p)}</div>
         </div>
-        ${priceColHTML(p)}`;
+        ${quotedPrice(p) == null ? expandPriceHTML(p) : priceColHTML(p)}`;
     }
     function homeFirstCardHTML(p) {
       return `
@@ -2627,7 +3543,7 @@
             <div class="tags">${homeFirstExpTags(p)}</div>
             <div class="meta">${cardMetaLine(p)}</div>
           </div>
-          <div class="prc"><div class="n">¥${p.monthly}</div><div class="u">/月 参考价</div></div>
+          ${homeRecPriceHTML(p)}
         </button>`;
     }
     function homeReturningCardHTML(p) {
@@ -2642,14 +3558,18 @@
             <div class="tags">${homeRecTags(p)}</div>
             <div class="meta">${cardMetaLine(p)}</div>
           </div>
-          <div class="prc"><div class="n">¥${p.monthly}</div><div class="u">/月 参考价</div></div>
+          ${homeRecPriceHTML(p)}
         </button>`;
+    }
+    /** 首页同城推荐价不跟筛选：固定日间按天价 */
+    function homeRecPriceHTML(p) {
+      return `<div class="prc"><div class="n">¥${mapDayPrice(p)}</div><div class="u">/天 参考价</div></div>`;
     }
     function homeRecommendList(city) {
       const first = isFirstPersona();
       const hist = first ? [] : recentSkills;
       const region = city || quick.city;
-      // 首页推荐只限指定城市；病症/预算留给「查看人选」
+      // 首页推荐只限城市。聘用方式、场所、时段、病症、预算都不参与
       const pool = poolPeople().filter((p) => matchRegion(p, region));
       const useRelated = hist.length > 0 && poolHasRelatedHit(pool, hist);
       const relatedHit = (p) => {
@@ -2699,6 +3619,7 @@
       return { exp, skills };
     }
     const CARE_NEEDS = [
+      NO_DISEASE,
       "行动不便/中风/帕金森",
       "老年痴呆",
       "骨科/骨折术后",
@@ -2708,72 +3629,87 @@
       "癌症／肿瘤"
     ];
     const peopleSeed = [
-      { id:1, alias:"张敏", gender:"女", level:"四级护理员", age:48, years:12,
+      { id:1, alias:"张敏", gender:"女", level:"四级护工", age:48, years:12,
         skills:["行动不便/中风/帕金森","骨科/骨折术后","长期卧床"], education:"高中/中专", languages:["普通话","上海话"],
         intro:"做过多年中风与术后康复护理，做事细心，能配合家属作息。希望用专业和耐心照顾好老人。",
         city:"上海市", district:"黄浦区", area:"上海市黄浦区",
-        verify:["健康证","护理员证"], monthly:8800, avatar:"张", realName:"张敏",
+        verify:["健康证","护工证"], monthly:8800, avatar:"张", realName:"张敏",
         phone:"13812346621", vip:3999, locked:false, hasVideo:true },
-      { id:2, alias:"李芳", gender:"女", level:"三级护理员", age:42, years:8,
+      { id:2, alias:"李芳", gender:"女", level:"三级护工", age:42, years:8,
         skills:["骨科/骨折术后","使用轮椅"], education:"大专", languages:["普通话","英语"],
         intro:"骨折术后护理经验较多，会协助简单康复训练，沟通耐心。",
         city:"上海市", district:"徐汇区", area:"上海市徐汇区",
-        verify:["健康证"], monthly:7200, avatar:"李", realName:"李芳",
+        verify:["健康证"], skillUpgrading:true, monthly:7200, avatar:"李", realName:"李芳",
         phone:"13956781234", vip:3999, locked:false, hasVideo:true },
-      { id:3, alias:"王建国", gender:"男", level:"二级护理员", age:35, years:4,
+      { id:3, alias:"王建国", gender:"男", level:"二级护工", age:35, years:4,
         skills:["长期卧床","大小便失禁"], education:"高中/中专", languages:["普通话"],
         intro:"体力较好，适合长期卧床老人的搬动与日常护理，态度踏实。",
         city:"上海市", district:"浦东新区", area:"上海市浦东新区",
-        verify:["健康证","护理员证"], monthly:5800, avatar:"王", realName:"王建国",
+        verify:["健康证","护工证"], monthly:5800, avatar:"王", realName:"王建国",
         phone:"13711112222", vip:999, locked:false },
-      { id:4, alias:"陈晓燕", gender:"女", level:"五级护理员", age:39, years:10,
+      { id:4, alias:"陈晓燕", gender:"女", level:"五级护工", age:39, years:10,
         skills:["癌症／肿瘤","骨科/骨折术后","行动不便/中风/帕金森"], education:"大专", languages:["普通话","上海话","英语"],
         intro:"肿瘤陪护与术后照护经验丰富，能用普通话和简单英语沟通，方便家属远程了解情况。",
         city:"上海市", district:"静安区", area:"上海市静安区",
-        verify:["健康证","护理员证"], monthly:9800, avatar:"陈", realName:"陈晓燕",
+        verify:["健康证","护工证"], monthly:9800, avatar:"陈", realName:"陈晓燕",
         phone:"13688889999", vip:3999, locked:false, hasVideo:true },
-      { id:5, alias:"赵丽", gender:"女", level:"一级护理员", age:52, years:6,
+      { id:5, alias:"赵丽", gender:"女", level:"一级护工", age:52, years:6,
         skills:["老年痴呆"], education:"初中", languages:["普通话","苏州话"],
         intro:"照顾认知症老人细心周到，会说苏州话，本地老人更容易亲近。",
         city:"上海市", district:"黄浦区", area:"上海市黄浦区",
-        verify:["健康证"], monthly:5200, avatar:"赵", realName:"赵丽",
+        verify:["健康证"], skillUpgrading:true, monthly:5200, avatar:"赵", realName:"赵丽",
         phone:"13566667777", vip:999, locked:false },
-      { id:6, alias:"孙伟", gender:"男", level:"三级护理员", age:38, years:7,
+      { id:6, alias:"孙伟", gender:"男", level:"三级护工", age:38, years:7,
         skills:["行动不便/中风/帕金森","骨科/骨折术后"], education:"高中/中专", languages:["普通话","上海话"],
         intro:"中风与骨折护理都做过，作息规律，能接受住家沟通。",
         city:"上海市", district:"浦东新区", area:"上海市浦东新区",
-        verify:["健康证","护理员证"], monthly:7600, avatar:"孙", realName:"孙伟",
+        verify:["健康证","护工证"], monthly:7600, avatar:"孙", realName:"孙伟",
         phone:"15833334444", vip:999, locked:false },
-      { id:7, alias:"周敏", gender:"女", level:"四级护理员", age:46, years:11,
+      { id:7, alias:"周敏", gender:"女", level:"四级护工", age:46, years:11,
         skills:["行动不便/中风/帕金森","老年痴呆"], education:"高中/中专", languages:["普通话","上海话"],
         intro:"长期做中风与认知症照护，熟悉翻身拍背等日常护理，性格温和。",
         city:"上海市", district:"长宁区", area:"上海市长宁区",
-        verify:["健康证","护理员证"], monthly:7500, avatar:"周", realName:"周敏",
+        verify:["健康证","护工证"], monthly:7500, avatar:"周", realName:"周敏",
         phone:"13122223333", vip:3999, locked:false },
-      { id:8, alias:"吴倩", gender:"女", level:"三级护理员", age:40, years:7,
+      { id:8, alias:"吴倩", gender:"女", level:"三级护工", age:40, years:7,
         skills:["骨科/骨折术后","使用轮椅"], education:"大专", languages:["普通话"],
         intro:"术后康复护理细致，会提醒用药与活动注意事项。",
         city:"上海市", district:"杨浦区", area:"上海市杨浦区",
-        verify:["健康证"], monthly:6800, avatar:"吴", realName:"吴倩",
+        verify:["健康证"], skillUpgrading:true, monthly:6800, avatar:"吴", realName:"吴倩",
         phone:"13244445555", vip:999, locked:false },
-      { id:9, alias:"郑强", gender:"男", level:"二级护理员", age:36, years:5,
+      { id:9, alias:"郑强", gender:"男", level:"二级护工", age:36, years:5,
         skills:["长期卧床","使用轮椅"], education:"高中/中专", languages:["普通话"],
         intro:"负责长期卧床与轮椅照护，力气足，做事干脆。",
         city:"上海市", district:"闵行区", area:"上海市闵行区",
-        verify:["健康证","护理员证"], monthly:6200, avatar:"郑", realName:"郑强",
+        verify:["健康证","护工证"], monthly:6200, avatar:"郑", realName:"郑强",
         phone:"13377778888", vip:999, locked:false },
-      { id:10, alias:"冯静", gender:"女", level:"四级护理员", age:45, years:9,
+      { id:10, alias:"冯静", gender:"女", level:"四级护工", age:45, years:9,
         skills:["癌症／肿瘤","大小便失禁"], education:"本科", languages:["普通话","英语"],
         intro:"有医院陪护与居家照护经验，表达清楚，方便家属远程沟通。",
         city:"上海市", district:"虹口区", area:"上海市虹口区",
-        verify:["健康证","护理员证"], monthly:8200, avatar:"冯", realName:"冯静",
+        verify:["健康证","护工证"], monthly:8200, avatar:"冯", realName:"冯静",
         phone:"13455556666", vip:3999, locked:false, hasVideo:true }
     ];
 
     // 演示分页：上海默认池 ≈ 5 个 3999 + 约 20 个其他 → 第 1 页前 5 为优选，后 5 补齐；第 2、3 页为其他会员
     
+    const PLACE_OPTS = ["居家", "医院", "养老院"];
+    /** 服务场所可多选；兼容旧字段 place 单值 */
+    function personPlaces(p) {
+      if (!p) return [];
+      if (Array.isArray(p.places) && p.places.length) {
+        return p.places.filter(Boolean);
+      }
+      if (p.place) return [p.place];
+      return [];
+    }
+    function placesLabel(p, empty = "未填") {
+      const list = personPlaces(p);
+      return list.length ? list.join("、") : empty;
+    }
     peopleSeed.forEach((p, i) => {
       if (p.height == null) p.height = 155 + ((i * 3) % 24);
+      if (!p.places && !p.place) p.places = [PLACE_OPTS[i % PLACE_OPTS.length]];
     });
 
     const peopleExtra = (() => {
@@ -2786,10 +3722,21 @@
         { realName:"潘倩", gender:"女" }, { realName:"杜梅", gender:"女" }, { realName:"戴伟", gender:"男" },
         { realName:"夏雨", gender:"女" }, { realName:"钟萍", gender:"女" }
       ];
-      const dists = ["黄浦区","徐汇区","浦东新区","静安区","长宁区","杨浦区","闵行区","虹口区","普陀区","宝山区"];
+      const cityDists = {
+        "上海市": ["黄浦区","徐汇区","浦东新区","静安区","长宁区","杨浦区","闵行区","虹口区","普陀区","宝山区"],
+        "北京市": ["东城区","西城区","朝阳区","海淀区","丰台区","石景山区","通州区","昌平区","大兴区","顺义区"],
+        "南京市": ["玄武区","秦淮区","建邺区","鼓楼区","栖霞区","雨花台区","江宁区","浦口区"],
+        "深圳市": ["罗湖区","福田区","南山区","宝安区","龙岗区","龙华区","盐田区","坪山区"],
+        "广州市": ["越秀区","荔湾区","海珠区","天河区","白云区","黄埔区","番禺区","南沙区"],
+        "济南市": ["历下区","市中区","槐荫区","天桥区","历城区","长清区"],
+        "武汉市": ["江岸区","江汉区","硚口区","汉阳区","武昌区","青山区","洪山区"],
+        "成都市": ["锦江区","青羊区","金牛区","武侯区","成华区","龙泉驿区","双流区","郫都区"]
+      };
       const skillsPool = [["行动不便/中风/帕金森"],["骨科/骨折术后","使用轮椅"],["长期卧床"],["癌症／肿瘤"],["老年痴呆","大小便失禁"],["行动不便/中风/帕金森","骨科/骨折术后"]];
       return names.map((n, i) => {
         const id = 11 + i;
+        const city = CITY_HOT[i % CITY_HOT.length];
+        const dists = cityDists[city] || cityDists["上海市"];
         const dist = dists[i % dists.length];
         const level = LEVELS[i % LEVELS.length];
         return {
@@ -2799,8 +3746,10 @@
           education: EDU_OPTS[i % EDU_OPTS.length],
           languages: LANG_POOL[i % LANG_POOL.length],
           intro: `从事照护 ${3 + (i % 10)} 年，认真负责，可根据家属需求沟通照护安排。`,
-          city: CITY_HOT[i % CITY_HOT.length], district: dist, area: `${CITY_HOT[i % CITY_HOT.length]}${dist}`,
-          verify: i % 3 === 0 ? ["健康证", "护理员证"] : ["健康证"],
+          city, district: dist, area: `${city}${dist}`,
+          verify: i % 3 === 0 ? ["健康证", "护工证"] : ["健康证"],
+          /* 无护工证、在公司培训的人选：详情展示「技能升级中」 */
+          skillUpgrading: i % 3 !== 0 && i % 2 === 0,
           monthly: 5000 + (i % 10) * 400,
           avatar: n.realName[0],
           phone: `139${String(10000000 + i * 111).slice(0, 8)}`,
@@ -2811,13 +3760,70 @@
     })();
 
     const people = [...peopleSeed, ...peopleExtra];
+    // 数据层互斥：有护工证则去掉技能升级中；升级中则去掉护工相关证
+    people.forEach((p) => {
+      const hasNurse = (p.verify || []).some((v) =>
+        v === "护工证" || v === "养老护工证" || String(v).includes("护工证")
+      );
+      if (hasNurse) {
+        p.skillUpgrading = false;
+      } else if (p.skillUpgrading) {
+        p.verify = (p.verify || []).filter((v) =>
+          !(v === "护工证" || v === "养老护工证" || String(v).includes("护工证"))
+        );
+      }
+    });
 
     const AVATARS = { f: ["assets/avatar-f1.jpg", "assets/avatar-f2.jpg"], m: ["assets/avatar-m1.jpg"] };
     people.forEach((p, i) => {
       const pool = p.gender === "男" ? AVATARS.m : AVATARS.f;
       p.photo = pool[i % pool.length];
+      // 服务端按天报价，且按服务时段维护三档；按月 = 对应天价 × 26
+      const base = p.daily != null
+        ? p.daily
+        : Math.max(50, Math.round((p.monthly || 0) / 26 / 10) * 10);
+      if (p.dailyDay == null) p.dailyDay = base;
+      if (p.dailyNight == null) {
+        p.dailyNight = Math.max(base + 30, Math.round(base * (1.18 + (i % 4) * 0.04) / 10) * 10);
+      }
+      if (p.dailyFull == null) {
+        p.dailyFull = Math.max(p.dailyNight + 40, Math.round(base * (1.5 + (i % 5) * 0.05) / 10) * 10);
+      }
+      p.daily = p.dailyDay;
+      p.monthly = p.dailyDay * 26;
+      // 服务场所可多个（演示：约 3/4 的人多场所）
+      if (!p.places || !p.places.length) {
+        p.places = p.place ? [p.place] : [PLACE_OPTS[i % PLACE_OPTS.length]];
+      }
+      if (i % 4 === 0) p.places = ["居家", "医院"];
+      else if (i % 4 === 1) p.places = ["居家", "医院", "养老院"];
+      else if (i % 4 === 2) p.places = ["医院", "养老院"];
+      p.places = [...new Set(p.places)];
+      p.place = p.places[0]; // 兼容旧单值读取
+      // 供给能力：可按天接 / 可包月接（可同时具备）
+      if (p.canDay == null) p.canDay = i % 5 !== 1;
+      if (p.canMonth == null) p.canMonth = i % 5 !== 2;
+      if (!p.canDay && !p.canMonth) p.canMonth = true;
+      // 陪护报价开关（三档；洗护本期不做）
+      if (!p.roles) {
+        if (i % 9 === 0) p.roles = ["护士"];
+        else if (i % 6 === 0) p.roles = ["护工", "护士"];
+        else p.roles = ["护工"];
+      }
+      p.careOn = p.careOn || {
+        "日间": i % 7 !== 1,
+        "夜间": i % 5 !== 2,
+        "全天": i % 4 !== 3
+      };
+      if (p.washOnce == null) p.washOnce = Math.max(80, Math.round(p.dailyDay * 0.45 / 10) * 10);
+      if (p.washSeven == null) p.washSeven = Math.max(p.washOnce * 5, Math.round(p.washOnce * 5.5 / 10) * 10);
+      p.washOn = p.washOn || {
+        "1次": i % 8 !== 3,
+        "7次": i % 5 !== 1
+      };
+      if (!p.washOn["1次"] && !p.washOn["7次"]) p.washOn["1次"] = true;
     });
-    // 演示热度：备选数 / 被采用数（服务人员端可见备选热度）
+    // 演示热度：收藏数 / 被采用数（护工端可见收藏热度）
     const HOT_DEMO = {
       1: { favCount: 48, adoptCount: 12 },
       2: { favCount: 36, adoptCount: 9 },
@@ -2832,37 +3838,93 @@
     });
 
     let currentId = 1, sortMode = "comp", priceDir = "desc";
+    let mapSelectedId = null;
+    let mapFocusDistrict = null; // 地图点选的区名（全称，如「黄浦区」）
+    let homeMapPeopleCache = []; // 当前地图池（含补点）
+    let homeBrowseTab = "list"; // list | map（首页）
+    let homeMapDisplayCity = null; // 地图实际展示的城市（同城无人降级上海时为上海市）
+    let homeMapZoom = 1;
+    let homeMapPan = { x: 0, y: 0 };
+    let homeMapCleanup = null;
     let returningFilterApplied = false; // false=首页；true=列表页
     let persona = "returning"; // returning=非初次 | first=初次（仅首页推荐不同）
     // 演示：最近关注过的病症（最多 3 个，新在前；非初次首页标绿与排序用）
     const RECENT_SKILL_MAX = 3;
     let recentSkills = ["行动不便/中风/帕金森", "长期卧床", "骨科/骨折术后"];
     function rememberSkill(skill) {
-      if (!skill || skill === "不限") return;
+      if (!skill || skill === "不限" || isNoDisease(skill)) return;
       recentSkills = [skill, ...recentSkills.filter((s) => s !== skill)].slice(0, RECENT_SKILL_MAX);
     }
     const PREV_ADOPTED_ID = 1;
     let matchMode = false, mineMode = false;
     let mineTab = "fav"; // fav | contact
     let mineFilter = "all"; // all | called | adopted
-    // 右端 20000 表示「不限」：区间从 0 覆盖到任意更高报价
-    const PRICE_LO = 0, PRICE_HI = 20000, PRICE_STEP = 500;
+    // 计价：服务端给按天价；按月 = 天价 × 26。右端 hi 表示「不限」
+    const PRICE_BY_UNIT = {
+      day: {
+        lo: 0, hi: 800, step: 50,
+        presets: [
+          { lo: 0, hi: 250, label: "250以下" },
+          { lo: 250, hi: 350, label: "250–350" },
+          { lo: 350, hi: 450, label: "350–450" },
+          { lo: 450, hi: 550, label: "450–550" },
+          { lo: 500, hi: 800, label: "500以上" },
+          { lo: 0, hi: 800, label: "不限" }
+        ]
+      },
+      month: {
+        // 与按天档一一对应：天价 ×26（参考价按月口径）
+        lo: 0, hi: 20800, step: 100,
+        presets: [
+          { lo: 0, hi: 6500, label: "6500以下" },
+          { lo: 6500, hi: 9100, label: "6500–9100" },
+          { lo: 9100, hi: 11700, label: "9100–11700" },
+          { lo: 11700, hi: 14300, label: "11700–14300" },
+          { lo: 13000, hi: 20800, label: "13000以上" },
+          { lo: 0, hi: 20800, label: "不限" }
+        ]
+      },
+      wash: {
+        lo: 0, hi: 2000, step: 50,
+        presets: [
+          { lo: 0, hi: 150, label: "150以下" },
+          { lo: 150, hi: 300, label: "150–300" },
+          { lo: 300, hi: 500, label: "300–500" },
+          { lo: 500, hi: 800, label: "500–800" },
+          { lo: 800, hi: 2000, label: "800以上" },
+          { lo: 0, hi: 2000, label: "不限" }
+        ]
+      }
+    };
+    let priceUnit = "day"; // day | month —— 看价/预算单位
+    let hireMode = "按天"; // 按天 | 按月 —— 聘用方式（筛可接能力）
+    let PRICE_LO = PRICE_BY_UNIT.day.lo;
+    let PRICE_HI = PRICE_BY_UNIT.day.hi;
+    let PRICE_STEP = PRICE_BY_UNIT.day.step;
     const SHORTLIST_MAX = 3;
     let quick = {
       cert: "不限", gender: "不限", skill: [],
       priceMin: PRICE_LO, priceMax: PRICE_HI,
       city: "上海市", district: "不限"
     };
-    let more = { age: "不限", height: "不限" };
+    let more = { age: "不限", height: "不限", place: "不限", serviceTime: "日间", washTier: "1次" };
+    /* 本期仅 banner 直进护工直聘；无角色/板块方案流、无上门洗护 */
+    const schemeMode = false;
+    function isWashTemplate() { return false; }
+    function isCareTemplate() { return true; }
     // 非初次：记住上次筛选，进入首页时回填
     let savedReturningFilter = {
       skill: ["行动不便/中风/帕金森", "长期卧床"],
-      priceMin: 6000,
-      priceMax: 10000,
+      priceMin: 250,
+      priceMax: 400,
+      priceUnit: "day",
+      hireMode: "按天",
       cert: "不限",
       gender: "不限",
       age: "不限",
       height: "不限",
+      place: "不限",
+      serviceTime: "日间",
       city: "上海市"
     };
     function snapshotReturningFilter() {
@@ -2870,24 +3932,42 @@
         skill: [...skillList()],
         priceMin: quick.priceMin,
         priceMax: quick.priceMax,
+        priceUnit,
+        hireMode,
         cert: quick.cert,
         gender: quick.gender,
         age: more.age,
         height: more.height,
+        place: more.place,
+        serviceTime: more.serviceTime,
         city: quick.city
       };
     }
     function restoreReturningFilter() {
       const s = savedReturningFilter || {};
-      quick.skill = Array.isArray(s.skill) ? [...s.skill] : [];
-      quick.priceMin = s.priceMin != null ? s.priceMin : PRICE_LO;
-      quick.priceMax = s.priceMax != null ? s.priceMax : PRICE_HI;
+      const mode = s.hireMode === "按月" ? "按月" : "按天";
+      setHireMode(mode, { convertFilter: false, resetFilter: false, silent: true });
+      quick.skill = normalizeSkillPicks(Array.isArray(s.skill) ? s.skill : []);
+      const restored = clampPricePair(
+        s.priceMin != null ? s.priceMin : PRICE_LO,
+        s.priceMax != null ? s.priceMax : PRICE_HI
+      );
+      quick.priceMin = restored.min;
+      quick.priceMax = restored.max;
+      draftPrice = { ...restored };
       quick.cert = s.cert || "不限";
       quick.gender = s.gender || "不限";
       quick.city = s.city || "上海市";
       more.age = s.age || "不限";
       more.height = s.height || "不限";
+      more.place = s.place || "不限";
+      more.serviceTime = s.serviceTime === "夜间" || s.serviceTime === "全天" || s.serviceTime === "日间+夜间"
+        ? (s.serviceTime === "日间+夜间" ? "全天" : s.serviceTime)
+        : "日间";
       quick.skill.forEach(rememberSkill);
+      syncHireTabs();
+      syncPlaceTabs();
+      syncServiceTimeTabs();
     }
     function clearHomeFilters() {
       quick.skill = [];
@@ -2897,18 +3977,28 @@
       quick.gender = "不限";
       more.age = "不限";
       more.height = "不限";
+      more.place = "不限";
+      more.serviceTime = "日间";
+      more.washTier = "1次";
+      setHireMode("按天", { convertFilter: false, silent: true });
     }
     function clearHomeHeavyOnly() {
-      // 首页重置：只清当页病症 + 预算
+      // 首页重置：聘用方式回按天 + 清服务场所/时段回日间 + 病症/预算
       quick.skill = [];
       quick.priceMin = PRICE_LO;
       quick.priceMax = PRICE_HI;
+      more.place = "不限";
+      more.serviceTime = "日间";
+      more.washTier = "1次";
+      setHireMode("按天", { convertFilter: false, silent: true });
+      syncPlaceTabs();
+      syncServiceTimeTabs();
     }
     // 外扩演示：不设病症/预算，用性别+年龄+健康证压出很少/0 命中
     function applyExpandDemoFilters() {
       clearHomeFilters();
       quick.gender = "男";
-      more.age = "55以上";
+      more.age = "59以上";
       quick.cert = "持有";
     }
     let draftPrice = { min: PRICE_LO, max: PRICE_HI };
@@ -2926,7 +4016,7 @@
      * 演示：后台可售通话套餐
      * 展示：名称、价格、权益全量、规则跟卡
      * 排序：加入倒序（createdAt 新→旧）；默认勾选第 1
-     * 不展示：服务人员类型、套餐类型、可购买时间
+     * 不展示：护工类型、套餐类型、可购买时间
      */
     const CALL_PACKS_RAW = [
       {
@@ -2948,7 +4038,7 @@
         id: "pk_std",
         name: "电话沟通包",
         times: 3,
-        price: 3.99,
+        price: 0.99,
         validDays: 90,
         createdAt: 2,
         benefits: [
@@ -2956,7 +4046,7 @@
           { name: "有效期", content: "90 天有效" },
           { name: "同人复拨", content: "同人复拨不扣次" },
         ],
-        rule: "同一护理员首次拨打扣 1 次。未接通可再拨；多次未接通可联系客服补偿。",
+        rule: "同一护工首次拨打扣 1 次。未接通可再拨；多次未接通可联系客服补偿。",
         payMethod: "微信支付",
       },
       {
@@ -3029,10 +4119,10 @@
       1: Date.now(),
       2: Date.now() - 60 * 1000,
     }; // 演示：张敏、李芳已拨打；张敏同时失效，已联系里可见置灰
-    let shortlist = [1]; // 演示：张敏在备选且失效，可看置灰
+    let shortlist = [1, 2, 4]; // 演示：3 人收藏对比；张敏失效置灰
     let pendingReplaceId = null;
     let adoptedIds = {}; // 默认无人已采用，便于演示拨打后「沟通得如何？」；已采用过的人再拨不弹（见 startCall）
-    let unavailableIds = { 1: true }; // 演示：张敏下架/失效，备选和已联系都置灰，已联系可删
+    let unavailableIds = { 1: true }; // 演示：张敏下架/失效，收藏和已联系都置灰，已联系可删
     let dismissedContactIds = {}; // 已联系里手动清掉的失效记录（不取消采用）
     let pendingCallId = null;
     const TRASH_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4l1-2zm1 6h2v9h-2V9zm4 0h2v9h-2V9zM7 9h2v9H7V9zm-1 12h12a1 1 0 0 0 1-1V7H5v13a1 1 0 0 0 1 1z"/></svg>`;
@@ -3041,18 +4131,18 @@
       list: { title: "人员列表", id: "P01",
         html: `<dt>首页</dt><dd>重筛选仅病症/预算；未下单下方地图，已下单下方推荐。</dd>
           <dt>结果</dt><dd>点「查看人选」后改为轻量吸顶筛选（病症/预算/更多）+ 列表，筛选占比收小。</dd>` },
-      help: { title: "帮我找护理员", id: "P01b",
-        html: `<dt>入口</dt><dd>列表「帮我找护理员」；病症、预算必填，可再选更看重哪一点。定位仅到市。</dd>` },
+      help: { title: "帮我找护工", id: "P01b",
+        html: `<dt>入口</dt><dd>列表「帮我找护工」；病症、预算必填，可再选更看重哪一点。定位仅到市。</dd>` },
       match: { title: "推荐结果", id: "P01c",
         html: `<dt>推荐列表</dt><dd>硬过滤后按偏好排序，全量分页；顶部轻筛选吸顶同步条件。</dd>` },
       mine: { title: "我的", id: "P01d",
-        html: `<dt>入口</dt><dd>列表右下角悬浮球「备选」；内分备选 / 已联系。</dd>
-          <dt>备选</dt><dd>最多 3 人；移出备选 / 详情 / 拨打电话。</dd>
+        html: `<dt>入口</dt><dd>列表右下角悬浮球「收藏」；内分收藏 / 已联系。</dd>
+          <dt>收藏</dt><dd>可联系最多 3 人；可联系≥2 人顶部一句结论并排对比，暂不可联系不占列、不占名额；移出收藏 / 详情 / 拨打电话。</dd>
           <dt>已联系</dt><dd>已拨打或已采用；详情 / 采用 / 再拨打；可筛全部/已拨打/已采用。</dd>
-          <dt>通话包</dt><dd>订单在小程序「我的订单」查看；包月「我的」内不放购买记录入口。</dd>` },
+          <dt>通话包</dt><dd>订单在小程序「我的订单」查看；护工直聘「我的」内不放购买记录入口。</dd>` },
       detail: { title: "人员详情", id: "P02",
         html: `<dt>拨打</dt><dd>无次数时底部抽屉购买；已拨打可再次拨打不扣次。</dd>
-          <dt>采用</dt><dd>已拨打后可标记；可多人；采用后对他人隐藏，护理员可 24h 后解锁，最长 30 天。</dd>` },
+          <dt>采用</dt><dd>已拨打后可标记；可多人；采用后对他人隐藏，护工可 24h 后解锁，最长 30 天。</dd>` },
     };
 
     function $(id) { return document.getElementById(id); }
@@ -3082,10 +4172,83 @@
       }).join("");
       return tags || `<span class="ctag">病症未标注</span>`;
     }
+    /** 当前服务时段对应的按天价（人员维护三档：日间/夜间/全天） */
+    function slotOwnDaily(p, time = more.serviceTime) {
+      if (!p) return null;
+      const n = time === "夜间" ? p.dailyNight : time === "全天" ? p.dailyFull : p.dailyDay;
+      if (n == null || n <= 0) return null;
+      return n;
+    }
+    function listSortPrice(p) {
+      const n = slotOwnDaily(p);
+      if (n == null) return null;
+      return priceUnit === "day" ? n : n * 26;
+    }
+    /** 不接当前聘用方式时不出金额，避免「不可按天」旁边再写按天价。只缺时段、且这一档填过天价，仍出这个数。 */
+    function shownPrice(p) {
+      const hireOk = hireMode === "按月" ? !!p.canMonth : !!p.canDay;
+      if (!hireOk) return null;
+      return listSortPrice(p);
+    }
+    function dailyPrice(p, time = more.serviceTime) {
+      if (!p) return 0;
+      if (time === "夜间") return p.dailyNight ?? p.dailyDay ?? p.daily ?? 0;
+      if (time === "全天") return p.dailyFull ?? p.dailyDay ?? p.daily ?? 0;
+      return p.dailyDay ?? p.daily ?? Math.max(1, Math.round((p.monthly || 0) / 26));
+    }
+    function washPrice(p, tier = more.washTier) {
+      if (!p) return 0;
+      return tier === "7次" ? (p.washSeven || 0) : (p.washOnce || 0);
+    }
+    function priceOf(p, time = more.serviceTime) {
+      if (isWashTemplate()) return washPrice(p);
+      const d = dailyPrice(p, time);
+      return priceUnit === "day" ? d : d * 26;
+    }
+    function timePriceRowsHTML(p) {
+      if (isWashTemplate()) {
+        const cur = more.washTier;
+        const cells = ["1次", "7次"].map((t) => {
+          const on = t === cur ? " on" : "";
+          const n = washPrice(p, t);
+          const open = p.washOn?.[t] !== false;
+          return `<div class="hero-price-cell${on}${open ? "" : " off"}">
+            <div class="tp-k">${t}</div>
+            <div class="tp-v">${open ? `¥${n}` : "不接"}</div>
+            <div class="tp-u">${open ? "/次" : ""}</div>
+          </div>`;
+        }).join("");
+        return `<div class="hero-price-group"><div class="hero-prices">${cells}</div></div>`;
+      }
+      const group = (mode) => {
+        const month = mode === "按月";
+        if (month ? !p.canMonth : !p.canDay) return "";
+        const cells = ["日间", "夜间", "全天"].filter((t) => p.careOn?.[t] !== false && slotOwnDaily(p, t) != null);
+        if (!cells.length) return "";
+        const html = cells.map((t) => {
+          const day = slotOwnDaily(p, t);
+          const n = month ? day * 26 : day;
+          return `<div class="hero-price-cell">
+            <div class="tp-k">${t}</div>
+            <div class="tp-v">¥${n}</div>
+            <div class="tp-u">/${month ? "月" : "天"}</div>
+          </div>`;
+        }).join("");
+        return `<div class="hero-price-group"><div class="hero-price-lab">${mode}</div><div class="hero-prices">${html}</div></div>`;
+      };
+      return group("按天") + group("按月");
+    }
+    function priceUnitText() {
+      if (isWashTemplate()) return "次";
+      return priceUnit === "day" ? "天" : "月";
+    }
     function priceColHTML(p) {
+      if (quotedPrice(p) == null) {
+        return `<div class="price-col"><div class="num" style="font-size:14px;color:#c2410c">无此档</div><div class="ref">参考价</div></div>`;
+      }
       return `<div class="price-col">
-        <div class="num">¥${p.monthly}</div>
-        <div class="unit">/月</div>
+        <div class="num">¥${priceOf(p)}</div>
+        <div class="unit">/${priceUnitText()}</div>
         <div class="ref">参考价</div>
       </div>`;
     }
@@ -3093,25 +4256,232 @@
     function hasPriceFilter() {
       return quick.priceMin > PRICE_LO || quick.priceMax < PRICE_HI;
     }
-    function priceHits(monthly, min, max) {
-      if (monthly < min) return false;
+    function priceHits(val, min, max) {
+      if (val < min) return false;
       if (max >= PRICE_HI) return true;
-      return monthly <= max;
+      return val <= max;
     }
     function priceRangeText(min, max) {
       const open = max >= PRICE_HI;
       const floor = min <= PRICE_LO;
-      if (floor && open) return "不限";
-      if (floor) return `${max}元以下`;
-      if (open) return `${min}元以上`;
-      return `${min}-${max}元`;
+      const unit = "元/" + priceUnitText();
+      const modeLab = isWashTemplate() ? "按次" : (priceUnit === "day" ? "按天" : "按月");
+      if (floor && open) return `不限（${modeLab}）`;
+      if (floor) return `${max}${unit}以下`;
+      if (open) return `${min}${unit}以上`;
+      return `${min}–${max}${unit}`;
     }
     function priceLabel() {
       if (!hasPriceFilter()) return "预算";
       const open = quick.priceMax >= PRICE_HI;
-      if (quick.priceMin <= PRICE_LO && !open) return `¥${quick.priceMax}以下`;
-      if (open) return `¥${quick.priceMin}以上`;
-      return `¥${quick.priceMin}–${quick.priceMax}`;
+      const unit = "/" + priceUnitText();
+      if (quick.priceMin <= PRICE_LO && !open) return `¥${quick.priceMax}${unit}以下`;
+      if (open) return `¥${quick.priceMin}${unit}以上`;
+      return `¥${quick.priceMin}–${quick.priceMax}${unit}`;
+    }
+    function applyPricingAxisForScheme() {
+      if (isWashTemplate()) {
+        const cfg = PRICE_BY_UNIT.wash;
+        PRICE_LO = cfg.lo;
+        PRICE_HI = cfg.hi;
+        PRICE_STEP = cfg.step;
+        quick.priceMin = PRICE_LO;
+        quick.priceMax = PRICE_HI;
+        draftPrice = { min: PRICE_LO, max: PRICE_HI };
+        applyPriceAxisToInputs();
+        rebuildPricePresets();
+        syncPriceUI();
+        return;
+      }
+      setHireMode(hireMode === "按月" ? "按月" : "按天", {
+        convertFilter: false,
+        resetFilter: true,
+        silent: true
+      });
+    }
+    function snapPrice(v, step = PRICE_STEP) {
+      return Math.round(v / step) * step;
+    }
+    function convertPriceAcrossUnits(v, fromUnit, toUnit) {
+      if (fromUnit === toUnit) return v;
+      const from = PRICE_BY_UNIT[fromUnit];
+      const to = PRICE_BY_UNIT[toUnit];
+      if (v <= from.lo) return to.lo;
+      if (v >= from.hi) return to.hi;
+      const raw = toUnit === "month" ? v * 26 : v / 26;
+      return Math.max(to.lo, Math.min(to.hi, snapPrice(raw, to.step)));
+    }
+    function rebuildPricePresets() {
+      const box = $("price-presets");
+      if (!box) return;
+      const key = isWashTemplate() ? "wash" : priceUnit;
+      box.innerHTML = PRICE_BY_UNIT[key].presets.map((p) =>
+        `<button type="button" class="opt" data-lo="${p.lo}" data-hi="${p.hi}">${p.label}</button>`
+      ).join("");
+    }
+    function hireModeLabel(mode = hireMode) {
+      return mode === "按天" ? "按天" : "按月";
+    }
+    function syncSegTabs(id, value) {
+      const box = $(id);
+      if (!box) return;
+      [...box.querySelectorAll(".seg")].forEach((b) => {
+        const on = b.dataset.v === value;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-selected", on ? "true" : "false");
+      });
+    }
+    function syncHireTabs() {
+      syncSegTabs("tab-hire-home", hireMode);
+      syncSegTabs("tab-hire-list", hireMode);
+    }
+    function syncPlaceTabs() {
+      syncSegTabs("tab-place-home", more.place);
+      syncSegTabs("tab-place-list", more.place);
+    }
+    function syncServiceTimeTabs() {
+      syncSegTabs("tab-time-home", more.serviceTime);
+      syncSegTabs("tab-time-list", more.serviceTime);
+    }
+    function setPlace(next, opts = {}) {
+      more.place = next === "居家" || next === "医院" || next === "养老院"
+        ? next
+        : "不限";
+      syncPlaceTabs();
+      if (!opts.silent) {
+        if (!isFirstPersona()) snapshotReturningFilter();
+        updateFilterUI();
+        syncHeavyFilterUI();
+        resetListPage();
+        renderCards();
+        renderHomeBelow();
+      }
+    }
+    function setServiceTime(next, opts = {}) {
+      more.serviceTime = next === "夜间" || next === "全天" || next === "日间+夜间"
+        ? (next === "日间+夜间" ? "全天" : next)
+        : "日间";
+      syncServiceTimeTabs();
+      if (!opts.silent) {
+        if (!isFirstPersona()) snapshotReturningFilter();
+        updateFilterUI();
+        syncHeavyFilterUI();
+        resetListPage();
+        renderCards();
+        renderHomeBelow();
+        if ($("screen-detail") && $("screen-detail").classList.contains("active")) fillDetail();
+        refreshActionPanels();
+      }
+    }
+    function syncHireUI() {
+      syncHireTabs();
+      syncPlaceTabs();
+      syncServiceTimeTabs();
+      syncWashTabs();
+      const unitField = $("price-unit-field");
+      if (unitField) unitField.hidden = true;
+      const title = $("price-sheet-title");
+      if (title) {
+        title.textContent = isWashTemplate()
+          ? "洗护预算"
+          : (hireMode === "按天" ? "按天预算" : "按月预算");
+      }
+      syncOptGroup("opt-price-unit", priceUnit, "unit");
+    }
+    function syncPriceUnitSegUI() {
+      syncHireUI();
+    }
+    function applyPriceAxisToInputs() {
+      ["price-min", "price-max"].forEach((id) => {
+        const el = $(id);
+        if (!el) return;
+        el.min = String(PRICE_LO);
+        el.max = String(PRICE_HI);
+        el.step = String(PRICE_STEP);
+      });
+    }
+    function clampPricePair(min, max) {
+      let lo = Math.max(PRICE_LO, Math.min(PRICE_HI, snapPrice(min)));
+      let hi = Math.max(PRICE_LO, Math.min(PRICE_HI, snapPrice(max)));
+      if (hi < lo) hi = lo;
+      return { min: lo, max: hi };
+    }
+    function setPriceUnit(next, opts = {}) {
+      const unit = next === "day" ? "day" : "month";
+      const convertFilter = opts.convertFilter !== false;
+      const resetFilter = !!opts.resetFilter;
+      const from = priceUnit;
+      if (unit === from && !opts.force && !resetFilter) {
+        syncPriceUnitSegUI();
+        return;
+      }
+      const cfg = PRICE_BY_UNIT[unit];
+      priceUnit = unit;
+      PRICE_LO = cfg.lo;
+      PRICE_HI = cfg.hi;
+      PRICE_STEP = cfg.step;
+      if (resetFilter) {
+        quick.priceMin = PRICE_LO;
+        quick.priceMax = PRICE_HI;
+        draftPrice = { min: PRICE_LO, max: PRICE_HI };
+      } else if (convertFilter && from !== unit) {
+        const nextPair = clampPricePair(
+          convertPriceAcrossUnits(quick.priceMin, from, unit),
+          convertPriceAcrossUnits(quick.priceMax, from, unit)
+        );
+        quick.priceMin = nextPair.min;
+        quick.priceMax = nextPair.max;
+        draftPrice = { ...nextPair };
+      } else {
+        const pair = clampPricePair(quick.priceMin, quick.priceMax);
+        quick.priceMin = pair.min;
+        quick.priceMax = pair.max;
+        draftPrice = { ...pair };
+      }
+      applyPriceAxisToInputs();
+      rebuildPricePresets();
+      syncPriceUnitSegUI();
+      syncPriceUI();
+      if (!opts.silent) {
+        updateFilterUI();
+        syncHeavyFilterUI();
+        resetListPage();
+        renderCards();
+        renderHomeBelow();
+        if ($("screen-detail") && $("screen-detail").classList.contains("active")) fillDetail();
+        refreshActionPanels();
+      }
+    }
+    /** 聘用方式 Tab：按天/按月；切换时预算回不限，避免月价硬换成怪日价 */
+    function setHireMode(next, opts = {}) {
+      const mode = next === "按天" ? "按天" : "按月";
+      const prev = hireMode;
+      hireMode = mode;
+      const targetUnit = mode === "按天" ? "day" : "month";
+      const modeChanged = prev !== mode;
+      const unitOpts = {
+        convertFilter: false,
+        resetFilter: opts.resetFilter === true || (modeChanged && opts.resetFilter !== false),
+        silent: true,
+        force: true
+      };
+      if (targetUnit !== priceUnit || opts.force || unitOpts.resetFilter) {
+        setPriceUnit(targetUnit, unitOpts);
+      } else {
+        syncHireUI();
+      }
+      if (!opts.silent) {
+        updateFilterUI();
+        syncHeavyFilterUI();
+        resetListPage();
+        renderCards();
+        renderHomeBelow();
+        if ($("screen-detail") && $("screen-detail").classList.contains("active")) fillDetail();
+        refreshActionPanels();
+      } else {
+        syncHireUI();
+        syncHeavyFilterUI();
+      }
     }
     function isAdopted(id) { return !!adoptedIds[id]; }
     function isUnavailable(id) { return !!unavailableIds[id]; }
@@ -3154,11 +4524,14 @@
     }
 
     function budgetRange(label) {
-      if (label === "6000以下") return [PRICE_LO, 6000];
+      const hit = PRICE_BY_UNIT[priceUnit].presets.find((p) => p.label === label);
+      if (hit) return [hit.lo, hit.hi];
+      // 兼容旧月档文案
+      if (label === "6000以下") return [PRICE_BY_UNIT.month.lo, 6000];
       if (label === "6000–8000") return [6000, 8000];
       if (label === "8000–10000") return [8000, 10000];
       if (label === "10000–12000") return [10000, 12000];
-      if (label === "10000以上") return [10000, PRICE_HI];
+      if (label === "10000以上") return [10000, PRICE_BY_UNIT.month.hi];
       return [PRICE_LO, PRICE_HI];
     }
 
@@ -3319,13 +4692,14 @@
           packageId: "pk_std",
           name: "电话沟通包",
           times: 3,
-          remain: 2,
-          price: 3.99,
+          remain: 0,
+          price: 0.99,
           payMethod: "微信支付",
           boughtAt: now - 2 * 86400000,
           paidAt: now - 2 * 86400000,
           expireAt: now + 88 * 86400000,
           status: "completed",
+          clearedBy: "used",
         },
         {
           id: "cp_demo_cancel",
@@ -3341,6 +4715,7 @@
           status: "cancelled",
         },
       ];
+      lastCreditClearReason = "used";
       syncCallCredits();
     }
     function clearCallPackOrdersDemo() {
@@ -3359,13 +4734,27 @@
           name: "电话沟通包",
           times: 3,
           remain: 0,
-          price: 3.99,
+          price: 0.99,
           payMethod: "微信支付",
           boughtAt: now - 100 * 86400000,
           paidAt: now - 100 * 86400000,
           expireAt: now - 10 * 86400000,
           status: "completed",
           clearedBy: "expired",
+        },
+        {
+          id: "cp_demo_pending_first",
+          orderNo: "TH" + String(now).slice(-10) + "02",
+          packageId: "pk_plus",
+          name: "畅聊沟通包",
+          times: 10,
+          remain: 0,
+          price: 9.9,
+          payMethod: "",
+          boughtAt: now - 2 * 60 * 1000,
+          expireAt: null,
+          status: "pending",
+          payDeadlineAt: now + 10 * 60 * 1000,
         },
       ];
       lastCreditClearReason = "expired";
@@ -3396,10 +4785,10 @@
 
     function updateCreditsUI() {
       syncCallCredits();
-      // 冷启动全空：无入驻则不可能有备选/已联系，角标与页签人数均为 0
-      const n = isNoStaffPersona() ? 0 : shortlist.length;
+      // 冷启动全空：无入驻则不可能有收藏/已联系，角标与页签人数均为 0
+      const n = isNoStaffPersona() ? 0 : shortlist.filter((id) => !isUnavailable(id)).length;
       const mn = isNoStaffPersona() ? 0 : mineIds("all").length;
-      // 悬浮球：列表 + 详情各一颗，备选 + n/3；点进仍是「我的」
+      // 悬浮球：列表 + 详情各一颗，收藏 + n/3；点进仍是「我的」
       [
         ["btn-mine-entry", "mine-nav-badge"],
         ["btn-mine-entry-detail", "mine-nav-badge-detail"],
@@ -3409,7 +4798,7 @@
         if (!entry || !badge) return;
         entry.classList.toggle("has-items", n > 0);
         badge.textContent = `${n}/${SHORTLIST_MAX}`;
-        entry.setAttribute("aria-label", `备选 ${n}/${SHORTLIST_MAX}`);
+        entry.setAttribute("aria-label", `收藏 ${n}/${SHORTLIST_MAX}`);
       });
       const favN = $("tab-fav-n");
       const contactN = $("tab-contact-n");
@@ -3851,23 +5240,23 @@
         if (isUnavailable(p.id)) return false;
         if (matchFilters) {
           if (!matchRegion(p, matchFilters.city)) return false;
-          if (matchFilters.skill && !skillHit(p, matchFilters.skill)) return false;
+          if (matchFilters.skill && !isNoDisease(matchFilters.skill) && !skillHit(p, matchFilters.skill)) return false;
           if (hasPriceFilter()) {
-            if (!priceHits(p.monthly, quick.priceMin, quick.priceMax)) return false;
-          } else if (matchFilters.budgetMax && p.monthly > matchFilters.budgetMax) {
+            if (!priceHits(priceOf(p), quick.priceMin, quick.priceMax)) return false;
+          } else if (matchFilters.budgetMax && priceOf(p) > matchFilters.budgetMax) {
             return false;
           }
           if (matchFilters.gender && matchFilters.gender !== "不限" && p.gender !== matchFilters.gender) return false;
         } else {
           if (!matchRegion(p, quick.city)) return false;
-          const picked = skillList();
+          const picked = diseaseSkills();
           if (picked.length && !picked.some((s) => skillHit(p, s))) return false;
-          if (!priceHits(p.monthly, quick.priceMin, quick.priceMax)) return false;
+          if (!priceHits(priceOf(p), quick.priceMin, quick.priceMax)) return false;
           if (quick.gender !== "不限" && p.gender !== quick.gender) return false;
         }
         if (quick.cert === "持有" && !hasHealthCert(p)) return false;
-        if (more.age === "55以上") {
-          if (p.age < 55) return false;
+        if (more.age === "59以上") {
+          if (p.age < 59) return false;
         } else if (more.age !== "不限") {
           const [a, b] = more.age.split("-").map(Number);
           if (p.age < a || p.age > b) return false;
@@ -3879,16 +5268,35 @@
           if (more.height === "165-175" && (h < 165 || h > 175)) return false;
           if (more.height === "175以上" && h < 175) return false;
         }
+        if (more.place !== "不限" && !personPlaces(p).includes(more.place)) return false;
+        if (p.careOn?.[more.serviceTime] === false) return false;
+        if (slotOwnDaily(p) == null) return false;
+        if (hireMode === "按天" && !p.canDay) return false;
+        if (hireMode === "按月" && !p.canMonth) return false;
         return true;
       });
     }
 
+    function compOrder(a, b) {
+      return ((b.vip || 0) - (a.vip || 0)) || b.years - a.years || a.id - b.id;
+    }
     function sorted(list) {
       const arr = [...list];
       if (sortMode === "price") {
-        arr.sort((a, b) => priceDir === "asc" ? a.monthly - b.monthly : b.monthly - a.monthly);
+        // 比当前时段已填天价（按月 ×26）；该档没填过的两个方向都沉底
+        arr.sort((a, b) => {
+          const pa = shownPrice(a);
+          const pb = shownPrice(b);
+          const aMiss = pa == null;
+          const bMiss = pb == null;
+          if (aMiss && bMiss) return compOrder(a, b);
+          if (aMiss) return 1;
+          if (bMiss) return -1;
+          if (pa !== pb) return priceDir === "asc" ? pa - pb : pb - pa;
+          return compOrder(a, b);
+        });
       } else {
-        arr.sort((a, b) => ((b.vip || 0) - (a.vip || 0)) || b.years - a.years || a.id - b.id);
+        arr.sort(compOrder);
       }
       return arr;
     }
@@ -3904,7 +5312,7 @@
     }
 
     function skillHit(p, skill) {
-      if (!skill || skill === "不限") return false;
+      if (!skill || skill === "不限" || isNoDisease(skill)) return false;
       return p.skills.some((s) => s === skill || s.includes(skill) || skill.includes(s));
     }
 
@@ -3913,7 +5321,7 @@
       const hit = skillHit(p, f.skill);
       const skillBoost = hit ? (p.years || 0) : 0;
       const mid = budgetMid(f);
-      const priceFit = 1 - Math.min(1, Math.abs(p.monthly - mid) / 4000);
+      const priceFit = 1 - Math.min(1, Math.abs(priceOf(p) - mid) / (priceUnit === "day" ? 150 : 4000));
       const near = p.city === f.city ? 1 : 0;
       let score = 0;
       if (pri === "价格合适") score = priceFit * 40 + skillBoost * 2 + near * 10;
@@ -3927,7 +5335,7 @@
       const bits = [];
       const skillShort = (f.skill || "").replace(/照护|护理|陪护|关怀/g, "") || "对症";
       if (skillHit(p, f.skill)) bits.push(`${skillShort}相关经验${p.years ? ` ${p.years}年` : ""}`);
-      if (f.budgetMax && p.monthly <= f.budgetMax) bits.push("参考价在预算内");
+      if (f.budgetMax && priceOf(p) <= f.budgetMax) bits.push("参考价在预算内");
       if (p.city === f.city) bits.push("同城可约");
       if (f.priority === "价格合适") bits.unshift("更贴近你的预算");
       if (f.priority === "就近" && p.city === f.city) bits.unshift("按同城优先");
@@ -3954,7 +5362,7 @@
       const list = poolPeople().filter((p) => {
         if (!matchRegion(p, f.city)) return false;
         if (f.skill && !skillHit(p, f.skill)) return false;
-        if (f.budgetMax && p.monthly > f.budgetMax) return false;
+        if (f.budgetMax && priceOf(p) > f.budgetMax) return false;
         if (f.gender && f.gender !== "不限" && p.gender !== f.gender) return false;
         return true;
       });
@@ -3967,20 +5375,20 @@
       return sorted(list);
     }
 
-    // 有筛选且同城仍有未命中人选 → 外扩（与命中人数无关，外扩区无限列表）
+    // 聘用方式、服务时段始终选中，属硬筛；同城未命中进外扩（与命中人数无关，外扩区无限列表）
 
     function hasListFilters() {
-      // 外扩触发只认显式筛选；换城本身不算「有筛选」
-      return quick.cert !== "不限"
-        || quick.gender !== "不限"
-        || skillList().length
-        || hasPriceFilter()
-        || more.age !== "不限"
-        || more.height !== "不限";
+      // 方式和时段在结果页始终有值，进入结果列表即可外扩。
+      // 场所、具体病症、预算、更多同样算；「无病症」不单独算病症筛选，但不取消方式/时段带来的外扩。
+      return true;
     }
 
     function filterChipItems() {
       const items = [];
+      // 与外扩标题同一套：方式、时段必有；场所选了才有。结果页标签都能点叉。
+      items.push({ key: "hire", value: hireMode, label: hireMode });
+      items.push({ key: "serviceTime", value: more.serviceTime, label: more.serviceTime });
+      if (more.place !== "不限") items.push({ key: "place", value: more.place, label: more.place });
       skillList().forEach((s) => items.push({ key: "skill", value: s, label: skillShort(s) }));
       if (hasPriceFilter()) {
         // 预算：直接展示所选区间
@@ -3991,7 +5399,7 @@
         items.push({
           key: "age",
           value: "",
-          label: more.age === "55以上" ? "55岁以上" : more.age.replace("-", "–") + "岁"
+          label: more.age === "59以上" ? "59岁以上" : more.age.replace("-", "–") + "岁"
         });
       }
       if (quick.cert === "持有") {
@@ -4008,14 +5416,21 @@
       return filterChipItems().map((i) => i.label);
     }
 
+    /** 当前对比/外扩口径：与可叉标签同一套。方式、时段必有；场所、具体病症、预算、更多有选才写入。「无病症」不写。 */
+    function currentFilterLabels() {
+      return filterChipItems()
+        .filter((i) => !(i.key === "skill" && isNoDisease(i.value)))
+        .map((i) => i.label);
+    }
+
     function expandFilterVarsHTML() {
-      const parts = filterSummaryParts();
-      if (!parts.length) return "当前筛选";
-      return parts.map((p) => `<span class="exp-var">${p}</span>`).join("、");
+      return currentFilterLabels().map((p) => `<span class="exp-var">${p}</span>`).join("、");
     }
 
     function removeFilterChip(key, value) {
-      if (key === "skill") {
+      if (key === "hire") {
+        setHireMode("按天", { silent: true });
+      } else if (key === "skill") {
         quick.skill = skillList().filter((s) => s !== value);
       } else if (key === "price") {
         quick.priceMin = PRICE_LO;
@@ -4028,6 +5443,10 @@
         quick.cert = "不限";
       } else if (key === "height") {
         more.height = "不限";
+      } else if (key === "place") {
+        more.place = "不限";
+      } else if (key === "serviceTime") {
+        setServiceTime("日间", { silent: true });
       }
       if (!isFirstPersona()) snapshotReturningFilter();
       updateFilterUI();
@@ -4101,10 +5520,10 @@
     function cityEmptyHintHTML() {
       // 全平台无人：冷启动空态；同城无人但仍有他城才引导换城
       if (!anyCityHasPeople()) return coldStartEmptyHTML();
-      return `<div class="hb-empty">当前城市暂无护理员，可换个城市看看</div>`;
+      return `<div class="hb-empty">当前城市暂无护工，可换个城市看看</div>`;
     }
 
-    /** 冷启动：尚无服务人员入驻 / 购套餐可展示 */
+    /** 冷启动：尚无护工入驻 / 购套餐可展示 */
     function coldStartEmptyHTML({ withCta = true } = {}) {
       const skills = skillList();
       const noted = [];
@@ -4115,8 +5534,8 @@
         : "";
       return `
         <div class="cold-start">
-          <div class="cs-t">包月找人即将在本地区开放</div>
-          <div class="cs-s">护理员入驻开通中，开通后可在这里筛选、对比并电话沟通</div>
+          <div class="cs-t">护工直聘即将在本地区开放</div>
+          <div class="cs-s">护工入驻开通中，开通后可在这里筛选、对比并电话沟通</div>
           ${note ? `<div class="cs-note">${note}</div>` : ""}
           ${withCta ? `<button type="button" class="cs-btn" data-cold-home>看看其他服务</button>` : ""}
         </div>`;
@@ -4126,8 +5545,8 @@
       const scope = root || document;
       scope.querySelectorAll("[data-cold-home]").forEach((btn) => {
         btn.onclick = () => {
-          toast(activeToastId(), "可返回 e护通首页查看其他服务");
-          goMonthlyHome();
+          toast(activeToastId(), "已返回 e护通首页");
+          goEhutongHome();
         };
       });
     }
@@ -4144,7 +5563,7 @@
         : shRecs.map((p) => first ? homeFirstCardHTML(p) : homeReturningCardHTML(p)).join("");
       const wrap = mode === "list" ? "city-fallback-cards" : "hb-recs";
       return `
-        <div class="hb-fallback">${THUMB_FALLBACK}<span>可以先看看上海的护理员</span></div>
+        <div class="hb-fallback">${THUMB_FALLBACK}<span>可以先看看上海的护工</span></div>
         <div class="${wrap}">${cards}</div>`;
     }
 
@@ -4171,6 +5590,11 @@
       return expandCandidates(matched).length > 0;
     }
 
+    function roleMarkHTML(p) {
+      if (!schemeMode) return "";
+      const roles = (p.roles || []).join("·");
+      return roles ? `<span class="tag" style="background:#eef2ff;color:#4338ca">${roles}</span>` : "";
+    }
     function personCardHTML(p, { expanded = false } = {}) {
       return `
         <article class="card${isVip(p) ? " is-vip" : ""}${expanded ? " is-expand" : ""}" data-id="${p.id}">
@@ -4180,15 +5604,12 @@
               <div class="name-row">
                 <span class="nm">${displayName(p)}</span>
                 ${certMarkHTML(p)}
+                ${roleMarkHTML(p)}
               </div>
               <div class="card-tags">${cardCareTagsHTML(p)}</div>
               <div class="card-sub">${cardMetaLine(p)}</div>
             </div>
-            <div class="price-col">
-              <div class="num">¥${p.monthly}</div>
-              <div class="unit">/月</div>
-              <div class="ref">参考价</div>
-            </div>
+            ${expanded ? expandPriceHTML(p) : priceColHTML(p)}
           </div>
         </article>`;
     }
@@ -4216,18 +5637,25 @@
       box.innerHTML = "";
     }
 
+    function syncOptGroup(id, value, key = "v") {
+      const box = $(id);
+      if (!box) return;
+      [...box.children].forEach((o) => o.classList.toggle("on", o.dataset[key] === value));
+    }
     function syncMoreOpts() {
-      [...$("opt-gender").children].forEach((o) => o.classList.toggle("on", o.dataset.v === quick.gender));
-      [...$("opt-age").children].forEach((o) => o.classList.toggle("on", o.dataset.v === more.age));
-      [...$("opt-level").children].forEach((o) => o.classList.toggle("on", o.dataset.v === quick.cert));
-      const oh = $("opt-height");
-      if (oh) [...oh.children].forEach((o) => o.classList.toggle("on", o.dataset.v === more.height));
+      syncOptGroup("opt-gender", quick.gender);
+      syncOptGroup("opt-age", more.age);
+      syncOptGroup("opt-level", quick.cert);
+      syncOptGroup("opt-height", more.height);
+      syncPlaceTabs();
+      syncServiceTimeTabs();
     }
 
     function syncPriceUI() {
       const minEl = $("price-min");
       const maxEl = $("price-max");
       if (!minEl || !maxEl) return;
+      draftPrice = clampPricePair(draftPrice.min, draftPrice.max);
       minEl.value = draftPrice.min;
       maxEl.value = draftPrice.max;
       $("price-range-text").textContent = priceRangeText(draftPrice.min, draftPrice.max);
@@ -4244,7 +5672,13 @@
     }
 
     function openPriceSheet() {
-      draftPrice = { min: quick.priceMin, max: quick.priceMax };
+      const pair = clampPricePair(quick.priceMin, quick.priceMax);
+      quick.priceMin = pair.min;
+      quick.priceMax = pair.max;
+      draftPrice = { ...pair };
+      applyPriceAxisToInputs();
+      rebuildPricePresets();
+      syncHireUI();
       syncPriceUI();
       $("price-sheet").classList.add("show");
     }
@@ -4274,6 +5708,633 @@
       });
     }
 
+    const CITY_MAP_META = {
+      "上海市": {
+        label: "静安寺附近",
+        me: { x: 45, y: 46 },
+        districts: {
+          "黄浦区": { x: 48, y: 52 }, "徐汇区": { x: 40, y: 60 }, "静安区": { x: 44, y: 44 },
+          "浦东新区": { x: 68, y: 55 }, "长宁区": { x: 32, y: 48 }, "虹口区": { x: 52, y: 38 },
+          "杨浦区": { x: 60, y: 34 }, "普陀区": { x: 34, y: 40 }, "闵行区": { x: 36, y: 72 },
+          "宝山区": { x: 48, y: 22 }, "嘉定区": { x: 22, y: 30 }, "松江区": { x: 28, y: 78 },
+          "青浦区": { x: 16, y: 55 }, "奉贤区": { x: 55, y: 82 }, "金山区": { x: 30, y: 88 },
+          "崇明区": { x: 72, y: 18 }
+        }
+      },
+      "北京市": {
+        label: "国贸附近",
+        me: { x: 58, y: 48 },
+        districts: {
+          "东城区": { x: 52, y: 48 }, "西城区": { x: 44, y: 48 }, "朝阳区": { x: 68, y: 42 },
+          "海淀区": { x: 34, y: 38 }, "丰台区": { x: 42, y: 62 }, "石景山区": { x: 26, y: 48 },
+          "通州区": { x: 78, y: 55 }, "昌平区": { x: 40, y: 22 }, "大兴区": { x: 52, y: 78 },
+          "顺义区": { x: 72, y: 28 }
+        }
+      },
+      "南京市": {
+        label: "新街口附近",
+        me: { x: 48, y: 50 },
+        districts: {
+          "玄武区": { x: 54, y: 40 }, "秦淮区": { x: 50, y: 56 }, "建邺区": { x: 36, y: 58 },
+          "鼓楼区": { x: 44, y: 42 }, "栖霞区": { x: 68, y: 32 }, "雨花台区": { x: 46, y: 70 },
+          "江宁区": { x: 58, y: 78 }, "浦口区": { x: 28, y: 38 }
+        }
+      },
+      "深圳市": {
+        label: "福田中心附近",
+        me: { x: 48, y: 52 },
+        districts: {
+          "罗湖区": { x: 62, y: 48 }, "福田区": { x: 48, y: 50 }, "南山区": { x: 32, y: 52 },
+          "宝安区": { x: 22, y: 38 }, "龙岗区": { x: 72, y: 36 }, "龙华区": { x: 46, y: 34 },
+          "盐田区": { x: 78, y: 44 }, "坪山区": { x: 82, y: 30 }
+        }
+      },
+      "广州市": {
+        label: "珠江新城附近",
+        me: { x: 54, y: 48 },
+        districts: {
+          "越秀区": { x: 48, y: 44 }, "荔湾区": { x: 36, y: 50 }, "海珠区": { x: 50, y: 60 },
+          "天河区": { x: 60, y: 42 }, "白云区": { x: 48, y: 28 }, "黄埔区": { x: 74, y: 48 },
+          "番禺区": { x: 54, y: 78 }, "南沙区": { x: 62, y: 88 }
+        }
+      },
+      "济南市": {
+        label: "泉城广场附近",
+        me: { x: 50, y: 50 },
+        districts: {
+          "历下区": { x: 58, y: 48 }, "市中区": { x: 46, y: 54 }, "槐荫区": { x: 36, y: 48 },
+          "天桥区": { x: 48, y: 36 }, "历城区": { x: 68, y: 42 }, "长清区": { x: 28, y: 62 }
+        }
+      },
+      "武汉市": {
+        label: "江汉路附近",
+        me: { x: 48, y: 46 },
+        districts: {
+          "江岸区": { x: 52, y: 34 }, "江汉区": { x: 46, y: 44 }, "硚口区": { x: 36, y: 44 },
+          "汉阳区": { x: 38, y: 58 }, "武昌区": { x: 58, y: 56 }, "青山区": { x: 70, y: 48 },
+          "洪山区": { x: 64, y: 68 }
+        }
+      },
+      "成都市": {
+        label: "春熙路附近",
+        me: { x: 50, y: 48 },
+        districts: {
+          "锦江区": { x: 54, y: 52 }, "青羊区": { x: 42, y: 48 }, "金牛区": { x: 44, y: 36 },
+          "武侯区": { x: 46, y: 62 }, "成华区": { x: 60, y: 40 }, "龙泉驿区": { x: 74, y: 54 },
+          "双流区": { x: 40, y: 76 }, "郫都区": { x: 30, y: 34 }
+        }
+      }
+    };
+    function cityMapMeta(city) {
+      const key = city || quick.city || "上海市";
+      if (CITY_MAP_META[key]) return CITY_MAP_META[key];
+      // 未单独配图的城市：用示意区名 + 城市中心定位
+      const short = cityShort(key) || "当前";
+      return {
+        label: `${short}中心附近`,
+        me: { x: 50, y: 50 },
+        districts: {
+          "东区": { x: 62, y: 42 }, "西区": { x: 36, y: 46 }, "南区": { x: 50, y: 68 },
+          "北区": { x: 48, y: 30 }, "中心区": { x: 50, y: 50 }
+        }
+      };
+    }
+    function cityDistrictNames(city) {
+      return Object.keys(cityMapMeta(city).districts);
+    }
+    function clampMap(v, lo, hi) {
+      return Math.max(lo, Math.min(hi, v));
+    }
+    function personMapPos(p) {
+      const meta = cityMapMeta(p.city || quick.city);
+      let base = meta.districts[p.district];
+      if (!base) {
+        const names = Object.keys(meta.districts);
+        const pick = names[(p.id * 7) % names.length];
+        base = meta.districts[pick] || meta.me || { x: 50, y: 50 };
+      }
+      const jx = ((p.id * 17) % 13) - 6;
+      const jy = ((p.id * 31) % 11) - 5;
+      return {
+        x: clampMap(base.x + jx, 10, 90),
+        y: clampMap(base.y + jy, 14, 86)
+      };
+    }
+    function personDistanceKm(p) {
+      const me = cityMapMeta(p.city || quick.city).me;
+      const pos = personMapPos(p);
+      const dx = (pos.x - me.x) * 0.34;
+      const dy = (pos.y - me.y) * 0.30;
+      const raw = Math.sqrt(dx * dx + dy * dy) + ((p.id * 3) % 9) * 0.05;
+      return Math.max(0.2, Math.round(raw * 10) / 10);
+    }
+    function formatDistance(km) {
+      if (km < 1) return `${Math.round(km * 1000)}m`;
+      return `${km.toFixed(1)}km`;
+    }
+    function mapPeopleSorted(list) {
+      // 用户端不按「距我远近」排序，避免感知谁最近
+      return [...list];
+    }
+    function districtShortName(name) {
+      return (name || "").replace("新区", "").replace("区", "");
+    }
+    function personInDistrict(p, districtName) {
+      if (!p || !districtName) return false;
+      return (p.district || "") === districtName;
+    }
+    function mapPeopleForView(list) {
+      const all = mapPeopleSorted(list);
+      if (!mapFocusDistrict) return all;
+      return all.filter((p) => personInDistrict(p, mapFocusDistrict));
+    }
+    /** 地图空态：platform=全平台无人；city=同城无人（他城仍有人）；null=有人 */
+    function homeMapEmptyKind(city) {
+      if (!anyCityHasPeople()) return "platform";
+      if (!cityHasPeople(city || quick.city)) return "city";
+      return null;
+    }
+    /** 首页地图：当前市全部人选（不跟筛选）。
+     *  默认不做「空区补点」，无人区保持弱样式可点；需补点时显式传 fillDistricts:true */
+    function homeMapPeopleList(city, opts = {}) {
+      const fillDistricts = opts.fillDistricts === true;
+      const region = city || quick.city;
+      const real = poolPeople().filter((p) => {
+        if (!matchRegion(p, region)) return false;
+        if (isUnavailable(p.id)) return false;
+        return true;
+      });
+      const out = real.map((p) => ({ ...p }));
+      // 同城/全平台无人：绝不拿他城人选补点，避免空城地图「假有人」
+      if (!out.length || !fillDistricts) return out;
+      const districts = Object.keys(cityMapMeta(region).districts);
+      const have = new Set(real.map((p) => p.district).filter(Boolean));
+      let n = 0;
+      districts.forEach((d, i) => {
+        if (have.has(d)) return;
+        const t = real[n % real.length];
+        n += 1;
+        out.push({
+          ...t,
+          id: 20000 + i,
+          _detailId: t.id,
+          district: d,
+          city: region,
+          area: `${region}${d}`,
+          alias: t.alias || t.realName,
+          realName: t.realName
+        });
+      });
+      return out;
+    }
+    function mapPersonById(id) {
+      const nid = +id;
+      return homeMapPeopleCache.find((x) => x.id === nid) || person(nid) || null;
+    }
+    function mapPersonDetailId(pOrId) {
+      const p = typeof pOrId === "object" && pOrId ? pOrId : mapPersonById(pOrId);
+      if (!p) return +pOrId || 0;
+      return p._detailId || p.id;
+    }
+    /** 首页地图价签固定按天参考价 */
+    function mapDayPrice(p) {
+      if (isWashTemplate()) return washPrice(p);
+      return dailyPrice(p, "日间");
+    }
+    function mapDisplayPrice(p) {
+      return mapDayPrice(p);
+    }
+    function mapDisplayUnitLabel() {
+      return "/天";
+    }
+    function mapPinHTML(p) {
+      const pos = personMapPos(p);
+      const on = mapSelectedId === p.id;
+      const dim = mapFocusDistrict && !personInDistrict(p, mapFocusDistrict);
+      const av = p.photo
+        ? `<img class="mp-av" src="${p.photo}" alt="">`
+        : `<span class="mp-av letter">${(p.avatar || displayName(p).slice(0, 1))}</span>`;
+      return `<button type="button" class="map-pin${on ? " on" : ""}${dim ? " is-dim" : ""}" style="${dim ? "opacity:.28;" : ""}" data-map-id="${p.id}" data-mx="${pos.x}" data-my="${pos.y}" aria-label="${displayName(p)}">
+        <span class="mp-bubble">${av}<span class="mp-price">¥${mapDisplayPrice(p)}</span></span>
+      </button>`;
+    }
+    function mapDistrictLabelsHTML(city, mapPeople) {
+      const districts = cityMapMeta(city || quick.city).districts;
+      const pool = mapPeople || [];
+      return Object.entries(districts).map(([name, pos]) => {
+        const short = districtShortName(name);
+        // 只认真实人选；补点克隆（_detailId）不点亮绿点
+        const hasPeople = pool.some((p) => personInDistrict(p, name) && !p._detailId);
+        const on = mapFocusDistrict === name;
+        return `<button type="button" class="map-dist${hasPeople ? " has-people" : " is-empty"}${on ? " on" : ""}" data-map-district="${name}" data-mx="${pos.x}" data-my="${pos.y}" aria-label="${short}">${short}</button>`;
+      }).join("");
+    }
+    /** 地图坐标 → overlay 屏幕百分比
+     *  stage 使用 transform: translate(pan%) scale(z)（先平移再缩放）
+     */
+    function mapProjToOverlay(mx, my) {
+      const z = homeMapZoom || 1;
+      const pan = homeMapPan || { x: 0, y: 0 };
+      return {
+        x: 50 + (mx + pan.x - 50) * z,
+        y: 50 + (my + pan.y - 50) * z
+      };
+    }
+    function mapCardTagsHTML(p) {
+      // 经验+技能都展示；地图不跟筛选 → 标签一律不高亮
+      return homeFirstExpTags(p);
+    }
+    function mapCarouselCardHTML(p) {
+      const district = districtShortName(p.district || "");
+      const photoInner = p.photo
+        ? `<img src="${p.photo}" alt="">`
+        : `<div class="mc-letter">${(p.avatar || displayName(p).slice(0, 1))}</div>`;
+      return `<div class="hb-map-slide" role="button" tabindex="-1" data-map-card-id="${p.id}" aria-label="查看${displayName(p)}详情">
+        <div class="mc-photo">
+          <div class="mc-photo-frame">${photoInner}</div>
+        </div>
+        <div class="mc-body">
+          <div class="mc-row1">
+            <div class="mc-nm">${displayName(p)}</div>
+            ${district ? `<span class="mc-district">${district}</span>` : ""}
+          </div>
+          <div class="mc-tags">${mapCardTagsHTML(p)}</div>
+          <div class="mc-foot">
+            <div class="mc-prc">¥${mapDisplayPrice(p)}<span>${mapDisplayUnitLabel()} 参考价</span></div>
+            <div class="mc-cta">查看详情 ›</div>
+          </div>
+        </div>
+      </div>`;
+    }
+    function mapCarouselHTML(mapPeople) {
+      return `
+        <button type="button" class="hb-map-close" id="home-map-close" aria-label="关闭">×</button>
+        <div class="hb-map-carousel" id="home-map-carousel">
+          <div class="hb-map-track">${mapPeople.map((p) => mapCarouselCardHTML(p)).join("")}</div>
+        </div>`;
+    }
+    function activeMapCity() {
+      return homeMapDisplayCity || quick.city;
+    }
+    function panMapToDistrict(districtName) {
+      const meta = cityMapMeta(activeMapCity());
+      const pos = meta.districts[districtName];
+      if (!pos) return;
+      homeMapZoom = Math.max(homeMapZoom, 1.45);
+      // 先平移再缩放：pan = 50 - mx 可使该点落在视野中心
+      homeMapPan = { x: 50 - pos.x, y: 50 - pos.y };
+      applyHomeMapTransform();
+    }
+    function syncMapCarouselPad(carousel) {
+      if (!carousel) return;
+      const track = carousel.querySelector(".hb-map-track");
+      const slide = carousel.querySelector(".hb-map-slide");
+      if (!track || !slide) return;
+      // 用整数像素对称留白，保证当前卡视觉水平居中
+      const pad = Math.max(0, Math.floor((carousel.clientWidth - slide.offsetWidth) / 2));
+      track.style.paddingLeft = `${pad}px`;
+      track.style.paddingRight = `${pad}px`;
+    }
+    function scrollMapCarouselToId(id, behavior = "smooth") {
+      const carousel = $("home-map-carousel");
+      if (!carousel) return;
+      syncMapCarouselPad(carousel);
+      const slide = carousel.querySelector(`[data-map-card-id="${id}"]`);
+      if (!slide) return;
+      const carRect = carousel.getBoundingClientRect();
+      const slideRect = slide.getBoundingClientRect();
+      const delta = (slideRect.left + slideRect.width / 2) - (carRect.left + carRect.width / 2);
+      const left = Math.max(0, Math.round(carousel.scrollLeft + delta));
+      carousel.scrollTo({ left, behavior });
+    }
+    function syncMapPinSelection(root, id) {
+      (root || document).querySelectorAll(".map-pin").forEach((b) =>
+        b.classList.toggle("on", +b.dataset.mapId === id));
+    }
+    function bindMapCarouselSwipe(carousel, root, mapPeople) {
+      if (!carousel) return;
+      let dragging = false;
+      let moved = false;
+      let startX = 0;
+      let startScroll = 0;
+      const onDown = (e) => {
+        if (e.button != null && e.button !== 0) return;
+        dragging = true;
+        moved = false;
+        carousel.classList.add("is-dragging");
+        const pt = e.touches ? e.touches[0] : e;
+        startX = pt.clientX;
+        startScroll = carousel.scrollLeft;
+        e.stopPropagation();
+      };
+      const onMove = (e) => {
+        if (!dragging) return;
+        const pt = e.touches ? e.touches[0] : e;
+        const dx = pt.clientX - startX;
+        if (Math.abs(dx) > 5) moved = true;
+        carousel.scrollLeft = startScroll - dx;
+        if (e.cancelable) e.preventDefault();
+        e.stopPropagation();
+      };
+      const snapToNearest = () => {
+        const slides = [...carousel.querySelectorAll("[data-map-card-id]")];
+        if (!slides.length) return;
+        const mid = carousel.scrollLeft + carousel.clientWidth / 2;
+        let best = slides[0];
+        let bestDist = Infinity;
+        slides.forEach((s) => {
+          const c = s.offsetLeft + s.clientWidth / 2;
+          const d = Math.abs(c - mid);
+          if (d < bestDist) { bestDist = d; best = s; }
+        });
+        const id = +best.dataset.mapCardId;
+        if (id) {
+          mapSelectedId = id;
+          syncMapPinSelection(root, id);
+          scrollMapCarouselToId(id, "smooth");
+        }
+      };
+      const onUp = () => {
+        if (!dragging) return;
+        dragging = false;
+        carousel.classList.remove("is-dragging");
+        if (moved) snapToNearest();
+      };
+      carousel.addEventListener("mousedown", onDown);
+      carousel.addEventListener("touchstart", onDown, { passive: true });
+      window.addEventListener("mousemove", onMove);
+      window.addEventListener("touchmove", onMove, { passive: false });
+      window.addEventListener("mouseup", onUp);
+      window.addEventListener("touchend", onUp);
+      carousel.addEventListener("click", (e) => {
+        const card = e.target.closest("[data-map-card-id]");
+        if (!card) return;
+        e.stopPropagation();
+        if (moved) {
+          e.preventDefault();
+          moved = false;
+          return;
+        }
+        openDetail(mapPersonDetailId(+card.dataset.mapCardId));
+      });
+      if (typeof window.__mapCarouselCleanup === "function") window.__mapCarouselCleanup();
+      window.__mapCarouselCleanup = () => {
+        carousel.removeEventListener("mousedown", onDown);
+        carousel.removeEventListener("touchstart", onDown);
+        window.removeEventListener("mousemove", onMove);
+        window.removeEventListener("touchmove", onMove);
+        window.removeEventListener("mouseup", onUp);
+        window.removeEventListener("touchend", onUp);
+      };
+    }
+    function clampHomeMapPan() {
+      const z = homeMapZoom || 1;
+      // 未放大也可轻拖；放大后范围加大
+      const max = z <= 1 ? 16 : 18 + (z - 1) * 24;
+      homeMapPan.x = clampMap(homeMapPan.x, -max, max);
+      homeMapPan.y = clampMap(homeMapPan.y, -max, max);
+    }
+    function activeMapRoot() {
+      return $("home-map");
+    }
+    function applyHomeMapTransform() {
+      const map = activeMapRoot();
+      const stage = map?.querySelector(".hb-map-stage") || $("home-map-stage");
+      if (!stage) return;
+      clampHomeMapPan();
+      const z = homeMapZoom || 1;
+      // 只缩放底图；头像/区名在 overlay 里按投影改 left/top，保持 1x 清晰
+      stage.style.transform = `translate(${homeMapPan.x}%, ${homeMapPan.y}%) scale(${z})`;
+      const root = map || stage.parentElement;
+      if (!root) return;
+      root.querySelectorAll(".map-pin[data-mx]").forEach((el) => {
+        const mx = parseFloat(el.dataset.mx);
+        const my = parseFloat(el.dataset.my);
+        if (Number.isNaN(mx) || Number.isNaN(my)) return;
+        const p = mapProjToOverlay(mx, my);
+        el.style.left = `${p.x}%`;
+        el.style.top = `${p.y}%`;
+        el.style.transform = "translate(-50%, -100%)";
+      });
+      root.querySelectorAll(".map-dist[data-mx]").forEach((el) => {
+        const mx = parseFloat(el.dataset.mx);
+        const my = parseFloat(el.dataset.my);
+        if (Number.isNaN(mx) || Number.isNaN(my)) return;
+        const p = mapProjToOverlay(mx, my);
+        el.style.left = `${p.x}%`;
+        el.style.top = `${p.y}%`;
+        el.style.transform = "translate(-50%, -50%)";
+      });
+    }
+    function setHomeMapZoom(next) {
+      homeMapZoom = clampMap(Math.round(next * 10) / 10, 1, 2.8);
+      applyHomeMapTransform();
+    }
+    function centerMapOnMe() {
+      const me = cityMapMeta(activeMapCity()).me;
+      homeMapZoom = 1.6;
+      // stage 比视口大；把「我」移到视野中心附近
+      homeMapPan = {
+        x: (50 - me.x) * 0.35,
+        y: (50 - me.y) * 0.35
+      };
+      applyHomeMapTransform();
+    }
+    function resetHomeMapForCity() {
+      mapSelectedId = null;
+      mapFocusDistrict = null;
+      homeMapZoom = 1;
+      homeMapPan = { x: 0, y: 0 };
+    }
+    function findBrowseMap(root) {
+      const scope = root || document;
+      return scope.querySelector("#home-map") || activeMapRoot();
+    }
+    function refreshMapSheet(root, mapPeople) {
+      const map = findBrowseMap(root);
+      const sheet = map?.querySelector(".hb-map-sheet") || (root || document).querySelector(".hb-map-sheet");
+      if (!sheet || !map) return;
+      // 地图内绝对层偶发撑出滚动；打开名片时若被 scrollIntoView 卷走会贴顶
+      map.scrollTop = 0;
+      map.scrollLeft = 0;
+      const viewPeople = mapPeopleForView(mapPeople);
+      const selected = mapSelectedId ? mapPersonById(mapSelectedId) : null;
+      const inPool = !!(selected && viewPeople.some((p) => p.id === selected.id));
+      map.classList.toggle("has-card", !!(selected && inPool));
+      sheet.classList.toggle("is-carousel", !!(selected && inPool));
+      const phoneEl = document.querySelector(".phone.active") || document.querySelector(".phone");
+      if (phoneEl) phoneEl.classList.toggle("map-card-open", !!(selected && inPool));
+      if (typeof window.__mapCarouselCleanup === "function") {
+        window.__mapCarouselCleanup();
+        window.__mapCarouselCleanup = null;
+      }
+      // 同步区名选中态
+      (root || document).querySelectorAll("[data-map-district]").forEach((el) => {
+        el.classList.toggle("on", el.dataset.mapDistrict === mapFocusDistrict);
+      });
+      (root || document).querySelectorAll(".map-pin").forEach((el) => {
+        const p = mapPersonById(+el.dataset.mapId);
+        const dim = !!(mapFocusDistrict && p && !personInDistrict(p, mapFocusDistrict));
+        el.classList.toggle("is-dim", dim);
+        el.style.opacity = dim ? ".28" : "";
+      });
+      if (selected && inPool) {
+        sheet.innerHTML = mapCarouselHTML(viewPeople);
+        syncMapPinSelection(root, selected.id);
+        const closeBtn = $("home-map-close");
+        if (closeBtn) closeBtn.onclick = (e) => {
+          e.stopPropagation();
+          mapSelectedId = null;
+          syncMapPinSelection(root, null);
+          refreshMapSheet(root, mapPeople);
+        };
+        const carousel = $("home-map-carousel");
+        if (carousel) {
+          bindMapCarouselSwipe(carousel, root, viewPeople);
+          const centerCard = () => {
+            map.scrollTop = 0;
+            map.scrollLeft = 0;
+            syncMapCarouselPad(carousel);
+            scrollMapCarouselToId(selected.id, "auto");
+          };
+          requestAnimationFrame(() => {
+            centerCard();
+            requestAnimationFrame(() => {
+              centerCard();
+              setTimeout(centerCard, 40);
+            });
+          });
+        }
+      } else if (mapFocusDistrict && !viewPeople.length) {
+        mapSelectedId = null;
+        syncMapPinSelection(root, null);
+        sheet.classList.remove("is-carousel");
+        sheet.innerHTML = `<div class="hb-map-district-empty">${districtShortName(mapFocusDistrict)}暂无人选，可看看其他区的护工</div>`;
+      } else {
+        mapSelectedId = null;
+        syncMapPinSelection(root, null);
+        sheet.innerHTML = "";
+      }
+    }
+    function bindHomeMapPins(root, mapPeople) {
+      const scope = root || document;
+      scope.querySelectorAll("[data-map-id]").forEach((btn) => {
+        btn.onclick = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const id = +btn.dataset.mapId;
+          const p = mapPersonById(id);
+          if (!p || isUnavailable(mapPersonDetailId(p))) return;
+          if (p.district) mapFocusDistrict = p.district;
+          mapSelectedId = id;
+          refreshMapSheet(scope, mapPeople);
+        };
+      });
+    }
+    function bindHomeMapDistricts(root, mapPeople) {
+      const scope = root || document;
+      scope.querySelectorAll("[data-map-district]").forEach((btn) => {
+        btn.onclick = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const name = btn.dataset.mapDistrict;
+          if (!name) return;
+          if (mapFocusDistrict === name) {
+            mapFocusDistrict = null;
+            mapSelectedId = null;
+            homeMapZoom = 1;
+            homeMapPan = { x: 0, y: 0 };
+            applyHomeMapTransform();
+          } else {
+            mapFocusDistrict = name;
+            panMapToDistrict(name);
+            const inDist = mapPeopleForView(mapPeople);
+            mapSelectedId = inDist[0] ? inDist[0].id : null;
+          }
+          refreshMapSheet(scope, mapPeople);
+        };
+      });
+    }
+    function bindHomeMapInteract(root) {
+      if (typeof homeMapCleanup === "function") {
+        homeMapCleanup();
+        homeMapCleanup = null;
+      }
+      const map = findBrowseMap(root);
+      if (!map) return;
+      const lockMapScroll = () => { map.scrollTop = 0; map.scrollLeft = 0; };
+      lockMapScroll();
+      map.addEventListener("scroll", lockMapScroll, { passive: true });
+      applyHomeMapTransform();
+
+      let dragging = false;
+      let moved = false;
+      let startX = 0;
+      let startY = 0;
+      let originPan = { x: 0, y: 0 };
+      const onDown = (e) => {
+        // 点在针点/区名/名片上不拖地图；点空白（含 overlay 穿透）可拖
+        if (e.target.closest(".map-pin, .map-dist, .hb-map-sheet, .hb-map-carousel, .hb-map-close, .hb-map-top")) return;
+        dragging = true;
+        moved = false;
+        map.classList.add("is-dragging");
+        const pt = e.touches ? e.touches[0] : e;
+        startX = pt.clientX;
+        startY = pt.clientY;
+        originPan = { ...homeMapPan };
+      };
+      const onMove = (e) => {
+        if (!dragging) return;
+        const pt = e.touches ? e.touches[0] : e;
+        const dx = pt.clientX - startX;
+        const dy = pt.clientY - startY;
+        if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
+        const rect = map.getBoundingClientRect();
+        // pan 在缩放前坐标：屏幕位移 / z
+        const z = Math.max(homeMapZoom || 1, 1);
+        homeMapPan = {
+          x: originPan.x + (dx / Math.max(rect.width, 1)) * (100 / z),
+          y: originPan.y + (dy / Math.max(rect.height, 1)) * (100 / z)
+        };
+        applyHomeMapTransform();
+        if (e.cancelable) e.preventDefault();
+      };
+      const onUp = () => {
+        dragging = false;
+        map.classList.remove("is-dragging");
+      };
+      const onWheel = (e) => {
+        if (e.target.closest(".hb-map-sheet")) return;
+        e.preventDefault();
+        setHomeMapZoom(homeMapZoom + (e.deltaY < 0 ? 0.2 : -0.2));
+      };
+      const onClickCapture = (e) => {
+        if (moved) {
+          e.stopPropagation();
+          e.preventDefault();
+          moved = false;
+        }
+      };
+      map.addEventListener("mousedown", onDown);
+      map.addEventListener("touchstart", onDown, { passive: true });
+      window.addEventListener("mousemove", onMove);
+      window.addEventListener("touchmove", onMove, { passive: false });
+      window.addEventListener("mouseup", onUp);
+      window.addEventListener("touchend", onUp);
+      map.addEventListener("wheel", onWheel, { passive: false });
+      map.addEventListener("click", onClickCapture, true);
+      homeMapCleanup = () => {
+        map.removeEventListener("mousedown", onDown);
+        map.removeEventListener("touchstart", onDown);
+        window.removeEventListener("mousemove", onMove);
+        window.removeEventListener("touchmove", onMove);
+        window.removeEventListener("mouseup", onUp);
+        window.removeEventListener("touchend", onUp);
+        map.removeEventListener("wheel", onWheel);
+        map.removeEventListener("click", onClickCapture, true);
+        map.removeEventListener("scroll", lockMapScroll);
+      };
+    }
     function renderCards() {
       updateCreditsUI();
       const sideMode = mineMode;
@@ -4344,7 +6405,7 @@
           bindColdStartActions($("card-list"));
           bindCardListClicks();
         } else {
-          $("card-list").innerHTML = `<div class="empty-box"><h4>暂无符合条件的护理员</h4><p>试试放宽筛选条件后再查看。</p></div>`;
+          $("card-list").innerHTML = `<div class="empty-box"><h4>暂无符合条件的护工</h4><p>试试放宽筛选条件后再查看。</p></div>`;
         }
         return;
       }
@@ -4352,6 +6413,158 @@
       // 无外扩：命中区无限列表
       $("card-list").innerHTML = data.map((p) => personCardHTML(p)).join("");
       bindCardListClicks();
+    }
+
+    function shortlistEntries() {
+      return shortlist.map((id) => {
+        const p = person(id);
+        return p ? { id, p, bad: isUnavailable(id) } : null;
+      }).filter(Boolean);
+    }
+
+    function shortDiseaseScore(p) {
+      const diseases = diseaseSkills();
+      if (!diseases.length) return { text: "未按病症筛", score: -1, muted: true };
+      const h = relatedCareHits(p, diseases);
+      const n = h.exp + h.skill;
+      if (!n) return { text: "暂无对症", score: 0, muted: true };
+      return { text: `对症 ${n} 项`, score: n, muted: false };
+    }
+
+    function expandPriceHTML(p) {
+      const a = acceptsCurrent(p);
+      if (a.ok && quotedPrice(p) != null) return priceColHTML(p);
+      const hireText = hireMode === "按月" ? "不可包月" : "不可按天";
+      const timeText = "未开" + more.serviceTime;
+      const why = [
+        !a.hireOk ? `<div class="why">${hireText}</div>` : "",
+        !a.timeOk ? `<div class="why">${timeText}</div>` : ""
+      ].join("");
+      const n = shownPrice(p);
+      const amt = n == null ? "" : `<div class="amt">¥${n}</div><div class="unit">/${priceUnitText()}</div>`;
+      return `<div class="price-col is-miss">${amt}${why}</div>`;
+    }
+    function acceptsCurrent(p) {
+      const hireOk = hireMode === "按月" ? !!p.canMonth : !!p.canDay;
+      const timeOk = p.careOn?.[more.serviceTime] !== false;
+      return { hireOk, timeOk, ok: hireOk && timeOk };
+    }
+    function acceptLabel(p) {
+      const a = acceptsCurrent(p);
+      if (a.ok) return "可接";
+      const bits = [];
+      if (!a.hireOk) bits.push(hireMode === "按月" ? "不可包月" : "不可按天");
+      if (!a.timeOk) bits.push("未开" + more.serviceTime);
+      return bits.join("·");
+    }
+    /** 当前聘用方式 + 当前时段都可接才有参考价；未开档不拿别的档换算 */
+    function quotedPrice(p) {
+      if (!p || !acceptsCurrent(p).ok) return null;
+      return priceOf(p);
+    }
+    /** 可接且有当前档价的人里，点出更贵的那位；不写差额。价格相同或凑不满两位则不写。 */
+    function dearerEntries(live) {
+      const priced = live.map((e) => ({ e, n: quotedPrice(e.p) })).filter((x) => x.n != null);
+      if (priced.length < 2) return null;
+      const max = Math.max(...priced.map((x) => x.n));
+      const min = Math.min(...priced.map((x) => x.n));
+      if (max === min) return null;
+      return priced.filter((x) => x.n === max).map((x) => x.e);
+    }
+    function dearerText(top) {
+      return top.map((e) => displayName(e.p)).join("、") + "更贵";
+    }
+    function shortCompareVerdict(live) {
+      if (live.length < 2) return null;
+      const diseases = diseaseSkills();
+      const top = dearerEntries(live);
+      let clause = "";
+      if (diseases.length) {
+        const ranked = [...live].sort((a, b) => shortDiseaseScore(b.p).score - shortDiseaseScore(a.p).score);
+        const best = ranked[0];
+        const second = ranked[1];
+        const gap = shortDiseaseScore(best.p).score - shortDiseaseScore(second.p).score;
+        if (gap > 0 && shortDiseaseScore(best.p).score > 0) {
+          clause = `${displayName(best.p)}对症多 ${gap} 项`;
+          if (top) {
+            clause += top.length === 1 && top[0].id === best.id ? "，也更贵" : `，${dearerText(top)}`;
+          }
+        }
+      }
+      if (!clause && top) clause = dearerText(top);
+      if (!clause) return "条件接近，可对照下方后再选。";
+      return clause + "。";
+    }
+    function shortCompareTipHTML(live) {
+      if (live.length < 2) return "";
+      return `<div class="short-compare-tip"><span class="sc-tip-text">${shortCompareVerdict(live)}</span></div>`;
+    }
+    function scCellClass({ better, diff, same, bad }) {
+      const cls = ["sc-cell"];
+      if (bad) cls.push("sc-muted");
+      else if (better) cls.push("sc-better");
+      else if (diff) cls.push("sc-diff");
+      else if (same) cls.push("sc-same");
+      return cls.join(" ");
+    }
+    function shortCompareHTML(live) {
+      if (live.length < 2) return "";
+      const diseasesOn = diseaseSkills().length > 0;
+      const prices = live.map((e) => quotedPrice(e.p)).filter((n) => n != null);
+      const minPrice = prices.length ? Math.min(...prices) : null;
+      const matchScores = live.map((e) => shortDiseaseScore(e.p).score);
+      const maxMatch = diseasesOn && matchScores.length ? Math.max(...matchScores) : null;
+      const priceDiff = new Set(prices).size > 1;
+      const matchDiff = diseasesOn && new Set(matchScores).size > 1;
+      const acceptFlags = live.map((e) => acceptsCurrent(e.p).ok);
+      const acceptDiff = new Set(acceptFlags).size > 1;
+
+      const head = [
+        `<div class="sc-cell sc-corner sc-top sc-lab"></div>`,
+        ...live.map((e) => {
+          const photo = e.p.photo
+            ? `<img class="sc-av" src="${e.p.photo}" alt="">`
+            : `<span class="sc-av" style="display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;background:var(--brand)">${(e.p.avatar || displayName(e.p).slice(0, 1))}</span>`;
+          return `<button type="button" class="sc-cell sc-head sc-top" data-compare-open="${e.id}">${photo}<div class="sc-nm">${displayName(e.p)}</div></button>`;
+        })
+      ].join("");
+
+      const row = (lab, cells) =>
+        `<div class="sc-cell sc-lab">${lab}</div>${cells.join("")}`;
+
+      const acceptCells = live.map((e) => {
+        const ok = acceptsCurrent(e.p).ok;
+        const cls = ["sc-cell"];
+        if (ok && acceptDiff) cls.push("sc-better");
+        else if (!ok) cls.push("sc-miss");
+        else cls.push("sc-same");
+        return `<div class="${cls.join(" ")}">${acceptLabel(e.p)}</div>`;
+      });
+      const priceCells = live.map((e) => {
+        const n = shownPrice(e.p);
+        const ok = acceptsCurrent(e.p).ok;
+        if (n == null) return `<div class="sc-cell sc-miss">—</div>`;
+        const better = ok && minPrice != null && n === minPrice && priceDiff;
+        return `<div class="${scCellClass({ better, diff: ok && priceDiff && !better, same: ok && !priceDiff, bad: !ok })}">¥${n}/${priceUnitText()}</div>`;
+      });
+      const matchCells = live.map((e) => {
+        const m = shortDiseaseScore(e.p);
+        const better = !m.muted && maxMatch != null && m.score === maxMatch && matchDiff;
+        return `<div class="${scCellClass({ better, diff: matchDiff && !better && !m.muted, same: !matchDiff, bad: m.muted })}">${m.text}</div>`;
+      });
+      const cols = `grid-template-columns:64px repeat(${live.length},minmax(0,1fr))`;
+      const primary = [
+        row("可接", acceptCells),
+        row("参考价", priceCells),
+        row("对症匹配", matchCells)
+      ].join("");
+
+      return `
+        <div class="short-compare">
+          ${shortCompareTipHTML(live)}
+          <div class="sc-context"><span class="sc-ctx-lab">当前</span>${currentFilterLabels().map((p) => `<span class="sc-ctx">${p}</span>`).join("")}</div>
+          <div class="sc-grid" style="${cols}">${head}${primary}</div>
+        </div>`;
     }
 
     function renderShortlistPanel() {
@@ -4363,27 +6576,31 @@
       if (!shortlist.length) {
         $("shortlist-panel").innerHTML = `
           <div class="short-empty">
-            <p>还没有备选。<br />去列表挑最多 3 位，方便对比后再拨打。</p>
+            <p>还没有收藏。<br />去列表挑最多 3 位，方便对比后再拨打。</p>
             <button type="button" class="btn primary" id="btn-short-go-list" style="min-width:140px">去选人</button>
           </div>`;
         $("btn-short-go-list").onclick = () => { matchFilters = null; setListMode({}); show("list"); };
         return;
       }
-      $("shortlist-panel").innerHTML = shortlist.map((id) => {
-        const p = person(id);
-        if (!p) return "";
-        const bad = isUnavailable(id);
-        return `
-          <div class="short-item${isVip(p) ? " is-vip" : ""}${bad ? " is-unavailable" : ""}">
-            ${bad ? `<button type="button" class="contact-trash" data-remove-unavailable="${p.id}" aria-label="移出失效备选">${TRASH_ICON}</button>` : ""}
+      const entries = shortlistEntries();
+      const live = entries.filter((e) => !e.bad);
+      const hint = live.length < 2
+        ? `<div class="short-compare-hint">${live.length === 0 ? "暂无可对比的人。" : "再收藏 1 位，可在这里并排对比后再选。"}</div>`
+        : "";
+      const cards = entries.map(({ id, p, bad }) => `
+          <div class="short-item${isVip(p) ? " is-vip" : ""}${bad ? " is-unavailable" : ""}" data-short-id="${id}">
+            ${bad ? `<button type="button" class="contact-trash" data-remove-unavailable="${p.id}" aria-label="移出失效收藏">${TRASH_ICON}</button>` : ""}
             <div class="row">${mineCardMainHTML(p, id)}</div>
             <div class="acts">
-              <button type="button" class="btn ghost" data-remove="${p.id}" ${bad ? "disabled" : ""}>移出备选</button>
+              <button type="button" class="btn ghost" data-remove="${p.id}" ${bad ? "disabled" : ""}>移出收藏</button>
               <button type="button" class="btn soft" data-open="${p.id}" ${bad ? "disabled" : ""}>详情</button>
               <button type="button" class="btn primary" data-dial="${p.id}" ${bad ? "disabled" : ""}>拨打电话</button>
             </div>
-          </div>`;
-      }).join("");
+          </div>`).join("");
+      $("shortlist-panel").innerHTML = hint + shortCompareHTML(live) + cards;
+      document.querySelectorAll("#shortlist-panel [data-compare-open]").forEach((b) => {
+        b.onclick = () => openDetail(+b.dataset.compareOpen);
+      });
       document.querySelectorAll("#shortlist-panel [data-remove-unavailable]").forEach((b) => {
         b.onclick = (e) => {
           e.stopPropagation();
@@ -4421,7 +6638,7 @@
         const tip = mineFilter === "adopted"
           ? "还没有采用记录。<br />拨打后可在详情标记采用。"
           : mineFilter === "called"
-            ? "还没有拨打记录。<br />去详情或备选列表拨打后会出现在这里。"
+            ? "还没有拨打记录。<br />去详情或收藏列表拨打后会出现在这里。"
             : "暂无已联系记录。拨打或标记采用后将显示于此。";
         $("mine-panel").innerHTML = `
           <div class="short-empty">
@@ -4485,9 +6702,9 @@
     function syncFavBtn(on) {
       const btn = $("btn-fav");
       if (!btn) return;
-      btn.textContent = on ? "已备选" : "备选";
+      btn.textContent = on ? "已收藏" : "收藏";
       btn.className = on ? "btn soft" : "btn ghost";
-      btn.setAttribute("aria-label", on ? "移出备选" : "加入备选");
+      btn.setAttribute("aria-label", on ? "移出收藏" : "加入收藏");
     }
 
     function removeFromShortlist(id) {
@@ -4499,7 +6716,7 @@
       renderCards();
       refreshActionPanels();
       if ($("screen-detail").classList.contains("active")) fillDetail();
-      toast($("screen-detail").classList.contains("active") ? "detail-toast" : "list-toast", "已移出备选");
+      toast($("screen-detail").classList.contains("active") ? "detail-toast" : "list-toast", "已移出收藏");
     }
 
     function shortlistToastId() {
@@ -4508,7 +6725,7 @@
 
     function addToShortlist(id) {
       if (shortlist.includes(id)) {
-        toast(shortlistToastId(), "已在备选");
+        toast(shortlistToastId(), "已在收藏");
         return;
       }
       const afterChange = () => {
@@ -4517,24 +6734,24 @@
         refreshActionPanels();
         if ($("screen-detail").classList.contains("active")) fillDetail();
       };
-      if (shortlist.length < SHORTLIST_MAX) {
+      const contactable = shortlist.filter((sid) => !isUnavailable(sid));
+      if (isUnavailable(id) || contactable.length < SHORTLIST_MAX) {
         shortlist.push(id);
         const p = person(id);
         if (p) p.favCount = (p.favCount || 0) + 1;
         afterChange();
-        toast(shortlistToastId(), "已加入备选");
+        toast(shortlistToastId(), "已加入收藏");
         return;
       }
-      // 第 4 人：拉起替换抽屉（全局浮层，列表/详情都可见）
+      // 可联系已满 3 人：拉起替换抽屉（暂不可联系不占名额，不出现在替换里）
       pendingReplaceId = id;
       const incoming = person(id);
-      $("replace-body").innerHTML = shortlist.map((sid) => {
+      $("replace-body").innerHTML = contactable.map((sid) => {
         const p = person(sid);
-        const bad = isUnavailable(sid);
-        return `<button type="button" class="replace-pick${isVip(p) ? " is-vip" : ""}${bad ? " is-unavailable" : ""}" data-replace="${sid}">
+        return `<button type="button" class="replace-pick${isVip(p) ? " is-vip" : ""}" data-replace="${sid}">
           ${mineCardMainHTML(p, sid)}
         </button>`;
-      }).join("") + `<p style="font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5">将加入「${displayName(incoming)}」· ¥${incoming.monthly}/月 参考价</p>`;
+      }).join("") + `<p style="font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5">将加入「${displayName(incoming)}」· ¥${priceOf(incoming)}/${priceUnitText()} 参考价</p>`;
       document.querySelectorAll("#replace-body [data-replace]").forEach((b) => {
         b.onclick = () => {
           const old = +b.dataset.replace;
@@ -4546,7 +6763,7 @@
           pendingReplaceId = null;
           $("replace-sheet").classList.remove("show");
           afterChange();
-          toast(shortlistToastId(), "已替换备选");
+          toast(shortlistToastId(), "已替换收藏");
         };
       });
       $("replace-sheet").classList.add("show");
@@ -4719,7 +6936,7 @@
     function startCall(id) {
       const p = person(id);
       if (!p) {
-        toast(activeToastId(), "该护理员暂不可联系");
+        toast(activeToastId(), "该护工暂不可联系");
         return;
       }
       currentId = id;
@@ -4792,7 +7009,7 @@
       renderCards();
       refreshActionPanels();
       updateCreditsUI();
-      toast(activeToastId(), "已标记采用。该护理员已对其他用户隐藏，护理员将收到通知");
+      toast(activeToastId(), "已标记采用。该护工已对其他用户隐藏，护工将收到通知");
     }
 
     function confirmAdopt() { markAdopt(currentId); }
@@ -4834,7 +7051,29 @@
       $("d-alias").textContent = displayName(p);
       const certSlot = $("d-cert-slot");
       if (certSlot) certSlot.innerHTML = certMarkHTML(p);
-      $("d-price-num").textContent = `¥${p.monthly} / 月`;
+      const skillUp = $("d-skill-up");
+      if (skillUp) {
+        const upgrading = isSkillUpgrading(p);
+        skillUp.hidden = !upgrading;
+      }
+      const dTimePrices = $("d-time-prices");
+      if (dTimePrices) dTimePrices.innerHTML = timePriceRowsHTML(p);
+      const dPlace = $("d-place");
+      if (dPlace) {
+        const places = personPlaces(p);
+        dPlace.innerHTML = places.length
+          ? places.map((c) => `<span class="lang">${c}</span>`).join("")
+          : `<span class="empty">暂未填写</span>`;
+      }
+      const dHire = $("d-hire-cap");
+      if (dHire) {
+        const caps = [];
+        if (p.canDay) caps.push("可按天");
+        if (p.canMonth) caps.push("可包月");
+        dHire.innerHTML = caps.length
+          ? caps.map((c) => `<span class="lang">${c}</span>`).join("")
+          : `<span class="empty">暂未填写</span>`;
+      }
       const heroCity = $("d-hero-city");
       if (heroCity) {
         const city = cityShort(p.city || "");
@@ -4921,8 +7160,14 @@
       }
 
       const verifies = p.verify || [];
+      const upgrading = isSkillUpgrading(p);
       const hasHealth = verifies.includes("健康证");
-      const otherCerts = verifies.filter((v) => v !== "健康证");
+      // 技能升级中 ↔ 护工证互斥：升级中不出护工证标签；健康证逻辑不变
+      const otherCerts = verifies.filter((v) => {
+        if (v === "健康证") return false;
+        if (upgrading && (v === "护工证" || v === "养老护工证" || String(v).includes("护工证"))) return false;
+        return true;
+      });
       const healthCert = CERTS["健康证"];
       const healthBox = $("d-health");
       if (hasHealth) {
@@ -4951,19 +7196,29 @@
           </div>`;
       }
       const certsBox = $("d-certs");
+      const certDt = certsBox?.previousElementSibling?.tagName === "DT"
+        ? certsBox.previousElementSibling
+        : null;
+      let certsHTML = "";
+      let hideCertRow = false;
       if (otherCerts.length) {
-        certsBox.innerHTML = otherCerts.map((v) =>
+        certsHTML = otherCerts.map((v) =>
           `<span class="tag cert" data-cert-tag="${v}">${v}</span>`
         ).join("");
-        certsBox.querySelectorAll("[data-cert-tag]").forEach((el) => {
-          el.onclick = () => {
-            if (CERTS[el.dataset.certTag]) openCert(el.dataset.certTag);
-            else openVerify(el.dataset.certTag);
-          };
-        });
+      } else if (upgrading) {
+        certsHTML = `<div class="skill-up-card"><div class="su-title">技能升级中</div></div>`;
       } else {
-        certsBox.innerHTML = `<span class="empty">暂无其他资质证书</span>`;
+        certsHTML = `<span class="empty">暂无其他资质证书</span>`;
       }
+      certsBox.innerHTML = certsHTML;
+      certsBox.hidden = hideCertRow;
+      if (certDt) certDt.hidden = hideCertRow;
+      certsBox.querySelectorAll("[data-cert-tag]").forEach((el) => {
+        el.onclick = () => {
+          if (CERTS[el.dataset.certTag]) openCert(el.dataset.certTag);
+          else openVerify(el.dataset.certTag);
+        };
+      });
 
       const inShort = shortlist.includes(p.id);
       syncFavBtn(inShort);
@@ -5028,7 +7283,7 @@
         ? "我的"
         : matchMode
           ? "为您推荐"
-          : "包月服务";
+          : "护工直聘";
       document.querySelectorAll("#mine-tabs .tab").forEach((t) =>
         t.classList.toggle("on", t.dataset.mineTab === mineTab));
       if (matchMode && matchFilters) {
@@ -5075,7 +7330,7 @@
         },
         {
           key: "budget", required: true,
-          title: "包月预算大概多少？",
+          title: "预算大概多少？",
           desc: "",
           layout: "grid", options: WIZ_BUDGETS
         },
@@ -5092,6 +7347,26 @@
       return !matchMode && !mineMode && !returningFilterApplied;
     }
 
+    function syncSchemeChrome() {
+      const fhTitle = $("fh-title");
+      if (fhTitle) fhTitle.textContent = "想找什么样的护工？";
+    }
+    function syncWashTabs() {
+      syncSegTabs("tab-wash-home", more.washTier);
+      syncSegTabs("tab-wash-list", more.washTier);
+    }
+    function setWashTier(next, opts = {}) {
+      more.washTier = next === "7次" ? "7次" : "1次";
+      syncWashTabs();
+      if (!opts.silent) {
+        updateFilterUI();
+        syncHeavyFilterUI();
+        resetListPage();
+        renderCards();
+        renderHomeBelow();
+        if ($("screen-detail") && $("screen-detail").classList.contains("active")) fillDetail();
+      }
+    }
     function syncPersonaChrome() {
       const list = $("screen-list");
       if (!list) return;
@@ -5099,38 +7374,138 @@
       const results = returningFilterApplied && !matchMode && !mineMode;
       list.classList.toggle("filter-heavy-mode", heavy);
       list.classList.toggle("filter-results", results);
+      syncSchemeChrome();
       syncHeavyFilterUI();
       renderHomeBelow();
-      if (!mineMode && !matchMode) $("list-title").textContent = "包月服务";
+      if (!mineMode && !matchMode) $("list-title").textContent = "护工直聘";
     }
 
+    function syncHomeMapMode(onMap) {
+      const list = $("screen-list");
+      if (!list) return;
+      const active = !!(onMap && isHeavyFilterMode());
+      list.classList.toggle("home-map-mode", active);
+      const hs = $("home-scroll");
+      if (active && hs) hs.scrollTop = 0;
+    }
+    function resetBrowseMapView() {
+      mapSelectedId = null;
+      mapFocusDistrict = null;
+      homeMapZoom = 1;
+      homeMapPan = { x: 0, y: 0 };
+      homeMapDisplayCity = null;
+    }
+    function browseMapHTML(mapPeople, { mapCity, emptyKind, shanghaiFallback } = {}) {
+      const city = mapCity || quick.city;
+      const mapPins = mapPeople.map((p) => mapPinHTML(p)).join("");
+      let emptyHTML = "";
+      if (!mapPeople.length) {
+        emptyHTML = `<div class="hb-map-empty">
+          <div>
+            <div class="hb-map-empty-t">当前城市暂无护工</div>
+            <div class="hb-map-empty-s">可换个城市再看</div>
+          </div>
+        </div>`;
+      }
+      const tipHTML = shanghaiFallback
+        ? `<div class="hb-map-fallback-tip">当前城市暂无护工，<strong>先看看上海的护工分布</strong></div>`
+        : "";
+      return `
+        ${tipHTML}
+        <div class="svc-map hb-map${mapSelectedId ? " has-card" : ""}" id="home-map" aria-label="${shanghaiFallback ? "上海人选地图（降级）" : "同城人选地图"}">
+          <div class="hb-map-stage">
+            <div class="hb-map-blocks" aria-hidden="true"></div>
+            <div class="map-roads" aria-hidden="true"></div>
+            <div class="map-water" aria-hidden="true"></div>
+          </div>
+          <div class="hb-map-overlay">
+            <div class="hb-map-dists">${mapDistrictLabelsHTML(city, mapPeople)}</div>
+            <div class="hb-map-pins">${mapPins}</div>
+          </div>
+          <div class="hb-map-sheet"></div>
+          ${emptyHTML}
+        </div>`;
+    }
+    function mountBrowseMap(host, mapPeople, opts = {}) {
+      if (!host) return;
+      homeMapPeopleCache = mapPeople;
+      homeMapDisplayCity = opts.mapCity || quick.city;
+      host.innerHTML = browseMapHTML(mapPeople, opts);
+      requestAnimationFrame(() => {
+        applyHomeMapTransform();
+        bindHomeMapPins(host, mapPeople);
+        bindHomeMapDistricts(host, mapPeople);
+        bindHomeMapInteract(host);
+        refreshMapSheet(host, mapPeople);
+      });
+    }
+    /** 地图 Tab：全平台无人 → 冷启动；同城无人有上海 → 降级看上海地图；否则本市空图 */
+    function mountHomeMapByEmptyState(host) {
+      if (!host) return;
+      const emptyKind = homeMapEmptyKind();
+      if (emptyKind === "platform") {
+        homeMapPeopleCache = [];
+        homeMapDisplayCity = quick.city;
+        if (typeof homeMapCleanup === "function") {
+          homeMapCleanup();
+          homeMapCleanup = null;
+        }
+        host.innerHTML = `<div class="home-map-cold">${coldStartEmptyHTML()}</div>`;
+        bindColdStartActions(host);
+        return;
+      }
+      const shPool = homeMapPeopleList("上海市");
+      const canFallbackSh = emptyKind === "city"
+        && quick.city !== "上海市"
+        && shPool.length > 0;
+      if (canFallbackSh) {
+        mountBrowseMap(host, mapPeopleSorted(shPool), {
+          mapCity: "上海市",
+          emptyKind: null,
+          shanghaiFallback: true
+        });
+        return;
+      }
+      const mapPeople = emptyKind === "city"
+        ? []
+        : mapPeopleSorted(homeMapPeopleList());
+      mountBrowseMap(host, mapPeople, {
+        mapCity: quick.city,
+        emptyKind,
+        shanghaiFallback: false
+      });
+    }
     function renderHomeBelow() {
       const box = $("home-below");
       if (!box) return;
       if (!isHeavyFilterMode()) {
         box.innerHTML = "";
+        syncHomeMapMode(false);
         return;
       }
       const localRecs = homeRecommendList();
       const first = isFirstPersona();
       const cityEmpty = !localRecs.length;
-      // 当前城无人：不展示「为您推荐/附近可约」标题，只留空态 + 上海推荐
+      // 当前城无人：不展示「同城推荐」标题，只留空态 + 上海推荐（列表 Tab）
       const fallbackShanghai = cityEmpty && quick.city !== "上海市"
         && homeRecommendList("上海市").length > 0;
-      let title = "为您推荐";
+      let title = "同城推荐";
       let tip = "";
       if (!cityEmpty) {
-        if (first) {
-          title = "附近可约护理员";
-          tip = homeFirstTip();
-        } else {
-          tip = homeReturningTip();
-        }
+        if (first) tip = homeFirstTip();
+        else tip = homeReturningTip();
       }
+      const onMap = homeBrowseTab === "map";
+      syncHomeMapMode(onMap);
       const cardHTML = (list) => list.map((p) =>
         first ? homeFirstCardHTML(p) : homeReturningCardHTML(p)
       ).join("");
       box.innerHTML = `
+        <div class="hb-view-tabs" role="tablist" aria-label="浏览方式">
+          <button type="button" class="hb-vt${onMap ? "" : " on"}" data-hb-view="list" role="tab" aria-selected="${onMap ? "false" : "true"}">列表</button>
+          <button type="button" class="hb-vt${onMap ? " on" : ""}" data-hb-view="map" role="tab" aria-selected="${onMap ? "true" : "false"}">地图</button>
+        </div>
+        ${onMap ? `<div class="home-map-host" id="home-map-mount"></div>` : `
         ${cityEmpty ? "" : `
         <div class="hb-hd">
           <div>
@@ -5141,27 +7516,44 @@
         <div class="hb-recs">
           ${localRecs.length ? cardHTML(localRecs) : cityEmptyHintHTML()}
         </div>
-        ${fallbackShanghai ? shanghaiRecommendBlockHTML("home") : ""}`;
-      bindColdStartActions(box);
-      box.querySelectorAll("[data-hb-id]").forEach((b) => {
-        b.onclick = () => openDetail(+b.dataset.hbId);
+        ${fallbackShanghai ? shanghaiRecommendBlockHTML("home") : ""}`}`;
+      box.querySelectorAll("[data-hb-view]").forEach((btn) => {
+        btn.onclick = () => {
+          const next = btn.dataset.hbView === "map" ? "map" : "list";
+          if (homeBrowseTab === next) return;
+          homeBrowseTab = next;
+          resetBrowseMapView();
+          renderHomeBelow();
+          if (window.__refreshBackTop) window.__refreshBackTop();
+        };
       });
+      bindColdStartActions(box);
+      if (onMap) {
+        mountHomeMapByEmptyState($("home-map-mount") || box);
+      } else {
+        box.querySelectorAll("[data-hb-id]").forEach((b) => {
+          b.onclick = () => openDetail(+b.dataset.hbId);
+        });
+      }
     }
 
     function syncHeavyFilterUI() {
       const skillV = $("fh-skill-v");
       const priceV = $("fh-price-v");
       if (!skillV) return;
-      const pickedSkills = skillList();
-      const hasSkill = pickedSkills.length > 0;
+      const hasSkill = hasSkillChoice();
       skillV.textContent = hasSkill ? skillSummary() : "请选择病症";
       skillV.classList.toggle("empty", !hasSkill);
       $("fh-skill").classList.toggle("has-val", hasSkill);
 
       const hasPrice = hasPriceFilter();
-      priceV.textContent = hasPrice ? priceLabel() : "不限参考价";
+      priceV.textContent = hasPrice
+        ? priceLabel()
+        : `不限参考价（${isWashTemplate() ? "按次" : (priceUnit === "day" ? "按天" : "按月")}）`;
       priceV.classList.toggle("empty", !hasPrice);
       $("fh-price").classList.toggle("has-val", hasPrice);
+
+      syncHireUI();
       const apply = $("fh-apply");
       if (apply) {
         apply.textContent = "查看人选";
@@ -5314,7 +7706,7 @@
       quick.district = district;
       quick.cert = "不限";
       quick.gender = "不限";
-      quick.skill = wiz.skill ? [wiz.skill] : [];
+      quick.skill = normalizeSkillPicks(wiz.skill ? [wiz.skill] : []);
       quick.priceMin = pMin;
       quick.priceMax = pMax;
       more.age = "不限";
@@ -5326,14 +7718,19 @@
     function updateFilterUI() {
       $("region-label").textContent = regionLabel(quick.city);
       const skillBtn = skillList();
-      const skillBtnText = !skillBtn.length ? "病症" : (skillBtn.length === 1 ? skillShort(skillBtn[0]) : `病症 ${skillBtn.length}`);
+      const skillBtnText = !skillBtn.length
+        ? "病症"
+        : (skillBtn.length === 1
+          ? skillShort(skillBtn[0])
+          : (skillBtn.every(isNoDisease) ? NO_DISEASE : `病症 ${diseaseSkills().length}`));
       $("btn-skill").textContent = skillBtnText;
       $("btn-price").textContent = priceLabel();
       $("btn-skill").classList.toggle("on", skillBtn.length > 0);
       $("btn-skill").classList.toggle("has-val", skillBtn.length > 0);
       $("btn-price").classList.remove("on");
       $("btn-price").classList.toggle("has-val", hasPriceFilter());
-      const moreOn = more.age !== "不限" || more.height !== "不限" || quick.cert !== "不限" || quick.gender !== "不限";
+      const moreOn = more.age !== "不限" || more.height !== "不限" || quick.cert !== "不限"
+        || quick.gender !== "不限" || more.place !== "不限";
       $("btn-more").classList.toggle("on", moreOn);
       const bm = $("btn-more-m");
       if (bm) { bm.classList.toggle("on", moreOn); }
@@ -5350,6 +7747,7 @@
         matchFilters.district = "不限";
         matchFilters.areaLabel = regionLabel(quick.city);
       }
+      resetHomeMapForCity();
       updateFilterUI();
       resetListPage();
       syncPersonaChrome();
@@ -5387,7 +7785,28 @@
       };
     }
 
-    /** 回到包月服务首页（原型不再经过 e护通首页截图） */
+    /** e护通首页（含护工直聘入口） */
+    function goEhutongHome() {
+      callpackDetailId = null;
+      returningFilterApplied = false;
+      matchMode = false;
+      mineMode = false;
+      matchFilters = null;
+      setListMode({});
+      syncSplitEntry();
+      show("home");
+      const scroll = document.querySelector("#screen-home .eh-scroll");
+      if (scroll) scroll.scrollTop = 0;
+      const tabs = $("persona-tabs");
+      if (tabs) tabs.hidden = persona !== "split-banner";
+    }
+
+    function syncSplitEntry() {
+      const home = $("screen-home");
+      if (home) home.classList.toggle("is-split-entry", persona === "split-banner");
+    }
+
+    /** 进入护工直聘首页 */
     function goMonthlyHome() {
       callpackDetailId = null;
       returningFilterApplied = false;
@@ -5395,12 +7814,14 @@
       mineMode = false;
       matchFilters = null;
       setListMode({});
+      syncPersonaChrome();
       show("list");
       const hs = $("home-scroll");
       if (hs) hs.scrollTop = 0;
       const tabs = $("persona-tabs");
       if (tabs) tabs.hidden = false;
     }
+
 
     function show(id) {
       const map = { match: "list", mine: "list", shortlist: "list", all: "list", help: "list" };
@@ -5416,6 +7837,8 @@
 
       document.querySelectorAll("[data-phone]").forEach((ph) =>
         ph.classList.toggle("active", ph.id === "screen-" + phoneId));
+      const tabs = $("persona-tabs");
+      if (tabs) tabs.hidden = phoneId === "home";
       if (phoneId === "list") {
         $("screen-list").classList.toggle("match-mode", false);
         $("screen-list").classList.toggle("mine-mode", mineMode);
@@ -5496,7 +7919,7 @@
       }
       if (!isFirstPersona()) snapshotReturningFilter();
       updateFilterUI(); resetListPage(); renderCards();
-      renderHomeBelow();
+      if (!isHeavyFilterMode()) renderHomeBelow();
       $("price-sheet").classList.remove("show");
     };
 
@@ -5571,6 +7994,72 @@
       syncMoreOpts();
       updateFilterUI();
     };
+
+    function bindSingleOpt(id, onPick) {
+      const box = $(id);
+      if (!box) return;
+      box.onclick = (e) => {
+        const b = e.target.closest(".opt"); if (!b) return;
+        [...box.children].forEach((o) => o.classList.remove("on"));
+        b.classList.add("on");
+        onPick(b.dataset.v);
+      };
+    }
+
+    function bindSegTabs(id, onPick) {
+      const box = $(id);
+      if (!box) return;
+      box.onclick = (e) => {
+        const b = e.target.closest(".seg"); if (!b) return;
+        onPick(b.dataset.v);
+      };
+    }
+    function onHireTabPick(v) {
+      const silent = isHeavyFilterMode();
+      setHireMode(v, { silent: true });
+      if (!silent) {
+        if (!isFirstPersona()) snapshotReturningFilter();
+        updateFilterUI();
+        resetListPage();
+        renderCards();
+        renderHomeBelow();
+      } else {
+        syncHeavyFilterUI();
+      }
+    }
+    function onPlaceTabPick(v) {
+      const silent = isHeavyFilterMode();
+      setPlace(v, { silent: true });
+      if (!silent) {
+        if (!isFirstPersona()) snapshotReturningFilter();
+        updateFilterUI();
+        resetListPage();
+        renderCards();
+        renderHomeBelow();
+      } else {
+        syncHeavyFilterUI();
+      }
+    }
+    bindSegTabs("tab-hire-home", onHireTabPick);
+    bindSegTabs("tab-hire-list", onHireTabPick);
+    bindSegTabs("tab-place-home", onPlaceTabPick);
+    bindSegTabs("tab-place-list", onPlaceTabPick);
+    function onServiceTimeTabPick(v) {
+      const silent = isHeavyFilterMode();
+      setServiceTime(v, { silent: true });
+      if (!silent) {
+        if (!isFirstPersona()) snapshotReturningFilter();
+        updateFilterUI();
+        resetListPage();
+        renderCards();
+        renderHomeBelow();
+      } else {
+        syncHeavyFilterUI();
+      }
+    }
+    bindSegTabs("tab-time-home", onServiceTimeTabPick);
+    bindSegTabs("tab-time-list", onServiceTimeTabPick);
+
     $("more-apply").onclick = () => {
       if (!isFirstPersona()) snapshotReturningFilter();
       updateFilterUI(); resetListPage(); renderCards(); $("more-sheet").classList.remove("show");
@@ -5584,8 +8073,7 @@
     function syncSkillSheet() {
       const picked = skillList();
       [...$("opt-skill-sheet").children].forEach((o) => {
-        const v = o.dataset.v;
-        o.classList.toggle("on", v === "不限" ? !picked.length : picked.includes(v));
+        o.classList.toggle("on", picked.includes(o.dataset.v));
       });
     }
     $("fh-skill").onclick = () => {
@@ -5595,28 +8083,31 @@
     $("opt-skill-sheet").onclick = (e) => {
       const b = e.target.closest(".opt"); if (!b) return;
       const box = $("opt-skill-sheet");
-      if (b.dataset.v === "不限") {
-        [...box.children].forEach((o) => o.classList.toggle("on", o.dataset.v === "不限"));
+      if (isNoDisease(b.dataset.v)) {
+        const turnOn = !b.classList.contains("on");
+        [...box.children].forEach((o) => {
+          o.classList.toggle("on", turnOn && isNoDisease(o.dataset.v));
+        });
         return;
       }
       b.classList.toggle("on");
-      const any = [...box.children].some((o) => o.classList.contains("on") && o.dataset.v !== "不限");
       [...box.children].forEach((o) => {
-        if (o.dataset.v === "不限") o.classList.toggle("on", !any);
+        if (isNoDisease(o.dataset.v)) o.classList.remove("on");
       });
     };
     $("skill-apply").onclick = () => {
-      quick.skill = [...$("opt-skill-sheet").querySelectorAll(".opt.on")]
-        .map((o) => o.dataset.v)
-        .filter((v) => v && v !== "不限");
-      skillList().forEach(rememberSkill);
+      quick.skill = normalizeSkillPicks(
+        [...$("opt-skill-sheet").querySelectorAll(".opt.on")].map((o) => o.dataset.v)
+      );
+      // 首页只改筛选草稿。历史关注留到点「查看人选」，避免同城推荐跟着变
+      if (!isHeavyFilterMode()) skillList().forEach(rememberSkill);
       if (matchMode && matchFilters) {
         matchFilters.skill = skillList()[0] || "";
         refreshMatchTags();
       }
       if (!isFirstPersona()) snapshotReturningFilter();
       updateFilterUI(); resetListPage(); renderCards();
-      renderHomeBelow();
+      if (!isHeavyFilterMode()) renderHomeBelow();
       $("skill-sheet").classList.remove("show");
     };
     $("fh-price").onclick = () => openPriceSheet();
@@ -5633,6 +8124,7 @@
       skillList().forEach(rememberSkill);
       if (!isFirstPersona()) snapshotReturningFilter();
       returningFilterApplied = true;
+      resetBrowseMapView();
       syncPersonaChrome();
       resetListPage();
       renderCards();
@@ -5710,11 +8202,14 @@
     document.querySelectorAll("[data-go]").forEach((el) => {
       el.addEventListener("click", (e) => { e.stopPropagation(); show(el.getAttribute("data-go")); });
     });
-    $("btn-home").onclick = () => goMonthlyHome();
+    $("btn-home").onclick = () => goEhutongHome();
+    if ($("btn-personnel-entry")) $("btn-personnel-entry").onclick = () => goMonthlyHome();
+    if ($("btn-split-entry")) $("btn-split-entry").onclick = () => goMonthlyHome();
     $("list-back").onclick = () => {
       if (returningFilterApplied && !mineMode) {
         if (!isFirstPersona()) snapshotReturningFilter();
         returningFilterApplied = false;
+        resetBrowseMapView();
         matchFilters = null;
         matchMode = false;
         setListMode({});
@@ -5722,9 +8217,9 @@
         renderCards();
         return;
       }
-      // 包月服务首页再点返回：仍留在包月服务首页（原型无 App 首页截图）
+      // 回 e护通首页（仅 banner 入口）
       if (!mineMode && !matchMode) {
-        goMonthlyHome();
+        goEhutongHome();
         return;
       }
       show("list");
@@ -5778,7 +8273,7 @@
         returningFilterApplied = true;
         clearCallPackOrdersDemo();
       } else if (persona === "no-staff") {
-        // 全平台无人：首页空态；点查看人选后结果页同为空态（无上海降级）；备选/已联系人数归零展示
+        // 全平台无人：首页空态；点查看人选后结果页同为空态（无上海降级）；收藏/已联系人数归零展示
         clearHomeFilters();
         returningFilterApplied = false;
         clearCallPackOrdersDemo();
@@ -5788,6 +8283,19 @@
         clearHomeFilters();
         returningFilterApplied = false;
         seedFirstExpiredCallPackOrders();
+      } else if (persona === "split-banner") {
+        clearHomeFilters();
+        returningFilterApplied = false;
+        clearCallPackOrdersDemo();
+        stopCallpackCountdown();
+        setListMode({});
+        syncSplitEntry();
+        show("home");
+        const tabs = $("persona-tabs");
+        if (tabs) tabs.hidden = false;
+        const scroll = document.querySelector("#screen-home .eh-scroll");
+        if (scroll) scroll.scrollTop = 0;
+        return;
       } else {
         clearHomeFilters();
         returningFilterApplied = false;
@@ -5805,6 +8313,20 @@
       if (ls && returningFilterApplied) ls.scrollTop = 0;
     };
 
+    function onWashTabPick(v) {
+      const silent = isHeavyFilterMode();
+      setWashTier(v, { silent: true });
+      if (!silent) {
+        updateFilterUI();
+        resetListPage();
+        renderCards();
+        renderHomeBelow();
+      } else {
+        syncHeavyFilterUI();
+        renderHomeBelow();
+      }
+    }
+
     (function setupBackTop() {
       const SHOW_AFTER = 220;
       function activeListScroll() {
@@ -5816,7 +8338,9 @@
         const btn = $("btn-back-top-list");
         if (!btn) return;
         const sc = activeListScroll();
-        btn.classList.toggle("show", !!(sc && sc.scrollTop >= SHOW_AFTER));
+        // 地图 Tab 时不显示回顶，避免与地图控件叠在一起
+        const hideForMap = !!(sc && sc.id === "home-scroll" && homeBrowseTab === "map");
+        btn.classList.toggle("show", !!(!hideForMap && sc && sc.scrollTop >= SHOW_AFTER));
       }
       function refreshDetailBackTop() {
         const btn = $("btn-back-top-detail");
@@ -5939,6 +8463,9 @@
       });
     })();
 
+    rebuildPricePresets();
+    applyPriceAxisToInputs();
+    syncPriceUnitSegUI();
     if (persona === "returning") {
       restoreReturningFilter();
       seedReturningCallPackOrders();
@@ -5949,8 +8476,8 @@
     syncPersonaChrome();
     renderCards();
     fillDetail();
-    // 原型直接进入包月服务首页
-    goMonthlyHome();
+    // 默认进入 e护通首页；点「护工直聘」进入找人列表
+    goEhutongHome();
   </script>
 </body>
 </html>
