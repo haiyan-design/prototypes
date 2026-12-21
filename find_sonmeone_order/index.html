@@ -2182,6 +2182,13 @@
     .short-item .row { display: flex; gap: 10px; align-items: flex-start; position: relative; z-index: 1; }
     .short-item .card-tags { margin-top: 6px; }
     .short-item .price-col { margin-left: auto; flex-shrink: 0; }
+    .short-item .price-col.is-miss {
+      margin-left: auto; max-width: 78px; text-align: right;
+    }
+    .short-item.is-vip .price-col.is-miss { margin-right: 8px; }
+    .short-item .price-col.is-miss .why {
+      font-size: 12px; font-weight: 750; line-height: 1.35; color: #c2410c; white-space: nowrap;
+    }
     .short-item .acts { display: flex; gap: 8px; margin-top: 10px; position: relative; z-index: 1; }
     .short-item .acts .btn { flex: 1; padding: 9px; font-size: 13px; }
     .short-item.is-unavailable,
@@ -2479,30 +2486,52 @@
       display: block; width: 100%; height: auto; vertical-align: top;
       pointer-events: none; user-select: none;
     }
-    #screen-home .eh-order-wrap { margin: 0; }
-    /* 金刚位槽：左右双入口 */
+    #screen-home .eh-order-wrap {
+      width: 100%;
+      margin: 0;
+      overflow: hidden;
+      /* 原图 589×220，只裁底部留白，宽度仍铺满 */
+      height: 126px;
+    }
+    #screen-home .eh-order-wrap .eh-shot {
+      width: 100%;
+      height: 140px;
+      object-fit: cover;
+      object-position: center top;
+      border-radius: 0;
+    }
+    /* 金刚位槽：左右双入口，比订单更宽、更高 */
     #screen-home .eh-gate {
-      margin: -2px 12px 12px;
-      padding: 12px;
-      border-radius: 14px;
-      background: #fff;
-      box-shadow: 0 2px 12px rgba(16, 40, 36, .05);
+      margin: 10px 8px 14px;
+      padding: 0;
+      background: transparent;
+      box-shadow: none;
     }
     #screen-home .eh-entry-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 8px;
     }
     #screen-home .eh-entry {
       border: none; cursor: pointer; font: inherit;
       text-align: left;
-      padding: 14px 12px 13px;
-      border-radius: 12px;
+      padding: 16px 14px 14px;
+      border-radius: 18px;
       display: flex; flex-direction: column; align-items: flex-start;
-      gap: 10px; min-height: 118px;
+      gap: 12px; min-height: 176px;
       position: relative; overflow: hidden;
+      box-shadow: 0 10px 24px rgba(20, 48, 40, .07);
       transition: opacity .22s ease, transform .18s ease, box-shadow .18s ease;
     }
+    #screen-home .eh-entry::before {
+      content: "";
+      position: absolute;
+      width: 128px; height: 128px; border-radius: 50%;
+      right: -42px; top: -48px;
+      pointer-events: none;
+    }
+    #screen-home .eh-entry.is-svc::before { background: rgba(232, 176, 96, .34); }
+    #screen-home .eh-entry.is-care::before { background: rgba(72, 196, 170, .32); }
     #screen-home .eh-entry.is-care {
       background:
         linear-gradient(165deg, rgba(154, 235, 220, .35) 0%, transparent 42%),
@@ -2521,8 +2550,9 @@
       transform: translateY(-1px);
     }
     #screen-home .eh-entry .ico {
-      width: 40px; height: 40px; border-radius: 12px;
+      width: 48px; height: 48px; border-radius: 16px;
       display: grid; place-items: center; flex-shrink: 0;
+      position: relative; z-index: 1;
     }
     #screen-home .eh-entry.is-care .ico {
       background: linear-gradient(160deg, #7fe0cd, #1fa88f);
@@ -2532,18 +2562,25 @@
       background: linear-gradient(160deg, #ebc48a, #c8843a);
       box-shadow: 0 4px 10px rgba(200, 132, 58, .25);
     }
-    #screen-home .eh-entry .ico svg { width: 22px; height: 22px; display: block; }
-    #screen-home .eh-entry .copy { min-width: 0; width: 100%; }
+    #screen-home .eh-entry .ico svg { width: 26px; height: 26px; display: block; }
+    #screen-home .eh-entry .copy { min-width: 0; width: 100%; position: relative; z-index: 1; }
     #screen-home .eh-entry .title {
-      display: block; font-size: 15px; font-weight: 800;
-      line-height: 1.25; margin-bottom: 5px; letter-spacing: .01em;
+      display: block; font-size: 18px; font-weight: 800;
+      line-height: 1.25; margin-bottom: 6px; letter-spacing: .01em;
     }
     #screen-home .eh-entry.is-care .title { color: #0d5f52; }
     #screen-home .eh-entry.is-svc .title { color: #7a4e1c; }
     #screen-home .eh-entry .desc {
-      display: block; font-size: 11px; color: #5a6a66;
-      line-height: 1.45;
+      display: block; font-size: 12px; color: #5c6b67;
+      line-height: 1.5;
     }
+    #screen-home .eh-entry .go {
+      margin-top: auto;
+      position: relative; z-index: 1;
+      font-size: 12px; font-weight: 750; letter-spacing: .04em;
+    }
+    #screen-home .eh-entry.is-svc .go { color: #a56a28; }
+    #screen-home .eh-entry.is-care .go { color: #0f7a68; }
     #screen-home .eh-below {
       padding-top: 2px;
       display: block;
@@ -2575,6 +2612,289 @@
     .filter-normal .seg-block { padding: 0 12px; margin-top: 8px; }
     .filter-normal .seg-block:first-child { margin-top: 10px; }
     .phone.match-mode .filter-normal .seg-block { display: none !important; }
+
+    /* 优选服务：当前板块 + 仅该板块真实存在的筛选项 */
+    #screen-svc { background: #fff; }
+    #screen-svc .svc-top { background: #1ec9a0; color: #fff; flex-shrink: 0; }
+    #screen-svc .svc-status {
+      height: 28px; padding: 8px 14px 0;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; font-weight: 650;
+    }
+    #screen-svc .svc-bar {
+      position: relative; height: 40px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 10px 6px;
+    }
+    #screen-svc .svc-city {
+      display: flex; align-items: center; gap: 2px;
+      font-size: 14px; font-weight: 650; z-index: 1;
+    }
+    #screen-svc .svc-city .pin { font-size: 13px; }
+    #screen-svc .svc-title {
+      position: absolute; left: 0; right: 0; text-align: center;
+      font-size: 17px; font-weight: 700; pointer-events: none;
+    }
+    #screen-svc .svc-capsule {
+      z-index: 1; display: flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,.22); border: 1px solid rgba(255,255,255,.55);
+      border-radius: 16px; padding: 3px 8px; height: 28px;
+    }
+    #screen-svc .svc-capsule .dots { letter-spacing: 1px; font-size: 14px; line-height: 1; }
+    #screen-svc .svc-capsule .ring {
+      width: 16px; height: 16px; border-radius: 50%;
+      border: 1.5px solid #fff; box-sizing: border-box;
+    }
+    #screen-svc .svc-search {
+      flex-shrink: 0; display: flex; align-items: center; gap: 8px;
+      padding: 8px 10px; background: #fff;
+    }
+    #screen-svc .svc-search-box {
+      flex: 1; display: flex; align-items: center; gap: 6px;
+      background: #f5f6f7; border-radius: 18px; padding: 0 10px; height: 34px;
+    }
+    #screen-svc .svc-search-box input {
+      flex: 1; border: none; background: transparent; font: inherit; font-size: 12px;
+      outline: none; min-width: 0; color: #333;
+    }
+    #screen-svc .svc-search-go {
+      border: 1px solid #1ec9a0; background: #fff; color: #12b48a;
+      font: inherit; font-size: 13px; font-weight: 700;
+      height: 30px; padding: 0 12px; border-radius: 16px; cursor: pointer;
+    }
+    #screen-svc .svc-cart {
+      position: relative; width: 26px; text-align: center; font-size: 18px; color: #333;
+    }
+    #screen-svc .svc-cart i {
+      position: absolute; top: -6px; right: -6px;
+      background: #ff4d4f; color: #fff; font-style: normal;
+      font-size: 10px; min-width: 14px; height: 14px; line-height: 14px;
+      border-radius: 8px; padding: 0 3px;
+    }
+    #screen-svc .svc-body {
+      flex: 1; min-height: 0; display: flex; flex-direction: column;
+      background: #fff; position: relative;
+    }
+    #screen-svc .svc-stick { flex-shrink: 0; background: #fff; z-index: 4; }
+    #screen-svc .svc-groups {
+      display: flex; padding: 4px 4px 0; border-bottom: 1px solid #eef1f0;
+      background: #fff;
+    }
+    #screen-svc .svc-groups button {
+      flex: 1; border: none; background: none; cursor: pointer; position: relative;
+      font: inherit; font-size: 13px; font-weight: 650; color: #9a9a9a;
+      padding: 12px 2px 11px; line-height: 1.2;
+    }
+    #screen-svc .svc-groups button.on {
+      color: #0a9a72; font-size: 16px; font-weight: 900;
+    }
+    #screen-svc .svc-groups button.on::after {
+      content: ""; position: absolute; left: 16%; right: 16%; bottom: 0;
+      height: 3px; border-radius: 2px; background: #1ec9a0;
+    }
+    #screen-svc .svc-top-blocks {
+      display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px 8px;
+    }
+    #screen-svc .svc-top-blocks[hidden] { display: none; }
+    #screen-svc .svc-top-blocks button {
+      border: none; background: #f4f5f6; color: #555; cursor: pointer;
+      font: inherit; font-size: 13px; font-weight: 650;
+      height: 30px; padding: 0 12px; border-radius: 15px;
+    }
+    #screen-svc .svc-top-blocks button.on {
+      background: #e7f8f3; color: #0f9a78; font-weight: 800;
+    }
+    #screen-svc .svc-scope {
+      display: flex; gap: 8px; padding: 8px 12px 10px;
+      border-bottom: 1px solid #f2f2f2; background: #fff;
+    }
+    #screen-svc .svc-scope[hidden] { display: none; }
+    #screen-svc .svc-scope button {
+      border: none; background: #f4f5f6; color: #666; cursor: pointer;
+      font: inherit; font-size: 12px; font-weight: 650;
+      height: 28px; padding: 0 12px; border-radius: 14px;
+    }
+    #screen-svc .svc-scope button.on {
+      background: #e7f8f3; color: #0f9a78; font-weight: 800;
+    }
+    #screen-svc .svc-main {
+      flex: 1; min-height: 0; display: flex; background: #fff;
+    }
+    #screen-svc .svc-side {
+      width: 90px; flex-shrink: 0; background: #f3f5f4;
+      overflow-y: auto; -webkit-overflow-scrolling: touch;
+    }
+    #screen-svc .svc-side[hidden] { display: none; }
+    #screen-svc .svc-side button {
+      width: 100%; border: none; background: transparent; cursor: pointer;
+      font: inherit; font-size: 13px; font-weight: 700; color: #5c6662;
+      padding: 13px 6px; line-height: 1.3; text-align: center;
+    }
+    #screen-svc .svc-side button.on {
+      background: #fff; color: #0a9a72; font-weight: 900;
+      box-shadow: inset 3px 0 0 #1ec9a0;
+    }
+    #screen-svc .svc-right {
+      flex: 1; min-width: 0; display: flex; flex-direction: column; background: #fff;
+    }
+    #screen-svc .svc-list-head {
+      display: flex; align-items: center; gap: 8px;
+      padding: 6px 10px 2px; flex-shrink: 0;
+    }
+    #screen-svc .svc-count {
+      flex: 1; min-width: 0; padding: 0; font-size: 11px; color: #999;
+    }
+    #screen-svc .svc-dim-sum {
+      flex-shrink: 0; border: none; background: none; cursor: pointer; padding: 0;
+      font: inherit; height: 24px;
+      display: flex; align-items: center; gap: 4px;
+      font-size: 12px; font-weight: 650; color: #666;
+    }
+    #screen-svc .svc-dim-sum.on { color: #12b48a; }
+    #screen-svc .svc-dim-sum[hidden] { display: none; }
+    #screen-svc .svc-dim-sum .arr {
+      flex-shrink: 0; width: 0; height: 0;
+      border-left: 3px solid transparent; border-right: 3px solid transparent;
+      border-top: 4px solid currentColor; opacity: .5;
+    }
+    #screen-svc .svc-dim-sum.open .arr { transform: rotate(180deg); }
+    #screen-svc .svc-quick {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+      padding: 4px 10px 8px; flex-shrink: 0;
+    }
+    #screen-svc .svc-quick[hidden] { display: none; }
+    #screen-svc .svc-quick-lab {
+      font-size: 11px; font-weight: 700; color: #999; margin-right: 2px;
+    }
+    #screen-svc .svc-quick button {
+      border: none; background: #f4f5f6; color: #555; cursor: pointer;
+      font: inherit; font-size: 12px; font-weight: 650;
+      height: 26px; padding: 0 10px; border-radius: 13px;
+    }
+    #screen-svc .svc-quick button.on {
+      background: #e7f8f3; color: #0f9a78; font-weight: 800;
+    }
+    #screen-svc .svc-drop {
+      position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: 5;
+      display: flex; flex-direction: column;
+    }
+    #screen-svc .svc-drop[hidden] { display: none; }
+    #screen-svc .svc-drop-panel {
+      background: #fff; padding: 8px 12px 14px;
+      max-height: calc(100% - 8px); overflow-y: auto; -webkit-overflow-scrolling: touch;
+      box-shadow: 0 10px 18px rgba(0,0,0,.06);
+    }
+    #screen-svc .svc-drop-mask { flex: 1; background: rgba(0,0,0,.28); }
+    #screen-svc .svc-from {
+      font-size: 11px; font-weight: 700; color: #12b48a; line-height: 1.2; margin-bottom: 2px;
+    }
+    #screen-svc .svc-drop .svc-lab {
+      font-size: 13px; font-weight: 700; color: #999; line-height: 1.2;
+      margin: 10px 0 8px;
+    }
+    #screen-svc .svc-drop .svc-lab:first-child { margin-top: 2px; }
+    #screen-svc .svc-drop .svc-board {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    }
+    #screen-svc .svc-drop .svc-board button {
+      border: none; background: #f5f6f7; color: #666;
+      font: inherit; font-size: 13px; font-weight: 500;
+      height: 36px; border-radius: 8px; cursor: pointer;
+    }
+    #screen-svc .svc-drop .svc-board button.on {
+      background: #e7f8f3; color: #0f9a78; font-weight: 700;
+    }
+    #screen-svc .svc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    #screen-svc .svc-chips button {
+      border: none; background: #f4f5f6; color: #555;
+      font: inherit; font-size: 12px; font-weight: 650;
+      height: 28px; padding: 0 10px; border-radius: 14px; cursor: pointer;
+    }
+    #screen-svc .svc-chips button.on { background: #e7f8f3; color: #0f9a78; }
+    #screen-svc .svc-list-scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 8px; }
+    #screen-svc .svc-card {
+      display: grid; grid-template-columns: 72px 1fr; gap: 8px;
+      padding: 10px 10px 12px; border-bottom: 1px solid #f3f3f3;
+    }
+    #screen-svc .svc-thumb {
+      width: 72px; height: 72px; border-radius: 8px;
+      background: linear-gradient(160deg, #8fd9c8, #1aa88a);
+    }
+    #screen-svc .svc-thumb.c1 { background: linear-gradient(160deg, #f0c48a, #e0973a); }
+    #screen-svc .svc-thumb.c2 { background: linear-gradient(160deg, #9ec0f5, #3d7ed8); }
+    #screen-svc .svc-thumb.c3 { background: linear-gradient(160deg, #f3b4c4, #d46a8a); }
+    #screen-svc .svc-name-row { display: flex; align-items: flex-start; gap: 4px; }
+    #screen-svc .svc-tier {
+      flex-shrink: 0; margin-top: 2px;
+      font-size: 10px; font-weight: 750; padding: 0 4px; border-radius: 3px; line-height: 1.5;
+    }
+    #screen-svc .svc-tier.t-特惠 { color: #e25b12; background: #fff1e6; }
+    #screen-svc .svc-tier.t-优选 { color: #2f6fe0; background: #eaf2ff; }
+    #screen-svc .svc-tier.t-金牌 { color: #b8860b; background: #fff6df; }
+    #screen-svc .svc-name {
+      font-size: 14px; font-weight: 750; color: #222; line-height: 1.35;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    #screen-svc .svc-meta { margin-top: 3px; font-size: 12px; color: #999; }
+    #screen-svc .svc-meta .score { color: #f5a623; font-weight: 750; }
+    #screen-svc .svc-blurb {
+      margin-top: 2px; font-size: 11px; color: #aaa;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    #screen-svc .svc-foot {
+      margin-top: 6px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    #screen-svc .svc-price { color: #ff6a00; font-weight: 800; font-size: 15px; }
+    #screen-svc .svc-price small { font-size: 11px; font-weight: 650; }
+    #screen-svc .svc-book {
+      border: none; cursor: pointer; font: inherit;
+      background: #1ec9a0; color: #fff; font-size: 12px; font-weight: 700;
+      padding: 5px 10px; border-radius: 14px; flex-shrink: 0;
+    }
+    #screen-svc .svc-empty {
+      padding: 36px 16px; text-align: center; color: #b0b0b0; font-size: 12px; line-height: 1.7;
+    }
+    #screen-svc .svc-empty button {
+      border: none; background: none; color: #12b48a; font: inherit; font-size: 12px; cursor: pointer;
+    }
+    #screen-svc .svc-tabbar {
+      flex-shrink: 0; height: 52px; border-top: 1px solid #eee;
+      display: grid; grid-template-columns: 1fr 1fr 64px 1fr 1fr;
+      background: #fff; position: relative; z-index: 2;
+    }
+    #screen-svc .svc-tab {
+      border: none; background: none; font: inherit; font-size: 10px; color: #8a8a8a;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+      cursor: pointer; position: relative;
+    }
+    #screen-svc .svc-tab svg { width: 22px; height: 22px; display: block; }
+    #screen-svc .svc-tab.on { color: #12b48a; font-weight: 700; }
+    #screen-svc .svc-tab-mark {
+      display: flex; flex-direction: column; align-items: center; gap: 1px;
+      min-width: 56px; padding: 2px 5px 1px; border-radius: 10px; line-height: 1.15;
+      white-space: nowrap;
+    }
+    #screen-svc .svc-tab.on .svc-tab-mark { background: #e7f8f3; }
+    #screen-svc .svc-star { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+    #screen-svc .svc-tab.on .svc-star { fill: currentColor; }
+    #screen-svc .svc-badge {
+      position: absolute; top: 2px; right: 16px;
+      background: #ff4d4f; color: #fff; font-style: normal; font-size: 10px;
+      min-width: 14px; height: 14px; line-height: 14px; border-radius: 8px; padding: 0 3px;
+    }
+    #screen-svc .svc-orb {
+      position: absolute; left: 50%; top: -18px; transform: translateX(-50%);
+      width: 54px; height: 54px; border-radius: 50%; border: 3px solid #fff; cursor: pointer; padding: 0;
+      background: conic-gradient(from 200deg, #5ee0c0, #6aa8ff, #f08ad4, #f6c15b, #5ee0c0);
+      box-shadow: 0 4px 10px rgba(20, 40, 40, .12);
+    }
+    #screen-svc .svc-orb span {
+      position: absolute; inset: 3px; border-radius: 50%;
+      background: radial-gradient(circle at 50% 42%, #e9fff8, #d7f6ee 70%);
+      display: grid; place-items: center;
+    }
+    #screen-svc .svc-orb svg { width: 26px; height: 26px; }
+    #screen-svc .toast { position: absolute; z-index: 6; }
 
   </style>
 </head>
@@ -2610,8 +2930,9 @@
               </span>
               <span class="copy">
                 <span class="title">优选服务</span>
-                <span class="desc">按场景和条件，匹配现有照护服务</span>
+                <span class="desc">多维条件筛选，匹配想要的照护服务</span>
               </span>
+              <span class="go">进入 ›</span>
             </button>
             <button type="button" class="eh-entry is-care" id="btn-personnel-entry" aria-label="护工直聘">
               <span class="ico" aria-hidden="true">
@@ -2624,6 +2945,7 @@
                 <span class="title">护工直聘</span>
                 <span class="desc">平台精选人员，多维条件满足您的需求</span>
               </span>
+              <span class="go">进入 ›</span>
             </button>
           </div>
         </div>
@@ -2637,6 +2959,81 @@
       <div class="toast" id="home-toast"></div>
     </div>
 
+    <div class="phone" id="screen-svc" data-phone>
+      <div class="svc-top">
+        <div class="svc-status"><span>14:04</span><span>▌▌▌ 58%</span></div>
+        <div class="svc-bar">
+          <div class="svc-city"><span class="pin">📍</span>上海市 ▾</div>
+          <div class="svc-title">分类</div>
+          <div class="svc-capsule" aria-hidden="true"><span class="dots">···</span><span class="ring"></span></div>
+        </div>
+      </div>
+      <div class="svc-search">
+        <div class="svc-search-box">
+          <span aria-hidden="true">🔍</span>
+          <input id="svc-q" type="search" placeholder="搜索服务" />
+        </div>
+        <button type="button" class="svc-search-go" id="svc-search-go">搜索</button>
+        <div class="svc-cart" aria-hidden="true">🛒<i>4</i></div>
+      </div>
+      <div class="svc-body">
+        <div class="svc-stick" id="svc-stick">
+          <div id="svc-nav"></div>
+        </div>
+        <div class="svc-main">
+          <aside class="svc-side" id="svc-side" hidden></aside>
+          <div class="svc-right">
+            <div class="svc-list-scroll" id="svc-scroll">
+              <div class="svc-list-head">
+                <div class="svc-count" id="svc-count"></div>
+                <button type="button" class="svc-dim-sum" id="svc-dim-sum" hidden></button>
+              </div>
+              <div class="svc-quick" id="svc-quick" hidden></div>
+              <div id="svc-list"></div>
+            </div>
+          </div>
+        </div>
+        <div class="svc-drop" id="svc-drop" hidden>
+          <div class="svc-drop-panel" id="svc-drop-panel"></div>
+          <div class="svc-drop-mask" id="svc-drop-mask"></div>
+        </div>
+      </div>
+      <div class="svc-tabbar">
+        <button type="button" class="svc-tab" id="svc-tab-home">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5z"/></svg>
+          首页
+        </button>
+        <button type="button" class="svc-tab on" id="svc-tab-cat">
+          <span class="svc-tab-mark">
+            <svg class="svc-star" viewBox="0 0 24 24"><path d="M12 3.6 14.5 8.7 20 9.5l-4 3.9.9 5.5L12 16.3 7.1 18.9 8 13.4 4 9.5l5.5-.8L12 3.6z"/></svg>
+            分类
+          </span>
+        </button>
+        <div></div>
+        <button type="button" class="svc-tab" id="svc-tab-cart">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 7h15l-1.6 8.2a1 1 0 0 1-1 .8H8.2a1 1 0 0 1-1-.8L5.2 4H3"/><circle cx="9" cy="20" r="1.3" fill="currentColor" stroke="none"/><circle cx="17" cy="20" r="1.3" fill="currentColor" stroke="none"/></svg>
+          <i class="svc-badge">4</i>
+          购物车
+        </button>
+        <button type="button" class="svc-tab" id="svc-tab-mine">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.2"/><path d="M5 19.2c1.4-3 3.8-4.4 7-4.4s5.6 1.4 7 4.4"/></svg>
+          我的
+        </button>
+        <button type="button" class="svc-orb" id="svc-orb" aria-label="e护通">
+          <span>
+            <svg viewBox="0 0 32 32" fill="none">
+              <rect x="8" y="10" width="16" height="13" rx="6" fill="#1ec9a0"/>
+              <circle cx="13" cy="16" r="1.4" fill="#fff"/>
+              <circle cx="19" cy="16" r="1.4" fill="#fff"/>
+              <path d="M13 19.2c1.6 1.2 4.4 1.2 6 0" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/>
+              <path d="M16 6v3" stroke="#1ec9a0" stroke-width="1.6" stroke-linecap="round"/>
+              <circle cx="16" cy="5" r="1.3" fill="#1ec9a0"/>
+            </svg>
+          </span>
+        </button>
+      </div>
+      <div class="toast" id="svc-toast"></div>
+    </div>
 
     <div class="phone" id="screen-list" data-phone>
       <div class="status-bar"><span>9:41</span><span>▌▌▌ 100%</span></div>
@@ -3483,7 +3880,8 @@
       return st ? `<span class="tag ${st.cls}">${st.text}</span>` : "";
     }
     /** 收藏 / 已联系 / 替换抽屉卡片主信息（无健康证、无性别年龄城市） */
-    function mineCardMainHTML(p, id) {
+    function mineCardMainHTML(p, id, mode) {
+      const aside = mode === "short" ? shortlistPriceHTML(p, id) : (quotedPrice(p) == null ? expandPriceHTML(p) : priceColHTML(p));
       return `
         ${avatarHTML(p, "sm")}
         <div style="flex:1;min-width:0">
@@ -3493,7 +3891,18 @@
           </div>
           <div class="card-tags">${cardCareTagsHTML(p)}</div>
         </div>
-        ${quotedPrice(p) == null ? expandPriceHTML(p) : priceColHTML(p)}`;
+        ${aside}`;
+    }
+    /** 收藏卡右侧：可接写当前档价；不可接把原因放在原价格位，不写金额 */
+    function shortlistPriceHTML(p, id) {
+      if (isUnavailable(id)) return "";
+      if (!acceptsCurrent(p).ok) {
+        const lines = acceptBits(p).map((b) => `<div class="why">${b}</div>`).join("");
+        return `<div class="price-col is-miss">${lines}</div>`;
+      }
+      const q = compareQuote(p);
+      if (q.n == null) return "";
+      return `<div class="price-col"><div class="num">¥${q.n}</div><div class="unit">/${priceUnitText()}</div><div class="ref">参考价</div></div>`;
     }
     function homeFirstCardHTML(p) {
       return `
@@ -4099,7 +4508,7 @@
         html: `<dt>推荐列表</dt><dd>硬过滤后按偏好排序，全量分页；顶部轻筛选吸顶同步条件。</dd>` },
       mine: { title: "我的", id: "P01d",
         html: `<dt>入口</dt><dd>列表右下角悬浮球「收藏」；内分收藏 / 已联系。</dd>
-          <dt>收藏</dt><dd>可联系最多 3 人；可联系≥2 人顶部一句结论并排对比，暂不可联系不占列、不占名额；移出收藏 / 详情 / 拨打电话。</dd>
+          <dt>收藏</dt><dd>可联系最多 3 人；可联系≥2 人顶部一句结论并排对比（可接、参考价、对症）。不可接的人在卡片上写原因、不写金额。暂不可联系不占列、不占名额；移出收藏 / 详情 / 拨打电话。</dd>
           <dt>已联系</dt><dd>已拨打或已采用；详情 / 采用 / 再拨打；可筛全部/已拨打/已采用。</dd>
           <dt>通话包</dt><dd>订单在小程序「我的订单」查看；护工直聘「我的」内不放购买记录入口。</dd>` },
       detail: { title: "人员详情", id: "P02",
@@ -6440,27 +6849,40 @@
       const timeOk = p.careOn?.[more.serviceTime] !== false;
       return { hireOk, timeOk, ok: hireOk && timeOk };
     }
-    function acceptLabel(p) {
+    function acceptBits(p) {
       const a = acceptsCurrent(p);
-      if (a.ok) return "可接";
+      if (a.ok) return [];
       const bits = [];
       if (!a.hireOk) bits.push(hireMode === "按月" ? "不可包月" : "不可按天");
       if (!a.timeOk) bits.push("未开" + more.serviceTime);
-      return bits.join("·");
+      return bits;
+    }
+    function acceptLabel(p) {
+      const bits = acceptBits(p);
+      return bits.length ? bits.join("·") : "可接";
     }
     /** 当前聘用方式 + 当前时段都可接才有参考价；未开档不拿别的档换算 */
     function quotedPrice(p) {
-      if (!p || !acceptsCurrent(p).ok) return null;
-      return priceOf(p);
+      const q = compareQuote(p);
+      return q.mark ? q.n : null;
     }
-    /** 可接且有当前档价的人里，点出更贵的那位；不写差额。价格相同或凑不满两位则不写。 */
+    /** 对比参考价：不接当前方式或该档没填过 → 无价。只缺时段但该档填过价仍写出，且不参与更低/更贵 */
+    function compareQuote(p) {
+      if (!p) return { n: null, mark: false };
+      const a = acceptsCurrent(p);
+      if (!a.hireOk) return { n: null, mark: false };
+      const slot = slotOwnDaily(p, more.serviceTime);
+      if (slot == null) return { n: null, mark: false };
+      const n = priceUnit === "day" ? slot : slot * 26;
+      return { n, mark: !!a.ok };
+    }
     function dearerEntries(live) {
-      const priced = live.map((e) => ({ e, n: quotedPrice(e.p) })).filter((x) => x.n != null);
+      const priced = live.map((e) => ({ e, q: compareQuote(e.p) })).filter((x) => x.q.mark && x.q.n != null);
       if (priced.length < 2) return null;
-      const max = Math.max(...priced.map((x) => x.n));
-      const min = Math.min(...priced.map((x) => x.n));
+      const max = Math.max(...priced.map((x) => x.q.n));
+      const min = Math.min(...priced.map((x) => x.q.n));
       if (max === min) return null;
-      return priced.filter((x) => x.n === max).map((x) => x.e);
+      return priced.filter((x) => x.q.n === max).map((x) => x.e);
     }
     function dearerText(top) {
       return top.map((e) => displayName(e.p)).join("、") + "更贵";
@@ -6477,9 +6899,7 @@
         const gap = shortDiseaseScore(best.p).score - shortDiseaseScore(second.p).score;
         if (gap > 0 && shortDiseaseScore(best.p).score > 0) {
           clause = `${displayName(best.p)}对症多 ${gap} 项`;
-          if (top) {
-            clause += top.length === 1 && top[0].id === best.id ? "，也更贵" : `，${dearerText(top)}`;
-          }
+          if (top) clause += top.length === 1 && top[0].id === best.id ? "，也更贵" : `，${dearerText(top)}`;
         }
       }
       if (!clause && top) clause = dearerText(top);
@@ -6501,11 +6921,12 @@
     function shortCompareHTML(live) {
       if (live.length < 2) return "";
       const diseasesOn = diseaseSkills().length > 0;
-      const prices = live.map((e) => quotedPrice(e.p)).filter((n) => n != null);
-      const minPrice = prices.length ? Math.min(...prices) : null;
+      const quotes = live.map((e) => compareQuote(e.p));
+      const markPrices = quotes.filter((q) => q.mark && q.n != null).map((q) => q.n);
+      const minPrice = markPrices.length ? Math.min(...markPrices) : null;
+      const priceDiff = new Set(markPrices).size > 1;
       const matchScores = live.map((e) => shortDiseaseScore(e.p).score);
       const maxMatch = diseasesOn && matchScores.length ? Math.max(...matchScores) : null;
-      const priceDiff = new Set(prices).size > 1;
       const matchDiff = diseasesOn && new Set(matchScores).size > 1;
       const acceptFlags = live.map((e) => acceptsCurrent(e.p).ok);
       const acceptDiff = new Set(acceptFlags).size > 1;
@@ -6531,12 +6952,11 @@
         else cls.push("sc-same");
         return `<div class="${cls.join(" ")}">${acceptLabel(e.p)}</div>`;
       });
-      const priceCells = live.map((e) => {
-        const n = shownPrice(e.p);
-        const ok = acceptsCurrent(e.p).ok;
-        if (n == null) return `<div class="sc-cell sc-miss">—</div>`;
-        const better = ok && minPrice != null && n === minPrice && priceDiff;
-        return `<div class="${scCellClass({ better, diff: ok && priceDiff && !better, same: ok && !priceDiff, bad: !ok })}">¥${n}/${priceUnitText()}</div>`;
+      const priceCells = live.map((e, i) => {
+        const q = quotes[i];
+        if (q.n == null) return `<div class="sc-cell sc-miss">-</div>`;
+        const better = q.mark && minPrice != null && q.n === minPrice && priceDiff;
+        return `<div class="${scCellClass({ better, diff: q.mark && priceDiff && !better, same: q.mark && !priceDiff && markPrices.length > 1, bad: !q.mark })}">¥${q.n}/${priceUnitText()}</div>`;
       });
       const matchCells = live.map((e) => {
         const m = shortDiseaseScore(e.p);
@@ -6581,7 +7001,7 @@
       const cards = entries.map(({ id, p, bad }) => `
           <div class="short-item${isVip(p) ? " is-vip" : ""}${bad ? " is-unavailable" : ""}" data-short-id="${id}">
             ${bad ? `<button type="button" class="contact-trash" data-remove-unavailable="${p.id}" aria-label="移出失效收藏">${TRASH_ICON}</button>` : ""}
-            <div class="row">${mineCardMainHTML(p, id)}</div>
+            <div class="row">${mineCardMainHTML(p, id, "short")}</div>
             <div class="acts">
               <button type="button" class="btn ghost" data-remove="${p.id}" ${bad ? "disabled" : ""}>移出收藏</button>
               <button type="button" class="btn soft" data-open="${p.id}" ${bad ? "disabled" : ""}>详情</button>
@@ -7787,6 +8207,436 @@
       if (tabs) tabs.hidden = true;
     }
 
+    /** 优选服务：现网分类页里的业务板块和在售服务 */
+    const SVC_CATS = ["急诊陪护", "居家看护", "居家专项服务", "居家包月服务", "住院陪护", "涉外特护", "陪诊陪检", "住院专项服务", "智能洗护", "上门复健", "小儿调理", "保健调理", "安宁疗护", "实体商品"];
+    const SVC_CATALOG = [
+      { cat: "急诊陪护", name: "急诊夜间陪护", time: "夜间", tier: "特惠", price: 299, score: "4.9", sales: 423, blurb: "非常好", from: true },
+      { cat: "急诊陪护", name: "急诊夜间陪护", time: "夜间", tier: "优选", price: 369, score: "5.0", sales: 221, blurb: "", from: true },
+      { cat: "急诊陪护", name: "急诊夜间陪护", time: "夜间", tier: "金牌", price: 549, score: "5.0", sales: 97, blurb: "", from: true },
+      { cat: "急诊陪护", name: "急诊日间陪护", time: "日间", tier: "特惠", price: 299, score: "5.0", sales: 275, blurb: "", from: true },
+      { cat: "急诊陪护", name: "急诊日间陪护", time: "日间", tier: "优选", price: 369, score: "5.0", sales: 186, blurb: "", from: true },
+      { cat: "急诊陪护", name: "急诊日间陪护", time: "日间", tier: "金牌", price: 549, score: "5.0", sales: 103, blurb: "", from: true },
+      { cat: "居家看护", name: "居家日间12小时陪护（三天起）", time: "日间", tier: "特惠", price: 279, score: "4.1", sales: 313, blurb: "还行", from: true },
+      { cat: "居家看护", name: "居家日间12小时陪护（三天起）", time: "日间", tier: "优选", price: 339, score: "5.0", sales: 108, blurb: "", from: true },
+      { cat: "居家看护", name: "居家日间12小时陪护（三天起）", time: "日间", tier: "金牌", price: 499, score: "5.0", sales: 78, blurb: "", from: true },
+      { cat: "居家看护", name: "居家夜间12小时陪护（三天起）", time: "夜间", tier: "特惠", price: 299, score: "5.0", sales: 22, blurb: "舒护士很专业", from: true },
+      { cat: "居家专项服务", name: "居家专业清肺排痰", time: "", tier: "", price: 159, score: "1.0", sales: 260, blurb: "服务非常好", from: true },
+      { cat: "居家专项服务", name: "居家专业取便", time: "", tier: "", price: 159, score: "5.0", sales: 258, blurb: "", from: true },
+      { cat: "居家包月服务", name: "包月住家24小时照护", time: "全天", tier: "", price: 9109, score: "5.0", sales: 259, blurb: "做事勤快，经验标准", from: true },
+      { cat: "居家包月服务", name: "包月不住家12小时照护", time: "", tier: "", price: 9109, score: "5.0", sales: 259, blurb: "服务细致耐心，每天准点汇报", from: true },
+      { cat: "住院陪护", name: "住院日间12小时陪护（三天起）", time: "日间", tier: "特惠", price: 279, score: "5.0", sales: 305, blurb: "服务态度好，技术专业", from: true },
+      { cat: "住院陪护", name: "住院日间12小时陪护（三天起）", time: "日间", tier: "优选", price: 339, score: "5.0", sales: 124, blurb: "", from: true },
+      { cat: "住院陪护", name: "住院日间12小时陪护（三天起）", time: "日间", tier: "金牌", price: 499, score: "5.0", sales: 83, blurb: "", from: true },
+      { cat: "住院陪护", name: "住院夜间12小时陪护（三天起）", time: "夜间", tier: "特惠", price: 299, score: "4.9", sales: 306, blurb: "非常好", from: true },
+      { cat: "涉外特护", name: "护士日间8小时特护", time: "日间", tier: "特惠", price: 469, score: "5.0", sales: 79, blurb: "", from: true },
+      { cat: "涉外特护", name: "护士日间8小时特护", time: "日间", tier: "优选", price: 559, score: "5.0", sales: 78, blurb: "", from: true },
+      { cat: "涉外特护", name: "护士日间8小时特护", time: "日间", tier: "金牌", price: 839, score: "5.0", sales: 78, blurb: "", from: true },
+      { cat: "涉外特护", name: "护士夜间8小时特护", time: "夜间", tier: "特惠", price: 499, score: "4.5", sales: 92, blurb: "", from: true },
+      { cat: "涉外特护", name: "护士夜间8小时特护", time: "夜间", tier: "优选", price: 599, score: "5.0", sales: 0, blurb: "", from: true },
+      { cat: "涉外特护", name: "护士夜间8小时特护", time: "夜间", tier: "金牌", price: 899, score: "5.0", sales: 87, blurb: "", from: true },
+      { cat: "陪诊陪检", name: "麻醉/特殊检查陪诊", time: "", tier: "", price: 269, score: "5.0", sales: 304, blurb: "", from: true },
+      { cat: "陪诊陪检", name: "门诊就诊陪诊", time: "", tier: "", price: 289, score: "5.0", sales: 263, blurb: "", from: true },
+      { cat: "陪诊陪检", name: "血透/放疗/化疗陪诊", time: "", tier: "", price: 399, score: "5.0", sales: 189, blurb: "", from: true },
+      { cat: "陪诊陪检", name: "出院陪诊（含手续代办）", time: "", tier: "", price: 99, score: "5.0", sales: 115, blurb: "", from: true },
+      { cat: "陪诊陪检", name: "住院患者陪检", time: "", tier: "", price: 129, score: "5.0", sales: 104, blurb: "", from: true },
+      { cat: "陪诊陪检", name: "远程代复诊", time: "", tier: "", price: 169, score: "5.0", sales: 39, blurb: "", from: true },
+      { cat: "住院专项服务", name: "院内卧床患者头部清洁", time: "", tier: "", price: 59, score: "5.0", sales: 259, blurb: "", from: true },
+      { cat: "住院专项服务", name: "住院专业清肺排痰", time: "", tier: "", price: 159, score: "5.0", sales: 155, blurb: "", from: true },
+      { cat: "住院专项服务", name: "住院专业取便", time: "", tier: "", price: 159, score: "5.0", sales: 451, blurb: "", from: true },
+      { cat: "住院专项服务", name: "住院术后患者排气辅助", time: "", tier: "", price: 59, score: "5.0", sales: 452, blurb: "", from: true },
+      { cat: "住院专项服务", name: "住院高压氧陪仓", time: "", tier: "", price: 259, score: "5.0", sales: 451, blurb: "", from: true },
+      { cat: "智能洗护", name: "卧床患者全身洗护", time: "", tier: "", price: 259, score: "5.0", sales: 265, blurb: "非常满意", from: true },
+      { cat: "智能洗护", name: "偏瘫/行动不便患者居家全身洗护", time: "", tier: "", price: 289, score: "5.0", sales: 265, blurb: "", from: true },
+      { cat: "智能洗护", name: "术后患者（带管/伤口）居家全身洗护", time: "", tier: "", price: 289, score: "5.0", sales: 222, blurb: "", from: true },
+      { cat: "上门复健", name: "肩周炎疼痛舒缓", time: "", tier: "", price: 1914, score: "5.0", sales: 387, blurb: "", from: true },
+      { cat: "上门复健", name: "肩周炎解冻抬手复健", time: "", tier: "", price: 4188, score: "5.0", sales: 237, blurb: "", from: true },
+      { cat: "上门复健", name: "膝痛舒缓", time: "", tier: "", price: 1914, score: "5.0", sales: 290, blurb: "", from: true },
+      { cat: "上门复健", name: "膝关节复健", time: "", tier: "", price: 4188, score: "5.0", sales: 158, blurb: "", from: true },
+      { cat: "上门复健", name: "产后腰背痛舒缓", time: "", tier: "", price: 1914, score: "5.0", sales: 398, blurb: "", from: true },
+      { cat: "上门复健", name: "产后腹直肌分离复健", time: "", tier: "", price: 4188, score: "5.0", sales: 210, blurb: "", from: true },
+      { cat: "上门复健", name: "小腿骨折术后复健", time: "", tier: "", price: 1017, score: "5.0", sales: 204, blurb: "", from: true },
+      { cat: "上门复健", name: "中风后偏瘫复健", time: "", tier: "", price: 2792, score: "5.0", sales: 155, blurb: "", from: true },
+      { cat: "小儿调理", name: "小儿食欲差·健脾开胃", time: "", tier: "", price: 1374, score: "5.0", sales: 356, blurb: "", from: true },
+      { cat: "小儿调理", name: "小儿腹胀便秘·排便", time: "", tier: "", price: 1603, score: "5.0", sales: 379, blurb: "", from: true },
+      { cat: "小儿调理", name: "小儿入睡难·安睡调理", time: "", tier: "", price: 916, score: "5.0", sales: 150, blurb: "", from: true },
+      { cat: "保健调理", name: "颈部酸痛舒缓", time: "", tier: "", price: 954, score: "5.0", sales: 453, blurb: "", from: true },
+      { cat: "保健调理", name: "腰背酸痛舒缓", time: "", tier: "", price: 954, score: "5.0", sales: 407, blurb: "", from: true },
+      { cat: "安宁疗护", name: "安宁疗护15天", time: "", tier: "", price: 7509, score: "5.0", sales: 256, blurb: "", from: true },
+      { cat: "实体商品", name: "长短可调节袖口一体式护工服（常规款-女）", time: "", tier: "", price: 220, score: "5.0", sales: 155, blurb: "挺好的", from: false },
+      { cat: "实体商品", name: "服务人员工服", time: "", tier: "", price: 200, score: "5.0", sales: 130, blurb: "工服面料不错，款式也可以哦", from: false },
+      { cat: "实体商品", name: "长短可调节袖口一体式护工服（常规款-男）", time: "", tier: "", price: 220, score: "5.0", sales: 49, blurb: "", from: false },
+      { cat: "实体商品", name: "慢病逆转肠道菌群检测+医生1对1服务", time: "", tier: "", price: 1998, score: "4.8", sales: 5, blurb: "很好", from: false }
+    ];
+    const SVC_GROUPS = [
+      {
+        name: "护工服务",
+        cats: ["急诊陪护", "住院陪护", "居家看护", "涉外特护", "居家包月服务", "住院专项服务", "居家专项服务", "智能洗护", "安宁疗护"],
+        rows: [
+          { cats: ["急诊陪护", "住院陪护", "居家看护", "涉外特护", "安宁疗护"] },
+          { cats: ["居家包月服务", "住院专项服务", "居家专项服务", "智能洗护"] }
+        ]
+      },
+      { name: "陪诊陪检", cats: ["陪诊陪检"] },
+      { name: "保健调理", cats: ["保健调理", "小儿调理"] },
+      { name: "康复服务", cats: ["上门复健"] },
+      { name: "实体商品", cats: ["实体商品"] }
+    ];
+    const SVC_CAT_LABEL = {
+      "居家包月服务": "居家包月",
+      "住院专项服务": "住院专项",
+      "居家专项服务": "居家专项"
+    };
+    const SVC_DIM_ORDER = {
+      scene: ["住院", "居家", "上门"],
+      need: ["气切", "卧床", "术后"],
+      mode: ["住家", "不住家"]
+    };
+    let svcCat = SVC_CATS[0];
+    let svcGroupPick = SVC_GROUPS[0].name;
+    let svcBlockScope = "";
+    let svcScene = "";
+    let svcNeed = "";
+    let svcMode = "";
+    let svcDimsOpen = false;
+    const SVC_BLOCK_SCOPE = {
+      "急诊陪护": ["住院"],
+      "住院陪护": ["住院"],
+      "涉外特护": ["住院", "居家"],
+      "住院专项服务": ["住院"],
+      "安宁疗护": ["住院"],
+      "居家看护": ["居家"],
+      "居家包月服务": ["居家"],
+      "居家专项服务": ["居家"],
+      "智能洗护": ["居家"]
+    };
+    const SVC_SCENE = {
+      "急诊陪护": "住院", "住院陪护": "住院", "涉外特护": "住院", "住院专项服务": "住院", "安宁疗护": "住院",
+      "居家看护": "居家", "居家专项服务": "居家", "居家包月服务": "居家",
+      "陪诊陪检": "上门", "上门复健": "上门", "小儿调理": "上门", "保健调理": "上门"
+    };
+    function svcSceneOf(s) {
+      if (s.cat === "智能洗护") return s.name.includes("居家") ? "居家" : "住院";
+      return SVC_SCENE[s.cat] || "";
+    }
+    function svcNeedsOf(s) {
+      const n = [];
+      if (/卧床|偏瘫/.test(s.name) && s.cat !== "上门复健") n.push("卧床");
+      if (/术后|带管|伤口/.test(s.name) && s.cat !== "上门复健") n.push("术后");
+      if (/气切/.test(s.name)) n.push("气切");
+      return n;
+    }
+    function svcModeOf(s) {
+      if (s.cat !== "居家包月服务") return "";
+      if (s.name.includes("不住家")) return "不住家";
+      if (s.name.includes("住家")) return "住家";
+      return "";
+    }
+    function svcPickDims(items) {
+      const pick = (key, label, values) => {
+        const opts = svcOrder(key, [...new Set(values.filter(Boolean))]);
+        return opts.length > 1 ? { key, label, options: opts } : null;
+      };
+      return [
+        pick("scene", "场所", items.map(svcSceneOf)),
+        pick("need", "护理", items.flatMap(svcNeedsOf)),
+        pick("mode", "方式", items.map(svcModeOf))
+      ].filter(Boolean);
+    }
+    function svcMoney(n, from) {
+      const num = n >= 1000 ? n.toLocaleString("zh-CN") : n.toFixed(2);
+      return "¥" + num + (from ? "<small>起</small>" : "");
+    }
+    function svcOrder(key, values) {
+      const pref = SVC_DIM_ORDER[key] || [];
+      return values.slice().sort((a, b) => {
+        const ia = pref.indexOf(a);
+        const ib = pref.indexOf(b);
+        return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+      });
+    }
+    function svcDimsOf(cat) {
+      return svcPickDims(SVC_CATALOG.filter((s) => s.cat === cat));
+    }
+    function svcGroupCats(name) {
+      const g = SVC_GROUPS.find((x) => x.name === name);
+      return g ? g.cats : [];
+    }
+    function svcUseSide(g) {
+      return !!(g && (g.rows || g.cats.length > 3));
+    }
+    function svcScopeCats(g) {
+      const all = (g && g.cats) || [];
+      if (!svcBlockScope || !svcUseSide(g)) return all.slice();
+      return all.filter((c) => (SVC_BLOCK_SCOPE[c] || []).includes(svcBlockScope));
+    }
+    function svcSyncCatToScope(g) {
+      const cats = svcScopeCats(g);
+      if (!cats.length) {
+        svcCat = "";
+        return;
+      }
+      if (!svcCat || !cats.includes(svcCat)) {
+        svcCat = cats[0];
+        clearSvcFilters();
+        svcDimsOpen = false;
+      }
+    }
+    function svcCatLabel(cat) {
+      return SVC_CAT_LABEL[cat] || cat;
+    }
+    function svcDimValue(key) {
+      if (key === "scene") return svcScene;
+      if (key === "need") return svcNeed;
+      return svcMode;
+    }
+    function clearSvcFilters() {
+      svcScene = "";
+      svcNeed = "";
+      svcMode = "";
+    }
+    function svcScrollTop() {
+      const sc = $("svc-scroll");
+      if (sc) sc.scrollTop = 0;
+    }
+    function svcCurrentDims() {
+      return svcCat ? svcDimsOf(svcCat) : [];
+    }
+    function svcBindCatButtons(root) {
+      if (!root) return;
+      root.querySelectorAll("[data-cat]").forEach((b) => {
+        b.onclick = () => {
+          const next = b.dataset.cat || "";
+          if (next === svcCat) return;
+          svcCat = next;
+          clearSvcFilters();
+          svcDimsOpen = false;
+          svcScrollTop();
+          renderSvc();
+        };
+      });
+    }
+    function svcBlockBtn(cat, label) {
+      return `<button type="button" class="${cat === svcCat ? "on" : ""}" data-cat="${cat}">${label}</button>`;
+    }
+    function renderSvcNav() {
+      const box = $("svc-nav");
+      if (!box) return;
+      const g = SVC_GROUPS.find((x) => x.name === svcGroupPick) || SVC_GROUPS[0];
+      const useSide = svcUseSide(g);
+      if (!useSide) svcBlockScope = "";
+      else svcSyncCatToScope(g);
+      /* 实体商品本身就是板块，不再叠一层同名芯片 */
+      const topChips = !useSide && g.name !== "实体商品"
+        ? `<div class="svc-top-blocks">${g.cats.map((c) => svcBlockBtn(c, svcCatLabel(c))).join("")}</div>`
+        : "";
+      const scopeBar = useSide
+        ? `<div class="svc-scope">${[["", "全部"], ["住院", "住院"], ["居家", "居家"]].map(([v, lab]) =>
+            `<button type="button" class="${svcBlockScope === v ? "on" : ""}" data-scope="${v}">${lab}</button>`
+          ).join("")}</div>`
+        : "";
+      box.innerHTML = `
+        <div class="svc-groups">
+          ${SVC_GROUPS.map((x) => `<button type="button" class="${x.name === g.name ? "on" : ""}" data-group="${x.name}">${x.name}</button>`).join("")}
+        </div>
+        ${scopeBar}
+        ${topChips}`;
+      box.querySelectorAll("[data-group]").forEach((b) => {
+        b.onclick = () => {
+          const next = SVC_GROUPS.find((x) => x.name === b.dataset.group);
+          if (!next || next.name === svcGroupPick) return;
+          svcGroupPick = next.name;
+          svcBlockScope = "";
+          svcCat = next.cats[0];
+          clearSvcFilters();
+          svcDimsOpen = false;
+          svcScrollTop();
+          renderSvc();
+        };
+      });
+      box.querySelectorAll("[data-scope]").forEach((b) => {
+        b.onclick = () => {
+          const next = b.dataset.scope || "";
+          if (next === svcBlockScope) return;
+          svcBlockScope = next;
+          svcSyncCatToScope(g);
+          svcScrollTop();
+          renderSvc();
+        };
+      });
+      svcBindCatButtons(box);
+    }
+    function renderSvcSide() {
+      const side = $("svc-side");
+      if (!side) return;
+      const g = SVC_GROUPS.find((x) => x.name === svcGroupPick) || SVC_GROUPS[0];
+      if (!svcUseSide(g)) {
+        side.hidden = true;
+        side.innerHTML = "";
+        return;
+      }
+      side.hidden = false;
+      const allowed = new Set(svcScopeCats(g));
+      const rows = g.rows || [{ cats: g.cats }];
+      const bits = [];
+      rows.forEach((row) => {
+        row.cats.filter((c) => allowed.has(c)).forEach((c) => {
+          bits.push(svcBlockBtn(c, svcCatLabel(c)));
+        });
+      });
+      side.innerHTML = bits.join("");
+      svcBindCatButtons(side);
+    }
+    function renderSvcTools() {
+      const sum = $("svc-dim-sum");
+      const quick = $("svc-quick");
+      if (!sum) return;
+      const dims = svcCurrentDims();
+      const alive = new Set(dims.map((d) => d.key));
+      if (!alive.has("scene")) svcScene = "";
+      if (!alive.has("need")) svcNeed = "";
+      if (!alive.has("mode")) svcMode = "";
+      if (!dims.length) {
+        svcDimsOpen = false;
+        sum.hidden = true;
+        sum.innerHTML = "";
+        if (quick) { quick.hidden = true; quick.innerHTML = ""; }
+        return;
+      }
+      /* 只有一个共性维度时直接铺开，发挥最大用处；多个才收进下拉 */
+      if (dims.length === 1) {
+        const d = dims[0];
+        const cur = svcDimValue(d.key);
+        const chips = [["", "不限"]].concat(d.options.map((o) => [o, o]));
+        svcDimsOpen = false;
+        sum.hidden = true;
+        sum.innerHTML = "";
+        if (quick) {
+          quick.hidden = false;
+          quick.innerHTML = `<span class="svc-quick-lab">${d.label}</span>${chips.map(([v, lab]) =>
+            `<button type="button" class="${cur === v ? "on" : ""}" data-dim="${d.key}" data-v="${v}">${lab}</button>`
+          ).join("")}`;
+          quick.querySelectorAll("[data-dim]").forEach((b) => {
+            b.onclick = () => {
+              setSvcDim(b.dataset.dim, b.dataset.v || "");
+              svcScrollTop();
+              renderSvc();
+            };
+          });
+        }
+        return;
+      }
+      if (quick) { quick.hidden = true; quick.innerHTML = ""; }
+      const picked = dims.map((d) => svcDimValue(d.key)).filter(Boolean);
+      const sumText = picked.length
+        ? picked.join(" · ")
+        : `筛选 · ${dims.map((d) => d.label).join(" ")}`;
+      sum.hidden = false;
+      sum.classList.toggle("on", !!(picked.length || svcDimsOpen));
+      sum.classList.toggle("open", svcDimsOpen);
+      sum.innerHTML = `${sumText}<span class="arr"></span>`;
+    }
+    function setSvcDim(key, v) {
+      if (key === "scene") svcScene = v;
+      if (key === "need") svcNeed = v;
+      if (key === "mode") svcMode = v;
+    }
+    function renderSvcDrop() {
+      const drop = $("svc-drop");
+      const panel = $("svc-drop-panel");
+      const stick = $("svc-stick");
+      if (!drop || !panel) return;
+      const dims = svcCurrentDims();
+      if (!svcDimsOpen || !dims.length || dims.length === 1) { drop.hidden = true; return; }
+      panel.innerHTML = dims.map((d) => {
+        const cur = svcDimValue(d.key);
+        const chips = [["", "不限"]].concat(d.options.map((o) => [o, o]));
+        return `<div class="svc-lab">${d.label}</div><div class="svc-board">${chips.map(([v, lab]) =>
+          `<button type="button" class="${cur === v ? "on" : ""}" data-dim="${d.key}" data-v="${v}">${lab}</button>`
+        ).join("")}</div>`;
+      }).join("");
+      drop.style.top = (stick ? stick.offsetHeight : 0) + "px";
+      drop.hidden = false;
+      panel.querySelectorAll("[data-dim]").forEach((b) => {
+        b.onclick = () => {
+          setSvcDim(b.dataset.dim, b.dataset.v || "");
+          svcDimsOpen = false;
+          svcScrollTop();
+          renderSvc();
+        };
+      });
+    }
+    function filteredSvc() {
+      const q = (($("svc-q") && $("svc-q").value) || "").trim();
+      const g = SVC_GROUPS.find((x) => x.name === svcGroupPick) || SVC_GROUPS[0];
+      const groupCats = !svcCat ? new Set(svcScopeCats(g)) : null;
+      return SVC_CATALOG.filter((s) => {
+        if (svcCat) {
+          if (s.cat !== svcCat) return false;
+        } else if (!groupCats.has(s.cat)) {
+          return false;
+        }
+        if (svcScene && svcSceneOf(s) !== svcScene) return false;
+        if (svcNeed && !svcNeedsOf(s).includes(svcNeed)) return false;
+        if (svcMode && svcModeOf(s) !== svcMode) return false;
+        if (q && !s.name.includes(q)) return false;
+        return true;
+      });
+    }
+    function renderSvc() {
+      const list = $("svc-list");
+      const count = $("svc-count");
+      if (!list) return;
+      renderSvcNav();
+      renderSvcSide();
+      renderSvcTools();
+      renderSvcDrop();
+      const hit = filteredSvc();
+      if (count) count.textContent = `共 ${hit.length} 个服务`;
+      if (!hit.length) {
+        list.innerHTML = `<div class="svc-empty">未找到相关服务？<br><button type="button" id="svc-cs">点击联系客服</button>获取帮助</div>`;
+        const cs = $("svc-cs");
+        if (cs) cs.onclick = () => toast("svc-toast", "联系客服（示意）");
+        return;
+      }
+      list.innerHTML = hit.map((s, i) => `
+        <article class="svc-card">
+          <div class="svc-thumb c${(SVC_CATS.indexOf(s.cat) + 4) % 4}"></div>
+          <div>
+            ${!svcCat ? `<div class="svc-from">${s.cat}</div>` : ""}
+            <div class="svc-name-row">
+              ${s.tier ? `<span class="svc-tier t-${s.tier}">${s.tier}</span>` : ""}
+              <span class="svc-name">${s.name}</span>
+            </div>
+            <div class="svc-meta"><span class="score">${s.score}分</span> · 销量 ${s.sales}</div>
+            ${s.blurb ? `<div class="svc-blurb">${s.blurb}</div>` : ""}
+            <div class="svc-foot">
+              <span class="svc-price">${svcMoney(s.price, s.from)}</span>
+              <button type="button" class="svc-book" data-i="${i}">${s.cat === "实体商品" ? "去购买" : "立即预约"}</button>
+            </div>
+          </div>
+        </article>`).join("");
+      list.querySelectorAll(".svc-book").forEach((btn) => {
+        btn.onclick = () => {
+          const s = hit[Number(btn.dataset.i)];
+          toast("svc-toast", `${s.cat === "实体商品" ? "购买" : "预约"}示意：${s.name}`);
+        };
+      });
+    }
+    function goSvcPage() {
+      show("svc");
+      svcCat = SVC_CATS[0];
+      svcGroupPick = SVC_GROUPS[0].name;
+      svcBlockScope = "";
+      clearSvcFilters();
+      svcDimsOpen = false;
+      if ($("svc-q")) $("svc-q").value = "";
+      const sc = $("svc-scroll");
+      if (sc) sc.scrollTop = 0;
+      renderSvc();
+      const tabs = $("persona-tabs");
+      if (tabs) tabs.hidden = true;
+    }
+
     /** 进入护工直聘首页 */
     function goMonthlyHome() {
       callpackDetailId = null;
@@ -7819,7 +8669,7 @@
       document.querySelectorAll("[data-phone]").forEach((ph) =>
         ph.classList.toggle("active", ph.id === "screen-" + phoneId));
       const tabs = $("persona-tabs");
-      if (tabs) tabs.hidden = phoneId === "home";
+      if (tabs) tabs.hidden = phoneId === "home" || phoneId === "svc";
       if (phoneId === "list") {
         $("screen-list").classList.toggle("match-mode", false);
         $("screen-list").classList.toggle("mine-mode", mineMode);
@@ -8186,8 +9036,22 @@
     $("btn-home").onclick = () => goEhutongHome();
     if ($("btn-personnel-entry")) $("btn-personnel-entry").onclick = () => goMonthlyHome();
     if ($("btn-service-entry")) {
-      $("btn-service-entry").onclick = () => chooseServiceGate();
+      $("btn-service-entry").onclick = () => goSvcPage();
     }
+    if ($("svc-dim-sum")) $("svc-dim-sum").onclick = () => {
+      svcDimsOpen = !svcDimsOpen;
+      renderSvc();
+    };
+    if ($("svc-drop-mask")) $("svc-drop-mask").onclick = () => {
+      svcDimsOpen = false;
+      renderSvc();
+    };
+    if ($("svc-q")) $("svc-q").addEventListener("input", () => renderSvc());
+    if ($("svc-search-go")) $("svc-search-go").onclick = () => renderSvc();
+    if ($("svc-tab-home")) $("svc-tab-home").onclick = () => goEhutongHome();
+    if ($("svc-orb")) $("svc-orb").onclick = () => toast("svc-toast", "e护通（示意）");
+    if ($("svc-tab-cart")) $("svc-tab-cart").onclick = () => toast("svc-toast", "购物车（示意）");
+    if ($("svc-tab-mine")) $("svc-tab-mine").onclick = () => toast("svc-toast", "我的（示意）");
     $("list-back").onclick = () => {
       if (returningFilterApplied && !mineMode) {
         if (!isFirstPersona()) snapshotReturningFilter();
