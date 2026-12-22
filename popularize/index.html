@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>达人推荐码 · 交互原型</title>
+  <style>
+    :root {
+      --brand: #1fa88a;
+      --brand-deep: #178f75;
+      --staff: #2b6de8;
+      --staff-deep: #1f56c4;
+      --text: #1a1a1a;
+      --text-2: #666;
+      --text-3: #999;
+      --bg: #f3f5f7;
+      --phone-w: 390px;
+      --phone-h: 844px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { min-height: 100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+      background: #dfe6ea; color: var(--text);
+      display: flex; flex-direction: column; align-items: center;
+      padding: 56px 12px 24px;
+    }
+    .phone-fit { width: var(--phone-w); height: var(--phone-h); position: relative; }
+    .phone {
+      width: var(--phone-w); height: var(--phone-h); background: #fff; border-radius: 36px;
+      overflow: hidden; position: absolute; left: 0; top: 0; transform-origin: top left;
+      box-shadow: 0 0 0 10px #1c1c1e, 0 0 0 12px #3a3a3c, 0 18px 48px rgba(0,0,0,.24);
+    }
+    .status-bar {
+      height: 44px; padding: 12px 22px 0; display: flex; justify-content: space-between;
+      align-items: center; font-size: 14px; font-weight: 600; flex-shrink: 0; z-index: 20; position: relative;
+      background: #fff;
+    }
+    .page { position: absolute; inset: 0; display: none; flex-direction: column; background: var(--bg); }
+    .page.active { display: flex; }
+    .nav-bar {
+      height: 44px; display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px; flex-shrink: 0; background: #fff;
+    }
+    .nav-bar .back {
+      width: 32px; height: 32px; border: none; background: none; color: inherit;
+      font-size: 26px; cursor: pointer; line-height: 1;
+    }
+    .nav-bar .title { font-size: 17px; font-weight: 600; }
+    .nav-bar .capsule {
+      width: 87px; height: 30px; border-radius: 15px; border: 1px solid rgba(0,0,0,.08);
+      background: rgba(255,255,255,.55); display: flex; align-items: center; justify-content: space-evenly;
+      font-size: 12px; color: #333;
+    }
+    .toast {
+      position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%);
+      background: rgba(0,0,0,.72); color: #fff; padding: 10px 18px; border-radius: 10px;
+      font-size: 13px; z-index: 200; display: none; white-space: nowrap;
+    }
+    .toast.show { display: block; }
+
+    .mine-scroll { flex: 1; overflow-y: auto; background: #f4f6f8; padding-bottom: 72px; }
+    .profile { padding: 4px 16px 14px; background: #fff; }
+    .profile-row { display: flex; align-items: center; gap: 12px; }
+    .avatar {
+      width: 56px; height: 56px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
+      background: #e8f6f2;
+    }
+    .profile-name { font-size: 18px; font-weight: 700; }
+    .badge-row { display: flex; gap: 6px; margin-top: 7px; }
+    .badge-partner, .badge-daren {
+      display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px 2px 6px;
+      font-size: 11px; color: #fff; border-radius: 20px; font-weight: 600;
+    }
+    .badge-partner { background: linear-gradient(90deg, #5b7cfa, #7b6cf0); }
+    .badge-daren { background: linear-gradient(90deg, #2bb896, #1fa88a); }
+    .bell {
+      width: 34px; height: 34px; border-radius: 50%; margin-left: auto; position: relative;
+      display: grid; place-items: center; color: #666;
+    }
+    .bell .dot {
+      position: absolute; top: -2px; right: -2px; min-width: 16px; height: 16px; padding: 0 4px;
+      border-radius: 8px; background: #f04444; color: #fff; font-size: 10px; display: grid; place-items: center;
+    }
+    .metric-row { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 16px; text-align: center; }
+    .metric-row .ico { height: 22px; display: grid; place-items: center; color: #8b95a1; margin-bottom: 4px; }
+    .metric-row .t { font-size: 13px; font-weight: 500; }
+    .metric-row .s { font-size: 11px; color: var(--text-3); margin-top: 3px; }
+    .asset-card {
+      margin: 10px 12px 0; background: #fff; border-radius: 14px; padding: 14px 4px 12px;
+      display: grid; grid-template-columns: 1.35fr repeat(4, 1fr); text-align: center;
+    }
+    .asset-card .num { font-size: 16px; font-weight: 700; }
+    .asset-card .lab { font-size: 11px; color: var(--text-3); margin-top: 4px; }
+
+    .daren-card {
+      margin: 12px; border-radius: 16px; overflow: visible; color: #fff; position: relative;
+      background: linear-gradient(135deg, #2fd0ae 0%, #1db392 48%, #14997a 100%);
+      box-shadow: 0 8px 20px rgba(20,160,126,.22);
+    }
+    .daren-card.legacy .code-now {
+      display: flex; align-items: center; gap: 10px; width: 100%;
+      border: none; background: transparent; color: #fff; cursor: pointer;
+      padding: 16px 16px 10px; text-align: left;
+    }
+    .code-now .title { font-size: 16px; font-weight: 600; }
+    .code-now .title::after { content: " ›"; opacity: .75; font-weight: 500; }
+    .qr-thumb {
+      width: 46px; height: 46px; border-radius: 8px; background: #fff;
+      display: grid; place-items: center; flex-shrink: 0; overflow: hidden;
+    }
+    .qr-thumb svg, .sun { width: 100%; height: 100%; display: block; }
+    .crown {
+      position: absolute; right: 10px; top: -2px; width: 58px; height: 58px; pointer-events: none;
+      filter: drop-shadow(0 4px 8px rgba(180,120,0,.35));
+    }
+    .code-stack { padding: 16px 12px 4px; display: flex; flex-direction: column; gap: 8px; position: relative; z-index: 1; }
+    .code-row {
+      display: flex; align-items: center; gap: 10px; width: 100%;
+      border: none; cursor: pointer; text-align: left; color: #fff;
+      background: rgba(255,255,255,.14); border-radius: 12px; padding: 8px 10px;
+    }
+    .code-row .meta { flex: 1; min-width: 0; }
+    .code-row .name { font-size: 15px; font-weight: 700; }
+    .code-row .name::after { content: " ›"; opacity: .7; font-weight: 500; }
+    .code-row .tag {
+      font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 8px;
+      background: rgba(255,255,255,.2); flex-shrink: 0;
+    }
+    .daren-actions {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 6px 6px 14px; position: relative;
+    }
+    .daren-act {
+      border: none; background: transparent; color: #fff; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 2px;
+    }
+    .daren-act .ico {
+      width: 42px; height: 42px; border-radius: 50%;
+      background: rgba(255,255,255,.18);
+      display: grid; place-items: center;
+    }
+    .daren-act .ico svg { width: 22px; height: 22px; }
+    .daren-act span { font-size: 12px; font-weight: 500; }
+    .crown { width: 56px; height: 56px; right: 12px; top: -14px; z-index: 2; }
+    .daren-card.legacy .code-now { padding-right: 64px; }
+    .code-stack { padding-top: 16px; }
+
+    .menu-list {
+      margin: 0 12px 16px; background: #fff; border-radius: 14px; overflow: hidden;
+    }
+    .menu-item {
+      display: flex; align-items: center; gap: 12px; padding: 15px 16px;
+      border-bottom: 1px solid #f2f3f5; font-size: 15px; width: 100%;
+      border-left: none; border-right: none; border-top: none; background: #fff;
+      font: inherit; text-align: left; cursor: pointer;
+    }
+    .menu-item:last-child { border-bottom: none; }
+    .menu-item .mi { width: 22px; height: 22px; display: grid; place-items: center; color: #2aa88a; }
+    .menu-item .mi svg { width: 18px; height: 18px; }
+    .menu-item .chev { margin-left: auto; color: #d0d0d0; font-size: 18px; }
+
+    .tabbar {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 62px; background: #fff;
+      border-top: 1px solid #eee; display: grid; grid-template-columns: 1fr 1fr 64px 1fr 1fr;
+      align-items: center; padding-bottom: 6px; z-index: 30;
+    }
+    .tab {
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 10px; color: #888; border: none; background: none; cursor: pointer;
+    }
+    .tab.active { color: var(--brand); }
+    .tab .ti { font-size: 18px; line-height: 1; }
+    .tab-fab {
+      width: 54px; height: 54px; border-radius: 50%; margin: -20px auto 0;
+      background: conic-gradient(from 200deg, #5ad6c0, #7b6cf0, #f0b429, #5ad6c0);
+      display: grid; place-items: center; color: #fff; font-size: 11px; font-weight: 700;
+      border: 3px solid #fff; box-shadow: 0 4px 14px rgba(42,184,150,.35);
+    }
+    .tab-wrap { position: relative; }
+    .badge-dot {
+      position: absolute; top: -2px; right: 20px; background: #f44; color: #fff; font-size: 10px;
+      min-width: 16px; height: 16px; border-radius: 8px; display: grid; place-items: center;
+    }
+
+    .qr-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .code-stack { padding-right: 18px; }
+
+    .code-modal {
+      position: absolute; inset: 0; z-index: 80; display: none;
+      background: rgba(18, 28, 26, .62);
+    }
+    .code-modal.show { display: block; }
+    .code-sheet {
+      position: absolute; left: 0; right: 0; top: 118px;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .code-sheet .poster {
+      width: 286px; height: auto; display: block; border-radius: 16px;
+    }
+    .share-row {
+      width: 100%; margin-top: 26px; padding: 0 4px;
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 0;
+    }
+    .share-item {
+      border: none; background: transparent; color: #ececec; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 7px;
+      font: inherit; font-size: 10px; white-space: nowrap; line-height: 1.2;
+    }
+    .share-item img {
+      width: 52px; height: 52px; border-radius: 14px; display: block; object-fit: cover;
+    }
+    .code-close {
+      position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%);
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,.85); background: rgba(20,20,20,.35);
+      color: #fff; font-size: 22px; line-height: 32px; cursor: pointer;
+    }
+
+    .land-scroll { flex: 1; overflow-y: auto; padding: 16px; }
+    .land-hero {
+      border-radius: 16px; padding: 18px 16px; color: #fff; margin-bottom: 12px;
+    }
+    .land-hero.service { background: linear-gradient(135deg, #2fd0ae, #14997a); }
+    .land-hero.staff { background: linear-gradient(135deg, #4d86f0, #2b6de8); }
+    .land-hero .k { font-size: 12px; opacity: .9; }
+    .land-hero h2 { font-size: 20px; margin: 6px 0; }
+    .land-card { background: #fff; border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+    .land-card .name { font-size: 16px; font-weight: 700; }
+    .land-card .sub { font-size: 12px; color: #888; margin-top: 4px; }
+    .land-card .price { color: #ff6a00; font-weight: 700; margin-top: 8px; }
+    .field { margin-top: 10px; }
+    .field label { display: block; font-size: 12px; color: #888; margin-bottom: 4px; }
+    .field input {
+      width: 100%; height: 40px; border: 1px solid #e6eaed; border-radius: 8px; padding: 0 10px; font: inherit;
+    }
+
+    .list-scroll { flex: 1; overflow-y: auto; padding: 12px; }
+    .sum {
+      background: #fff; border-radius: 12px; padding: 14px; display: flex; justify-content: space-between;
+      margin-bottom: 10px; font-size: 13px;
+    }
+    .person {
+      background: #fff; border-radius: 12px; padding: 12px 14px; display: flex; gap: 10px; margin-bottom: 8px;
+    }
+    .person .pav {
+      width: 40px; height: 40px; border-radius: 50%; background: #eaf0ff; color: var(--staff);
+      display: grid; place-items: center; font-weight: 700; flex-shrink: 0;
+    }
+    .person .n { font-size: 14px; font-weight: 600; }
+    .person .s { font-size: 12px; color: #888; margin-top: 3px; }
+    .person .st { margin-left: auto; font-size: 12px; font-weight: 600; align-self: center; }
+    .st.ok { color: var(--brand); }
+    .st.wait { color: #e39b12; }
+
+    .partner-scroll { flex: 1; overflow-y: auto; padding: 12px; }
+    .invite-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .invite-card {
+      border: none; border-radius: 12px; padding: 12px 8px; color: #fff; text-align: left; cursor: pointer; min-height: 92px;
+    }
+    .invite-card .t { font-size: 13px; font-weight: 700; margin-top: 8px; }
+    .invite-card .s { font-size: 11px; opacity: .9; margin-top: 4px; }
+    .c1 { background: linear-gradient(145deg, #7b8cff, #5b6cf0); }
+    .c2 { background: linear-gradient(145deg, #f0b429, #e39b12); }
+    .c3 { background: linear-gradient(145deg, #3ec9a8, #1fa88a); }
+    .note {
+      background: #fff8e8; color: #8a5a00; border-radius: 10px; padding: 10px 12px;
+      font-size: 12px; line-height: 1.5; margin-bottom: 12px;
+    }
+
+    #page-orders { background: #f4f6f8; }
+    #page-orders .status-bar,
+    #page-orders .nav-bar { background: #5bc4a6; color: #fff; }
+    #page-orders .nav-bar { position: relative; }
+    #page-orders .nav-bar .back { color: #fff; }
+    #page-orders .nav-bar .title { position: absolute; left: 50%; transform: translateX(-50%); }
+    #page-orders .nav-bar .title { color: #fff; font-weight: 600; }
+    #page-orders .nav-home {
+      width: 28px; height: 28px; border: none; background: none; color: #fff;
+      display: grid; place-items: center; cursor: pointer; margin-left: 2px;
+    }
+    #page-orders .nav-left { display: flex; align-items: center; }
+    #page-orders .capsule { background: rgba(255,255,255,.92); border-color: transparent; }
+    .rec-sheet {
+      flex: 1; min-height: 0; display: flex; flex-direction: column;
+      background: #fff; border-radius: 16px 16px 0 0; overflow: hidden;
+    }
+    .rec-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; padding: 4px 16px 0;
+      border-bottom: 1px solid #f1f3f4;
+    }
+    .rec-tab {
+      border: none; background: none; height: 42px; font: inherit; font-size: 15px;
+      color: #8b939c; cursor: pointer; position: relative;
+    }
+    .rec-tab.on { color: #1fa88a; font-weight: 700; }
+    .rec-tab.on::after {
+      content: ""; position: absolute; left: 50%; bottom: 0; width: 28px; height: 3px;
+      margin-left: -14px; border-radius: 2px; background: #1fa88a;
+    }
+    .rec-pane { display: none; flex: 1; min-height: 0; flex-direction: column; }
+    .rec-pane.on { display: flex; }
+    .order-filters {
+      display: flex; align-items: center; gap: 6px; padding: 10px 10px 8px;
+    }
+    .chip {
+      border: none; background: #f3f5f6; color: #666; border-radius: 14px;
+      height: 26px; padding: 0 8px; font: inherit; font-size: 11px; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+    .chip.on { background: #e7f7f2; color: #1fa88a; font-weight: 600; }
+    .chip-filter {
+      margin-left: auto; border: none; background: none; color: #666;
+      font: inherit; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 2px;
+    }
+    .rec-scroll { flex: 1; overflow-y: auto; padding: 0 12px 20px; background: #f5f6f8; }
+    .rec-sum { padding: 8px 4px 10px; }
+    .rec-sum .n { font-size: 14px; font-weight: 700; }
+    .rec-sum .m { margin-top: 4px; font-size: 12px; color: #999; }
+    .rec-sum .m b, .rec-sum .m .share-n { color: #ff7a1a; font-weight: 700; }
+    .order-card, .staff-card {
+      background: #fff; border-radius: 12px; padding: 12px; margin-bottom: 10px;
+    }
+    .order-top, .staff-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+    .order-no { font-size: 12px; color: #666; }
+    .order-st { font-size: 12px; color: #e39b12; flex-shrink: 0; }
+    .order-st.done { color: #e39b12; }
+    .order-buyer { margin-top: 6px; font-size: 12px; color: #999; }
+    .order-goods { display: flex; gap: 10px; margin-top: 10px; }
+    .order-goods img { width: 72px; height: 72px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
+    .order-goods .gn { font-size: 14px; font-weight: 700; line-height: 1.35; }
+    .order-goods .gq { margin-top: 6px; font-size: 12px; color: #999; }
+    .order-pay { margin-top: 10px; text-align: right; font-size: 12px; color: #666; }
+    .order-pay b { color: #222; font-weight: 700; }
+    .order-pay .rw { color: #ff7a1a; font-weight: 700; }
+    .rec-end { text-align: center; color: #c0c4c8; font-size: 12px; padding: 8px 0 4px; }
+    .staff-card {
+      padding: 14px 14px 12px; margin-bottom: 10px;
+    }
+    .staff-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .staff-who { min-width: 0; }
+    .staff-phone { font-size: 16px; font-weight: 700; line-height: 1.3; letter-spacing: .2px; }
+    .staff-st { font-size: 12px; font-weight: 600; flex-shrink: 0; }
+    .staff-st.settled { color: #1fa88a; }
+    .staff-st.pending { color: #e39b12; }
+    .staff-st.none { color: #999; font-weight: 500; }
+    .staff-order {
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid #f2f3f5;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .staff-order div { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; }
+    .staff-order span { color: #999; flex-shrink: 0; }
+    .staff-order b { color: #444; font-weight: 500; text-align: right; }
+    .staff-pay {
+      margin-top: 12px; padding-top: 10px; border-top: 1px solid #f2f3f5;
+      display: flex; justify-content: space-between; gap: 8px;
+      font-size: 12px; color: #666;
+    }
+    .staff-pay b { color: #222; }
+    .staff-pay em { color: #ff7a1a; font-style: normal; font-weight: 700; }
+    .staff-none { margin-top: 6px; font-size: 12px; color: #999; }
+    .staff-multi { margin-top: 8px; font-size: 12px; color: #1fa88a; font-weight: 600; }
+    .staff-more {
+      display: block; width: 100%; margin-top: 10px; padding: 0; border: none; background: none;
+      color: #1fa88a; font: inherit; font-size: 12px; font-weight: 600; text-align: left; cursor: pointer;
+    }
+    .staff-bill + .staff-bill { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #eceff1; }
+    .staff-bill-top { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; font-size: 12px; }
+    .staff-bill-top b { color: #333; }
+    .staff-bill .staff-order { margin-top: 8px; padding-top: 0; border-top: none; }
+    .staff-bill .staff-pay { margin-top: 8px; }
+    .rec-empty { text-align: center; color: #b0b6bc; font-size: 13px; padding: 36px 0; }
+
+    #page-apply { background: #f4f7f7; }
+    #page-apply .status-bar,
+    #page-apply .nav-bar { background: #2ec4a8; color: #fff; }
+    #page-apply .nav-bar { position: relative; }
+    #page-apply .nav-bar .back { color: #fff; }
+    #page-apply .nav-bar .title {
+      position: absolute; left: 50%; transform: translateX(-50%);
+      color: #fff; font-weight: 600;
+    }
+    #page-apply .capsule { background: rgba(255,255,255,.92); border-color: transparent; }
+    .apply-sheet {
+      flex: 1; min-height: 0; overflow-y: auto;
+      background: #fff; border-radius: 18px 18px 0 0;
+      padding: 22px 16px 108px;
+    }
+    .apply-lead { font-size: 20px; font-weight: 700; line-height: 1.35; color: #1c2428; }
+    .apply-card {
+      margin-top: 14px; padding: 16px 14px; border-radius: 14px;
+      background: #f6fbfa; border: 1px solid #e5f3ef;
+    }
+    .apply-lead + .apply-card { margin-top: 18px; }
+    .apply-card-top { display: flex; align-items: center; gap: 10px; }
+    .apply-ico {
+      width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+      display: grid; place-items: center; background: #e5f7f2; color: #1fa88a;
+      font-size: 16px; font-weight: 700;
+    }
+    .apply-card h3 { font-size: 16px; font-weight: 700; color: #1c2428; }
+    .apply-card p { margin-top: 8px; font-size: 13px; line-height: 1.6; color: #5d686e; }
+    .apply-bar {
+      position: absolute; left: 0; right: 0; bottom: 0;
+      padding: 12px 16px 22px; background: linear-gradient(180deg, rgba(255,255,255,0), #fff 28%);
+    }
+    .apply-btn {
+      width: 100%; height: 48px; border: none; border-radius: 24px; cursor: pointer;
+      background: #2ec4a8; color: #fff; font: inherit; font-size: 16px; font-weight: 700;
+    }
+
+    .proto-tabs {
+      display: flex; gap: 8px; margin-bottom: 16px;
+    }
+    .proto-tab {
+      border: none; background: #fff; color: #556; border-radius: 16px;
+      height: 32px; padding: 0 14px; font: inherit; font-size: 13px; cursor: pointer;
+    }
+    .proto-tab.on { background: #1fa88a; color: #fff; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="proto-tabs">
+    <button class="proto-tab on" type="button" data-proto="mine">达人页</button>
+    <button class="proto-tab" type="button" data-proto="apply">模拟成为达人</button>
+  </div>
+  <div class="phone-fit" id="phone-fit">
+    <div class="phone" id="phone">
+      <div class="toast" id="toast"></div>
+
+      <section class="page" id="page-apply">
+        <div class="status-bar"><span>11:03</span><span>▮▮▮  WiFi  70</span></div>
+        <div class="nav-bar">
+          <button class="back" type="button" data-toast="返回">‹</button>
+          <div class="title">申请达人</div>
+          <div class="capsule">··· ○</div>
+        </div>
+        <div class="apply-sheet">
+          <div class="apply-lead">成为达人，推荐即可获得收益</div>
+          <article class="apply-card">
+            <div class="apply-card-top">
+              <div class="apply-ico">服</div>
+              <h3>推荐平台服务</h3>
+            </div>
+            <p>推荐用户使用平台护理服务。用户完成订单后，你可获得收益。</p>
+          </article>
+          <article class="apply-card">
+            <div class="apply-card-top">
+              <div class="apply-ico">人</div>
+              <h3>推荐服务人员</h3>
+            </div>
+            <p>推荐服务人员入驻平台，并购买直聘专区的会员套餐。购买成功后，你也可获得收益。</p>
+          </article>
+          <article class="apply-card">
+            <div class="apply-card-top">
+              <div class="apply-ico">V</div>
+              <h3>VIP 专属支持</h3>
+            </div>
+            <p>配备专属客服，优先响应并协助解决问题。</p>
+          </article>
+        </div>
+        <div class="apply-bar">
+          <button class="apply-btn" type="button" id="btn-become-daren">我要成为达人</button>
+        </div>
+      </section>
+
+      <section class="page active" id="page-mine">
+        <div class="status-bar"><span>11:00</span><span>▮▮▮  WiFi  50</span></div>
+        <div class="mine-scroll">
+          <div class="profile">
+            <div class="profile-row">
+              <div class="avatar" id="mine-avatar"></div>
+              <div>
+                <div class="profile-name">e护通2389557</div>
+                <div class="badge-row">
+                  <span class="badge-partner" id="badge-partner">合伙人</span>
+                  <span class="badge-daren">达人</span>
+                </div>
+              </div>
+              <div class="bell">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2"><path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5"/><path d="M9 17a3 3 0 0 0 6 0"/></svg>
+                <span class="dot">3</span>
+              </div>
+            </div>
+            <div class="metric-row">
+              <div><div class="ico">☺</div><div class="t">服务人员</div><div class="s">服务过我的人</div></div>
+              <div><div class="ico">☆</div><div class="t">收藏</div><div class="s">收藏的宝贝</div></div>
+              <div><div class="ico">▣</div><div class="t">关注</div><div class="s">最近看过</div></div>
+              <div><div class="ico">◷</div><div class="t">足迹</div><div class="s">今天浏览0</div></div>
+            </div>
+          </div>
+
+          <div class="asset-card">
+            <div><div class="num">6974.81</div><div class="lab">金币</div></div>
+            <div><div class="num">0张</div><div class="lab">优惠券</div></div>
+            <div><div class="num">0</div><div class="lab">积分</div></div>
+            <div><div class="num">0</div><div class="lab">权益</div></div>
+            <div><div class="num">0</div><div class="lab">健康卡</div></div>
+          </div>
+
+          <div class="daren-card legacy" id="card-legacy">
+            <button class="code-now" type="button" id="btn-legacy-code">
+              <div class="qr-thumb" id="legacy-thumb"></div>
+              <div class="title">我的推荐码</div>
+            </button>
+            <svg class="crown" viewBox="0 0 64 64" aria-hidden="true">
+              <defs><linearGradient id="cg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffe9a0"/><stop offset="100%" stop-color="#f0b429"/></linearGradient></defs>
+              <path d="M8 44 L12 22 L24 34 L32 14 L40 34 L52 22 L56 44 Z" fill="url(#cg1)" stroke="#c98a10" stroke-width="1.5"/>
+              <rect x="10" y="44" width="44" height="10" rx="2" fill="url(#cg1)" stroke="#c98a10"/>
+              <text x="32" y="52" text-anchor="middle" font-size="9" font-weight="800" fill="#8a5a00">V</text>
+            </svg>
+            <div class="daren-actions" id="legacy-actions"></div>
+          </div>
+
+          <div class="daren-card" id="card-next">
+            <svg class="crown" viewBox="0 0 64 64" aria-hidden="true">
+              <defs><linearGradient id="cg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffe9a0"/><stop offset="100%" stop-color="#f0b429"/></linearGradient></defs>
+              <path d="M8 44 L12 22 L24 34 L32 14 L40 34 L52 22 L56 44 Z" fill="url(#cg2)" stroke="#c98a10" stroke-width="1.5"/>
+              <rect x="10" y="44" width="44" height="10" rx="2" fill="url(#cg2)" stroke="#c98a10"/>
+              <text x="32" y="52" text-anchor="middle" font-size="9" font-weight="800" fill="#8a5a00">V</text>
+            </svg>
+            <div class="code-stack">
+              <button class="code-row" type="button" id="btn-service-code">
+                <div class="qr-thumb" id="service-thumb"></div>
+                <div class="meta">
+                  <div class="name">推荐服务码</div>
+                </div>
+              </button>
+              <button class="code-row" type="button" id="btn-staff-code">
+                <div class="qr-thumb" id="staff-thumb"></div>
+                <div class="meta">
+                  <div class="name">推荐人员码</div>
+                </div>
+              </button>
+            </div>
+            <div class="daren-actions" id="next-actions"></div>
+          </div>
+
+          <div class="menu-list">
+            <button class="menu-item" type="button" id="btn-partner"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M14 10h4M14 14h3"/></svg></span>合伙人中心<span class="chev">›</span></button>
+            <button class="menu-item" type="button" data-toast="线下门店"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-9.5z"/></svg></span>线下门店<span class="chev">›</span></button>
+            <button class="menu-item" type="button" data-toast="渠道数据"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a4 4 0 0 1 8 0v2"/></svg></span>渠道数据<span class="chev">›</span></button>
+            <button class="menu-item" type="button" data-toast="商务合作"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 7h11l1 4H7L6 7z"/><path d="M7 11v8h10v-8"/></svg></span>商务合作<span class="chev">›</span></button>
+            <button class="menu-item" type="button" data-toast="关于e护通"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><text x="12" y="16" text-anchor="middle" font-size="10" fill="currentColor" stroke="none" font-weight="700">e</text></svg></span>关于e护通<span class="chev">›</span></button>
+          </div>
+        </div>
+        <nav class="tabbar">
+          <button class="tab" type="button" data-toast="首页"><span class="ti">⌂</span>首页</button>
+          <button class="tab" type="button" data-toast="分类"><span class="ti">▦</span>分类</button>
+          <div class="tab-fab">e护通<br>智能</div>
+          <div class="tab-wrap">
+            <button class="tab" type="button" data-toast="购物车"><span class="ti">🛒</span>购物车</button>
+            <span class="badge-dot">4</span>
+          </div>
+          <button class="tab active" type="button"><span class="ti">☺</span>我的</button>
+        </nav>
+      </section>
+
+      <section class="page" id="page-orders">
+        <div class="status-bar"><span>14:47</span><span>5GA  96%</span></div>
+        <div class="nav-bar">
+          <div class="nav-left">
+            <button class="back" type="button" data-back="mine">‹</button>
+            <button class="nav-home" type="button" data-toast="首页" aria-label="首页">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-8.5z"/></svg>
+            </button>
+          </div>
+          <div class="title">已推荐</div>
+          <div class="capsule">··· ○</div>
+        </div>
+        <div class="rec-sheet">
+          <div class="rec-tabs">
+            <button class="rec-tab on" type="button" data-rec="orders">推荐订单</button>
+            <button class="rec-tab" type="button" data-rec="staff">推荐人员</button>
+          </div>
+          <div class="rec-pane on" id="pane-orders">
+            <div class="order-filters" id="order-filters">
+              <button class="chip on" type="button" data-order-filter="all">全部</button>
+              <button class="chip" type="button" data-order-filter="settled">已结算</button>
+              <button class="chip" type="button" data-order-filter="pending">待结算</button>
+              <button class="chip" type="button" data-order-filter="cancel">取消/退款</button>
+              <button class="chip-filter" type="button" data-toast="筛选">▽ 筛选</button>
+            </div>
+            <div class="rec-scroll">
+              <div class="rec-sum">
+                <div class="n">共 <span id="order-count">2</span> 笔订单</div>
+                <div class="m">预估金币奖励 <b id="order-coin">¥ 23.9</b></div>
+              </div>
+              <div id="order-list"></div>
+              <div class="rec-end" id="order-end">没有更多了</div>
+              <div class="rec-empty" id="order-empty" hidden>暂无订单</div>
+            </div>
+          </div>
+          <div class="rec-pane" id="pane-staff">
+            <div class="order-filters" id="staff-filters">
+              <button class="chip on" type="button" data-staff-filter="all">全部</button>
+              <button class="chip" type="button" data-staff-filter="settled">已结算</button>
+              <button class="chip" type="button" data-staff-filter="pending">待结算</button>
+              <button class="chip" type="button" data-staff-filter="none">未购买</button>
+            </div>
+            <div class="rec-scroll">
+              <div class="rec-sum">
+                <div class="n">共 <span id="staff-count">4</span> 人</div>
+                <div class="m" id="staff-share-row">已有分成 <span class="share-n" id="staff-share">3</span> 人</div>
+                <div class="m" id="staff-coin-row"><span id="staff-coin-label">合计金币奖励</span> <b id="staff-coin">¥ 0</b></div>
+              </div>
+              <div id="staff-list"></div>
+              <div class="rec-end" id="staff-end">没有更多了</div>
+              <div class="rec-empty" id="staff-empty" hidden>暂无推荐人员</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-partner">
+        <div class="status-bar"><span>11:00</span><span>▮▮▮  WiFi  50</span></div>
+        <div class="nav-bar">
+          <button class="back" type="button" data-back="mine">‹</button>
+          <div class="title">合伙人中心</div>
+          <div class="capsule">··· ○</div>
+        </div>
+        <div class="partner-scroll">
+          <div class="invite-row">
+            <button class="invite-card c1" type="button" data-toast="邀请星级达人"><div>★</div><div class="t">邀请星级达人</div><div class="s">需构建服务体系</div></button>
+            <button class="invite-card c2" type="button" data-toast="邀请达人"><div>🏆</div><div class="t">邀请达人</div><div class="s">不需要构建服务体系</div></button>
+            <button class="invite-card c3" type="button" data-toast="邀请服务人员"><div>人</div><div class="t">邀请服务人员</div><div class="s">邀请加入服务</div></button>
+          </div>
+          <div class="land-card">
+            <div class="name">服务人员统计</div>
+            <div class="sub">今日注册 0 · 本周注册 0</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="code-modal" id="code-modal">
+        <div class="code-sheet">
+          <img class="poster" id="poster-img" src="assets/poster-service.png" alt="推荐码海报" />
+          <div class="share-row">
+            <button class="share-item" type="button" data-toast="发送给朋友"><img src="assets/share-friend.png" alt="" />发送给朋友</button>
+            <button class="share-item" type="button" data-toast="分享到朋友圈"><img src="assets/share-moments.png" alt="" />分享到朋友圈</button>
+            <button class="share-item" type="button" data-toast="收藏"><img src="assets/share-fav.png" alt="" />收藏</button>
+            <button class="share-item" type="button" data-toast="保存图片"><img src="assets/share-save.png" alt="" />保存图片</button>
+            <button class="share-item" type="button" data-toast="转发为贴图"><img src="assets/share-sticker.png" alt="" />转发为贴图</button>
+          </div>
+        </div>
+        <button class="code-close" type="button" id="code-close" aria-label="关闭">×</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const state = {
+      mode: "next",
+      role: "both",
+      page: "mine"
+    };
+
+    function toast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove("show"), 1400);
+    }
+
+    function avatarSvg() {
+      return `<svg viewBox="0 0 64 64" width="100%" height="100%">
+        <rect width="64" height="64" fill="#d9f3ec"/>
+        <circle cx="32" cy="24" r="12" fill="#f3c7a4"/>
+        <path d="M18 22c2-10 10-14 14-14s12 4 14 14c-4-3-8-4-14-4s-10 1-14 4z" fill="#2b2b2b"/>
+        <path d="M12 60c3-14 12-20 20-20s17 6 20 20" fill="#7dcdc0"/>
+        <rect x="24" y="40" width="16" height="8" rx="2" fill="#fff"/>
+      </svg>`;
+    }
+
+    function actionButtons() {
+      const gold = "#f0c14a";
+      return `
+        <button class="daren-act" type="button" data-toast="推荐服务"><div class="ico"><svg viewBox="0 0 24 24" fill="${gold}"><path d="M12 21s-7-4.5-7-10.2A4.2 4.2 0 0 1 12 7.2a4.2 4.2 0 0 1 7 3.6C19 16.5 12 21 12 21z"/></svg></div><span>推荐服务</span></button>
+        <button class="daren-act" type="button" data-toast="推广素材"><div class="ico"><svg viewBox="0 0 24 24" fill="${gold}"><path d="M4 10v4h3l6 4V6L7 10H4zm12.5 2a3.5 3.5 0 0 0-1.8-3.1v6.2A3.5 3.5 0 0 0 16.5 12z"/></svg></div><span>推广素材</span></button>
+        <button class="daren-act" type="button" data-toast="达人排行榜"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="${gold}" stroke-width="1.8"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H5a2 2 0 0 0 2 4M17 6h2a2 2 0 0 1-2 4"/></svg></div><span>达人排行榜</span></button>
+        <button class="daren-act" type="button" data-go="orders"><div class="ico"><svg viewBox="0 0 24 24" fill="${gold}"><path d="M7 3h10v3H7V3zm-1 4h12v14H6V7zm3 4v2h6v-2H9zm0 4v2h6v-2H9z"/></svg></div><span>已推荐</span></button>`;
+    }
+
+    function show(page) {
+      state.page = page;
+      document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
+      $("page-" + page).classList.add("active");
+      closeCode();
+    }
+
+    function setProto(kind) {
+      document.querySelectorAll("[data-proto]").forEach((b) => b.classList.toggle("on", b.dataset.proto === kind));
+      show(kind === "apply" ? "apply" : "mine");
+    }
+
+    function openCode(kind) {
+      $("poster-img").src = (kind === "staff" ? "assets/poster-staff.png" : "assets/poster-service.png") + "?v=47";
+      $("code-modal").classList.add("show");
+    }
+
+    function closeCode() {
+      $("code-modal").classList.remove("show");
+    }
+
+    function renderMine() {
+      $("card-legacy").hidden = true;
+      $("card-next").hidden = false;
+    }
+
+    const ORDERS = [
+      {
+        id: "2612151641132445554",
+        status: "pending",
+        statusText: "服务中",
+        buyer: "L*8",
+        time: "2026-12-15 16:41:13",
+        img: "assets/order-night.png",
+        name: "住院夜间12小时陪护（三天起）",
+        price: "354",
+        rewardLabel: "预估金币奖励",
+        reward: "15.45"
+      },
+      {
+        id: "2612102026354404140",
+        status: "settled",
+        statusText: "已结算",
+        buyer: "L*8",
+        time: "2026-12-10 20:26:35",
+        img: "assets/order-day.png",
+        name: "急诊日间陪护",
+        price: "214",
+        rewardLabel: "实际金币奖励",
+        reward: "8.45"
+      }
+    ];
+
+    const STAFF = [
+      {
+        name: "张敏",
+        phone: "13826180016",
+        gender: "female",
+        orders: [
+          { share: "settled", shareText: "已结算", orderId: "2612181022145839201", time: "2026-12-18 10:22:14", pkg: "金牌会员", price: 3999, rewardLabel: "实际金币奖励" }
+        ]
+      },
+      {
+        name: "周敏",
+        phone: "13910882247",
+        gender: "female",
+        orders: [
+          { share: "pending", shareText: "待结算", orderId: "2612161433085521904", time: "2026-12-16 14:33:08", pkg: "优选会员", price: 999, rewardLabel: "预估金币奖励" },
+          { share: "settled", shareText: "已结算", orderId: "2612010911264478306", time: "2026-12-01 09:11:26", pkg: "季度会员", price: 399, rewardLabel: "实际金币奖励" },
+          { share: "settled", shareText: "已结算", orderId: "2611081642057731908", time: "2026-11-08 16:42:05", pkg: "金牌会员", price: 3999, rewardLabel: "实际金币奖励" }
+        ]
+      },
+      {
+        name: "孙丽",
+        phone: "13764519028",
+        gender: "female",
+        orders: [
+          { share: "settled", shareText: "已结算", orderId: "2612171604227819053", time: "2026-12-17 16:04:22", pkg: "金牌会员", price: 3999, rewardLabel: "实际金币奖励" },
+          { share: "settled", shareText: "已结算", orderId: "2611031125086634217", time: "2026-11-03 11:25:08", pkg: "季度会员", price: 399, rewardLabel: "实际金币奖励" }
+        ]
+      },
+      {
+        name: "吴磊",
+        phone: "13688201473",
+        gender: "male",
+        orders: [
+          { share: "pending", shareText: "待结算", orderId: "2612191017339052846", time: "2026-12-19 10:17:33", pkg: "优选会员", price: 999, rewardLabel: "预估金币奖励" },
+          { share: "pending", shareText: "待结算", orderId: "2612140836152294701", time: "2026-12-14 08:36:15", pkg: "季度会员", price: 399, rewardLabel: "预估金币奖励" }
+        ]
+      },
+      {
+        name: "郑浩",
+        phone: "13522097641",
+        gender: "male",
+        orders: [
+          { share: "settled", shareText: "已结算", orderId: "2612111920441183560", time: "2026-12-11 19:20:44", pkg: "优选会员", price: 999, rewardLabel: "实际金币奖励" },
+          { share: "settled", shareText: "已结算", orderId: "2610280945127701834", time: "2026-10-28 09:45:12", pkg: "季度会员", price: 399, rewardLabel: "实际金币奖励" }
+        ]
+      },
+      {
+        name: "王建国",
+        phone: "15833014762",
+        gender: "male",
+        orders: [
+          { share: "pending", shareText: "待结算", orderId: "2612120941087726408", time: "2026-12-12 09:41:08", pkg: "优选会员", price: 999, rewardLabel: "预估金币奖励" }
+        ]
+      },
+      {
+        name: "陈晓燕",
+        phone: "18670932518",
+        gender: "female",
+        orders: [
+          { share: "settled", shareText: "已结算", orderId: "2612081533264419075", time: "2026-12-08 15:33:26", pkg: "季度会员", price: 399, rewardLabel: "实际金币奖励" }
+        ]
+      },
+      {
+        name: "赵强",
+        phone: "15944120836",
+        gender: "male",
+        orders: [
+          { share: "pending", shareText: "待结算", orderId: "2612051119083345712", time: "2026-12-05 11:19:08", pkg: "季度会员", price: 399, rewardLabel: "预估金币奖励" }
+        ]
+      },
+      {
+        name: "",
+        phone: "18856239014",
+        gender: "female",
+        bindTime: "2026-12-20 09:10:00",
+        orders: []
+      }
+    ];
+
+    let orderFilter = "all";
+    let staffFilter = "all";
+    let staffShown = 10;
+    const staffExpanded = new Set();
+
+    function renderOrders() {
+      const list = ORDERS.filter((o) => orderFilter === "all" || o.status === orderFilter);
+      $("order-count").textContent = String(list.length);
+      const coin = list.reduce((s, o) => s + Number(o.reward), 0);
+      $("order-coin").textContent = orderFilter === "all" ? "¥ 23.9" : "¥ " + coin.toFixed(2);
+      $("order-list").innerHTML = list.map((o) => `
+        <article class="order-card">
+          <div class="order-top"><div class="order-no">订单编号：${o.id}</div><div class="order-st">${o.statusText}</div></div>
+          <div class="order-buyer">买家：${o.buyer} | 下单时间:${o.time}</div>
+          <div class="order-goods">
+            <img src="${o.img}" alt="" />
+            <div><div class="gn">${o.name}</div><div class="gq">x1</div></div>
+          </div>
+          <div class="order-pay">订单总价 <b>¥ ${o.price}</b>　${o.rewardLabel} <span class="rw">¥ ${o.reward}</span></div>
+        </article>`).join("");
+      $("order-empty").hidden = list.length > 0;
+      $("order-end").hidden = list.length === 0;
+    }
+
+    function staffReward(price) {
+      return (Number(price) * 0.05).toFixed(2);
+    }
+
+    function maskPhone(phone) {
+      const value = String(phone || "");
+      if (value.length < 7) return value;
+      return value.slice(0, 3) + "****" + value.slice(-4);
+    }
+
+    function staffIdentity(person) {
+      return `
+        <div class="staff-who">
+          <div class="staff-phone">${maskPhone(person.phone)}</div>
+        </div>`;
+    }
+
+    function staffOrders(person) {
+      return (person.orders || []).slice().sort((a, b) => b.time.localeCompare(a.time));
+    }
+
+    function validOrders(person) {
+      return staffOrders(person).filter((o) => o.share === "settled" || o.share === "pending");
+    }
+
+    function personStatus(person) {
+      const valid = validOrders(person);
+      if (valid.length) return valid[0];
+      return { share: "none", shareText: "未购买" };
+    }
+
+    function visibleOrders(person) {
+      const orders = staffOrders(person);
+      if (staffFilter === "all") return orders;
+      if (staffFilter === "none") return [];
+      return orders.filter((o) => o.share === staffFilter);
+    }
+
+    function personMatches(person) {
+      if (staffFilter === "all") return true;
+      if (staffFilter === "none") return personStatus(person).share === "none";
+      return staffOrders(person).some((o) => o.share === staffFilter);
+    }
+
+    function renderStaffBill(order) {
+      return `
+        <div class="staff-bill">
+          <div class="staff-bill-top"><b>${order.pkg}</b><span class="staff-st ${order.share}">${order.shareText}</span></div>
+          <div class="staff-order">
+            <div><span>订单编号</span><b>${order.orderId}</b></div>
+            <div><span>下单时间</span><b>${order.time}</b></div>
+          </div>
+          <div class="staff-pay">
+            <span>订单总价 <b>¥ ${order.price}</b></span>
+            <span>${order.rewardLabel} <em>¥ ${staffReward(order.price)}</em></span>
+          </div>
+        </div>`;
+    }
+
+    function staffSortTime(person) {
+      const orders = visibleOrders(person);
+      return orders.length ? orders[0].time : "";
+    }
+
+    function sortedStaff(list) {
+      return list.slice().sort((a, b) => {
+        const aNone = !visibleOrders(a).length;
+        const bNone = !visibleOrders(b).length;
+        if (aNone !== bNone) return aNone ? 1 : -1;
+        if (aNone) return String(b.bindTime || "").localeCompare(String(a.bindTime || ""));
+        return staffSortTime(b).localeCompare(staffSortTime(a));
+      });
+    }
+
+    function renderStaff() {
+      const list = sortedStaff(STAFF.filter(personMatches));
+      const shared = list.filter((p) => validOrders(p).length > 0);
+      const coinOrders = list.flatMap((p) => {
+        if (staffFilter === "settled" || staffFilter === "pending") return visibleOrders(p);
+        return validOrders(p);
+      });
+      const coin = coinOrders.reduce((s, o) => s + Number(staffReward(o.price)), 0);
+      $("staff-count").textContent = String(list.length);
+      $("staff-share").textContent = String(shared.length);
+      $("staff-coin").textContent = "¥ " + coin.toFixed(2);
+      const showRewardSum = staffFilter !== "none";
+      $("staff-share-row").hidden = staffFilter !== "all";
+      $("staff-coin-row").hidden = !showRewardSum;
+      $("staff-coin-label").textContent = staffFilter === "settled" ? "实际金币奖励" : staffFilter === "pending" ? "预估金币奖励" : "合计金币奖励";
+      const shown = list.slice(0, staffShown);
+      $("staff-list").innerHTML = shown.map((p) => {
+        const orders = visibleOrders(p);
+        const st = staffFilter === "all" || !orders.length ? personStatus(p) : orders[0];
+        const showPersonStatus = orders.length <= 1;
+        const head = `
+          <div class="staff-head">
+            ${staffIdentity(p)}
+            ${showPersonStatus ? `<div class="staff-st ${st.share}">${st.shareText}</div>` : ""}
+          </div>`;
+        if (!orders.length) {
+          return `<article class="staff-card">${head}<div class="staff-none">尚未购买会员套餐</div></article>`;
+        }
+        if (orders.length === 1) {
+          const order = orders[0];
+          return `
+            <article class="staff-card">
+              ${head}
+              <div class="staff-order">
+                <div><span>订单编号</span><b>${order.orderId}</b></div>
+                <div><span>下单时间</span><b>${order.time}</b></div>
+                <div><span>会员套餐</span><b>${order.pkg}</b></div>
+              </div>
+              <div class="staff-pay">
+                <span>订单总价 <b>¥ ${order.price}</b></span>
+                <span>${order.rewardLabel} <em>¥ ${staffReward(order.price)}</em></span>
+              </div>
+            </article>`;
+        }
+        const expanded = staffExpanded.has(p.phone);
+        const shownOrders = expanded || orders.length <= 2 ? orders : orders.slice(0, 2);
+        const more = orders.length > 2
+          ? `<button class="staff-more" type="button" data-staff-expand="${p.phone}">${expanded ? "收起" : "展开其余 " + (orders.length - 2) + " 笔"}</button>`
+          : "";
+        return `<article class="staff-card">${head}<div class="staff-multi">共 ${orders.length} 笔订单</div>${shownOrders.map(renderStaffBill).join("")}${more}</article>`;
+      }).join("");
+      $("staff-empty").hidden = list.length > 0;
+      $("staff-end").hidden = list.length === 0 || staffShown < list.length;
+    }
+
+    function setRecTab(kind) {
+      document.querySelectorAll(".rec-tab").forEach((b) => b.classList.toggle("on", b.dataset.rec === kind));
+      $("pane-orders").classList.toggle("on", kind === "orders");
+      $("pane-staff").classList.toggle("on", kind === "staff");
+    }
+
+    function fitPhone() {
+      const fit = $("phone-fit"), phone = $("phone");
+      const scale = Math.min(1, (window.innerHeight - 128) / 844, (window.innerWidth - 36) / 390);
+      phone.style.transform = "scale(" + scale + ")";
+      fit.style.width = 390 * scale + "px";
+      fit.style.height = 844 * scale + "px";
+    }
+
+    function paintCodes() {
+      $("mine-avatar").innerHTML = avatarSvg();
+      $("legacy-thumb").innerHTML = '<img src="assets/service-code-thumb.png" alt="" />';
+      $("service-thumb").innerHTML = '<img src="assets/service-code-thumb.png" alt="" />';
+      $("staff-thumb").innerHTML = '<img src="assets/staff-code-thumb.png" alt="" />';
+      $("legacy-actions").innerHTML = actionButtons();
+      $("next-actions").innerHTML = actionButtons();
+    }
+
+    $("btn-legacy-code").onclick = () => openCode("service");
+    $("btn-service-code").onclick = () => openCode("service");
+    $("btn-staff-code").onclick = () => openCode("staff");
+    $("code-close").onclick = closeCode;
+    $("code-modal").addEventListener("click", (e) => {
+      if (e.target.id === "code-modal") closeCode();
+    });
+    $("btn-partner").onclick = () => show("partner");
+    $("btn-become-daren").onclick = () => {
+      toast("已成为达人");
+      setProto("mine");
+    };
+    document.querySelectorAll("[data-proto]").forEach((b) => {
+      b.onclick = () => setProto(b.dataset.proto);
+    });
+    document.body.addEventListener("click", (e) => {
+      const back = e.target.closest("[data-back]");
+      if (back) return show(back.dataset.back);
+      const go = e.target.closest("[data-go]");
+      if (go) {
+        show(go.dataset.go);
+        if (go.dataset.go === "orders") setRecTab("orders");
+        return;
+      }
+      const rec = e.target.closest("[data-rec]");
+      if (rec) return setRecTab(rec.dataset.rec);
+      const of = e.target.closest("[data-order-filter]");
+      if (of) {
+        orderFilter = of.dataset.orderFilter;
+        document.querySelectorAll("[data-order-filter]").forEach((b) => b.classList.toggle("on", b === of));
+        return renderOrders();
+      }
+      const sf = e.target.closest("[data-staff-filter]");
+      if (sf) {
+        staffFilter = sf.dataset.staffFilter;
+        staffShown = 10;
+        staffExpanded.clear();
+        document.querySelectorAll("[data-staff-filter]").forEach((b) => b.classList.toggle("on", b === sf));
+        const staffScroll = document.querySelector("#pane-staff .rec-scroll");
+        if (staffScroll) staffScroll.scrollTop = 0;
+        return renderStaff();
+      }
+      const expand = e.target.closest("[data-staff-expand]");
+      if (expand) {
+        const phone = expand.dataset.staffExpand;
+        if (staffExpanded.has(phone)) staffExpanded.delete(phone);
+        else staffExpanded.add(phone);
+        return renderStaff();
+      }
+      const tip = e.target.closest("[data-toast]");
+      if (tip) toast(tip.dataset.toast);
+    });
+
+    document.querySelector("#pane-staff .rec-scroll").addEventListener("scroll", (e) => {
+      const el = e.currentTarget;
+      if (el.scrollTop + el.clientHeight < el.scrollHeight - 24) return;
+      const total = STAFF.filter(personMatches).length;
+      if (staffShown >= total) return;
+      staffShown += 10;
+      renderStaff();
+    });
+
+    paintCodes();
+    renderMine();
+    renderOrders();
+    renderStaff();
+    fitPhone();
+    window.addEventListener("resize", fitPhone);
+  </script>
+</body>
+</html>
