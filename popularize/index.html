@@ -390,7 +390,6 @@
     .staff-phone { font-size: 16px; font-weight: 700; line-height: 1.3; letter-spacing: .2px; }
     .staff-st { font-size: 12px; font-weight: 600; flex-shrink: 0; }
     .staff-st.settled { color: #1fa88a; }
-    .staff-st.pending { color: #e39b12; }
     .staff-st.none { color: #999; font-weight: 500; }
     .staff-order {
       margin-top: 10px; padding-top: 10px; border-top: 1px solid #f2f3f5;
@@ -652,7 +651,6 @@
             <div class="order-filters" id="staff-filters">
               <button class="chip on" type="button" data-staff-filter="all">全部</button>
               <button class="chip" type="button" data-staff-filter="settled">已结算</button>
-              <button class="chip" type="button" data-staff-filter="pending">待结算</button>
               <button class="chip" type="button" data-staff-filter="none">未购买</button>
               <button class="chip-filter" type="button" id="btn-staff-filter">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16l-6 7.2V19l-4 2v-8.8L4 5z"/></svg>
@@ -663,7 +661,7 @@
               <div class="rec-sum">
                 <div class="n">共 <span id="staff-count">4</span> 人</div>
                 <div class="m" id="staff-share-row">已有分成 <span class="share-n" id="staff-share">3</span> 人</div>
-                <div class="m" id="staff-coin-row"><span id="staff-coin-label">合计金币奖励</span> <b id="staff-coin">¥ 0</b></div>
+                <div class="m" id="staff-coin-row"><span id="staff-coin-label">实际金币奖励</span> <b id="staff-coin">¥ 0</b></div>
               </div>
               <div id="staff-list"></div>
               <div class="rec-end" id="staff-end">没有更多了</div>
@@ -847,7 +845,7 @@
         phone: "13910882247",
         gender: "female",
         orders: [
-          { share: "pending", shareText: "待结算", orderId: "2612161433085521904", time: "2026-12-16 14:33:08", pkg: "优选会员", price: 999, rewardLabel: "预估金币奖励" },
+          { share: "settled", shareText: "已结算", orderId: "2612161433085521904", time: "2026-12-16 14:33:08", pkg: "优选会员", price: 999, rewardLabel: "实际金币奖励" },
           { share: "settled", shareText: "已结算", orderId: "2612010911264478306", time: "2026-12-01 09:11:26", pkg: "季度会员", price: 399, rewardLabel: "实际金币奖励" },
           { share: "settled", shareText: "已结算", orderId: "2611081642057731908", time: "2026-11-08 16:42:05", pkg: "金牌会员", price: 3999, rewardLabel: "实际金币奖励" }
         ]
@@ -866,8 +864,8 @@
         phone: "13688201473",
         gender: "male",
         orders: [
-          { share: "pending", shareText: "待结算", orderId: "2612191017339052846", time: "2026-12-19 10:17:33", pkg: "优选会员", price: 999, rewardLabel: "预估金币奖励" },
-          { share: "pending", shareText: "待结算", orderId: "2612140836152294701", time: "2026-12-14 08:36:15", pkg: "季度会员", price: 399, rewardLabel: "预估金币奖励" }
+          { share: "settled", shareText: "已结算", orderId: "2612191017339052846", time: "2026-12-19 10:17:33", pkg: "优选会员", price: 999, rewardLabel: "实际金币奖励" },
+          { share: "settled", shareText: "已结算", orderId: "2612140836152294701", time: "2026-12-14 08:36:15", pkg: "季度会员", price: 399, rewardLabel: "实际金币奖励" }
         ]
       },
       {
@@ -884,7 +882,7 @@
         phone: "15833014762",
         gender: "male",
         orders: [
-          { share: "pending", shareText: "待结算", orderId: "2612120941087726408", time: "2026-12-12 09:41:08", pkg: "优选会员", price: 999, rewardLabel: "预估金币奖励" }
+          { share: "settled", shareText: "已结算", orderId: "2612120941087726408", time: "2026-12-12 09:41:08", pkg: "优选会员", price: 999, rewardLabel: "实际金币奖励" }
         ]
       },
       {
@@ -900,7 +898,7 @@
         phone: "15944120836",
         gender: "male",
         orders: [
-          { share: "pending", shareText: "待结算", orderId: "2612051119083345712", time: "2026-12-05 11:19:08", pkg: "季度会员", price: 399, rewardLabel: "预估金币奖励" }
+          { share: "settled", shareText: "已结算", orderId: "2612051119083345712", time: "2026-12-05 11:19:08", pkg: "季度会员", price: 399, rewardLabel: "实际金币奖励" }
         ]
       },
       {
@@ -1070,7 +1068,7 @@
     }
 
     function validOrders(person) {
-      return staffOrders(person).filter((o) => o.share === "settled" || o.share === "pending");
+      return staffOrders(person).filter((o) => o.share === "settled");
     }
 
     function personStatus(person) {
@@ -1135,7 +1133,7 @@
     function renderStaff() {
       const list = sortedStaff(STAFF.filter(personMatches));
       const shared = list.filter((p) => visibleOrders(p).length > 0);
-      const coinOrders = list.flatMap((p) => visibleOrders(p).filter((o) => o.share === "settled" || o.share === "pending"));
+      const coinOrders = list.flatMap((p) => visibleOrders(p).filter((o) => o.share === "settled"));
       const coin = coinOrders.reduce((s, o) => s + Number(staffReward(o.price)), 0);
       $("staff-count").textContent = String(list.length);
       $("staff-share").textContent = String(shared.length);
@@ -1143,7 +1141,7 @@
       const showRewardSum = staffFilter !== "none";
       $("staff-share-row").hidden = staffFilter !== "all";
       $("staff-coin-row").hidden = !showRewardSum;
-      $("staff-coin-label").textContent = staffFilter === "settled" ? "实际金币奖励" : staffFilter === "pending" ? "预估金币奖励" : "合计金币奖励";
+      $("staff-coin-label").textContent = "实际金币奖励";
       const shown = list.slice(0, staffShown);
       $("staff-list").innerHTML = shown.map((p) => {
         const orders = visibleOrders(p);
