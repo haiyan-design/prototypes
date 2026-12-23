@@ -672,7 +672,7 @@
           <div class="filter-sheet">
             <div class="filter-head">
               <button class="cancel" type="button" id="filter-cancel">取消</button>
-              <strong id="filter-title">时间筛选</strong>
+              <strong id="filter-title">筛选</strong>
               <button class="ok" type="button" id="filter-ok">确定</button>
             </div>
             <div class="filter-body">
@@ -969,7 +969,7 @@
     function openOrderFilter() {
       filterTarget = "orders";
       orderDraft = { ...orderExtra };
-      $("filter-title").textContent = "时间筛选";
+      $("filter-title").textContent = "筛选";
       $("filter-time-block").hidden = false;
       $("filter-time-label").textContent = "下单时间";
       $("filter-user-label").textContent = "用户信息";
@@ -982,7 +982,7 @@
       filterTarget = "staff";
       staffDraft = { ...staffExtra };
       const timeOn = staffFilter !== "none";
-      $("filter-title").textContent = timeOn ? "时间筛选" : "筛选";
+      $("filter-title").textContent = "筛选";
       $("filter-time-block").hidden = !timeOn;
       $("filter-time-label").textContent = "下单时间";
       $("filter-user-label").textContent = "手机号";
