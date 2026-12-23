@@ -412,8 +412,7 @@
       color: #1fa88a; font: inherit; font-size: 12px; font-weight: 600; text-align: left; cursor: pointer;
     }
     .staff-bill + .staff-bill { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #eceff1; }
-    .staff-bill-top { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; font-size: 12px; }
-    .staff-bill-top b { color: #333; }
+    .staff-bill-top { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; font-size: 12px; }
     .staff-bill .staff-order { margin-top: 8px; padding-top: 0; border-top: none; }
     .staff-bill .staff-pay { margin-top: 8px; }
     .rec-empty {
@@ -1103,10 +1102,11 @@
     function renderStaffBill(order) {
       return `
         <div class="staff-bill">
-          <div class="staff-bill-top"><b>${order.pkg}</b><span class="staff-st ${order.share}">${order.shareText}</span></div>
+          <div class="staff-bill-top"><span class="staff-st ${order.share}">${order.shareText}</span></div>
           <div class="staff-order">
             <div><span>订单编号</span><b>${order.orderId}</b></div>
             <div><span>下单时间</span><b>${order.time}</b></div>
+            <div><span>会员套餐</span><b>${order.pkg}</b></div>
           </div>
           <div class="staff-pay">
             <span>订单总价 <b>¥ ${order.price}</b></span>
